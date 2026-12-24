@@ -706,7 +706,7 @@ button:hover{border-color:#00a884}
 </div>
 </main>
 </div>
-<dialog id="profile"><form method="dialog" style="display:grid;gap:10px"><b>Your profile</b><input id="pName" maxlength="40" placeholder="Display name"/><input id="pPhone" placeholder="My mobile number (03001234567)" type="tel"/><label>Profile photo <input accept="image/*" id="pPhoto" type="file"/></label><label><input id="pNotify" style="width:auto" type="checkbox"/> Desktop notifications while this tab is open</label><button id="testNotify" type="button">Test notification</button><button id="folderBtn" type="button">Auto-save received files</button><button id="nxProGear" type="button">⚙ Advanced settings</button><button class="go" value="save">Save profile</button><button value="x">Close</button><button class="out" type="button">Log out</button></form></dialog>
+<dialog id="profile"><form method="dialog" style="display:grid;gap:10px"><b>Your profile</b><input id="pName" maxlength="40" placeholder="Display name"/><input id="pPhone" placeholder="My mobile number (03001234567)" type="tel"/><label>Profile photo <input accept="image/*" id="pPhoto" type="file"/></label><label><input id="pNotify" style="width:auto" type="checkbox"/> Desktop notifications while this tab is open</label><button id="testNotify" type="button">Test notification</button><button id="folderBtn" type="button">Auto-save received files</button><button id="nxProGear" type="button">⚙ Advanced settings</button><details id="nxDataWrap"><summary>💾 Chats &amp; Backup</summary><div id="nxData"></div></details><button class="go" value="save">Save profile</button><button value="x">Close</button><button class="out" type="button">Log out</button></form></dialog>
 <dialog id="forward"><b>Forward to</b><div id="forwardList"></div><form method="dialog"><button>Cancel</button></form></dialog>
 <dialog id="callBox"><b id="callInfo"></b><video autoplay="" id="remote" playsinline=""></video><video autoplay="" id="local" muted="" playsinline=""></video><div class="bar"><button class="go" id="accept">Accept</button><button id="micBtn">Mute</button><button id="camBtn">Camera off</button><button id="shareBtn">Share screen</button><button id="end">End</button></div></dialog>
 <dialog id="history"><b>Call history</b><div id="histList"></div><form method="dialog"><button>Close</button></form></dialog>
@@ -992,7 +992,10 @@ const lockBtn = el('button', {id:'nxLockChat', type:'button'}), hideBtn = el('bu
 $('archive').after(lockBtn, hideBtn);
 const hiddenBtn = el('button', {type:'button', textContent:'🙈 Hidden chats', style:'width:100%;font-size:11px'});
 $('clearAllHistory').after(hiddenBtn);
+const dataRow = $('clearAllHistory').parentElement;
+$('nxData').append(...dataRow.children); dataRow.remove();
 hiddenBtn.onclick = safe(async () => {
+  $('profile').close();
   if (!showHidden && !(await askPin())) return;
   showHidden = !showHidden; hiddenBtn.textContent = showHidden ? '← All chats' : '🙈 Hidden chats'; renderList();
 });
@@ -2117,6 +2120,9 @@ input:focus,textarea:focus,select:focus{outline:none;border-color:#8b6cff!import
 #nxInstall{bottom:96px!important;right:72px!important}
 </style>
 <style id="nx-aurora">
+#nxData{display:grid;gap:8px;margin-top:8px}
+#nxData button{width:100%!important;font-size:13px!important}
+#profile{max-height:90dvh;overflow:auto}
 #msgs .msg a{color:inherit;text-decoration:underline;word-break:break-all}
 *{backdrop-filter:none!important;-webkit-backdrop-filter:none!important}
 main,#gate{position:relative;isolation:isolate;overflow:hidden}
