@@ -3,7 +3,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8"/>
-<meta content="width=device-width,initial-scale=1,viewport-fit=cover" name="viewport"/>
+<meta content="width=device-width,initial-scale=1,viewport-fit=cover,interactive-widget=resizes-content" name="viewport"/>
 <title>NEXORA | WhatsApp-style Messaging Experience</title>
 <link rel="modulepreload" href="https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js"/>
 <link rel="modulepreload" href="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js"/>
@@ -646,7 +646,7 @@ button:hover{border-color:#00a884}
 <body>
 <div class="center" id="gate"><div class="card">
 <div class="logo"><svg fill="none" stroke="#7c5cff" stroke-linecap="round" stroke-width="4" viewbox="0 0 40 40"><path d="M9 32V8l22 24V8"></path><circle cx="9" cy="8" r="3" stroke="#20d5d2"></circle><circle cx="31" cy="32" r="3" stroke="#20d5d2"></circle></svg>NEXORA</div>
-<p class="mute" id="status">Loading…</p>
+<div class="nx-credit">Developed by Wajid</div><p class="mute" id="status">Loading…</p>
 <form hidden="" id="auth" style="display:grid;gap:10px">
 <input autocomplete="name" id="name" maxlength="40" placeholder="Display name (for new account)"/>
 <input autocomplete="email" id="email" placeholder="Email" required="" type="email"/>
@@ -668,10 +668,10 @@ button:hover{border-color:#00a884}
 <section class="nx-suite"><div class="nx-suite-head"><b>YOUR NEXORA SUITE</b><span>PRIVATE TOOLS</span></div><div class="nx-suite-grid"><button class="nx-daily" data-suite="today" type="button">☀ <span>Daily Hub</span></button><button data-suite="ai" type="button">✦ <span>AI Desk</span></button><button data-suite="vault" type="button">▣ <span>Memory Vault</span></button><button data-suite="translate" type="button">文 <span>Translate</span></button><button data-suite="voice" type="button">◖ <span>Voice Lab</span></button><button data-suite="spaces" type="button">◈ <span>Communities</span></button><button data-suite="privacy" type="button">⌑ <span>Privacy</span></button></div></section>
 <div class="nx-list-label"><span>MESSAGES</span><span id="nxCount">0 conversations</span></div>
 <div class="bar" style="padding:4px 14px 10px"><button id="clearAllHistory" type="button" style="width:100%;font-size:11px">Clear all history (only for me)</button></div>
-<div id="list"></div>
+<div id="list"></div><div class="nx-credit">Developed by Wajid</div>
 </aside>
 <main>
-<div class="nx-empty" id="none"><div class="nx-empty-art"><div class="nx-ring r1"></div><div class="nx-ring r2"></div><div class="nx-glyph">N</div><span class="spark s1">✦</span><span class="spark s2">✧</span></div><div class="nx-kicker">WELCOME TO YOUR PRIVATE UNIVERSE</div><h1>Good conversations<br/><em>start here.</em></h1><p>Choose someone from your messages or start a new conversation. Your space is ready.</p><div class="nx-shortcuts"><span>⌘ K <small>Search messages</small></span><span>↵ <small>Send message</small></span></div></div>
+<div class="nx-empty" id="none"><div class="nx-empty-art"><div class="nx-ring r1"></div><div class="nx-ring r2"></div><div class="nx-glyph">N</div><span class="spark s1">✦</span><span class="spark s2">✧</span></div><div class="nx-kicker">WELCOME TO YOUR PRIVATE UNIVERSE</div><h1>Good conversations<br/><em>start here.</em></h1><p>Choose someone from your messages or start a new conversation. Your space is ready.</p><div class="nx-credit">Developed by Wajid</div><div class="nx-shortcuts"><span>⌘ K <small>Search messages</small></span><span>↵ <small>Send message</small></span></div></div>
 <div hidden="" id="chat">
 <header class="bar head"><button aria-label="Back" class="ic" id="back" title="Back" type="button"><svg aria-hidden="true" class="i" viewbox="0 0 24 24"><path d="M15 5l-7 7 7 7"></path></svg></button><span id="peerAv"></span><div class="grow"><b id="peerName"></b><br/><small id="peerState"></small></div><button aria-label="Audio call" class="ic" id="callA" title="Audio call" type="button"><svg aria-hidden="true" class="i" viewbox="0 0 24 24"><path d="M5 4h4l2 5-3 2a11 11 0 0 0 5 5l2-3 5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2"></path></svg></button><button aria-label="Video call" class="ic" id="callV" title="Video call" type="button"><svg aria-hidden="true" class="i" viewbox="0 0 24 24"><path d="M3 6h12v12H3zM15 10l6-3v10l-6-3"></path></svg></button><button aria-label="Search messages" class="ic" id="searchBtn" title="Search messages" type="button"><svg aria-hidden="true" class="i" viewbox="0 0 24 24"><path d="M11 4a7 7 0 1 0 0 14 7 7 0 0 0 0-14M20 20l-4-4"></path></svg></button>
 <details class="menu"><summary aria-label="More" class="ic"><svg aria-hidden="true" class="i" viewbox="0 0 24 24"><path d="M12 5h.01M12 12h.01M12 19h.01"></path></svg></summary><div><label>Disappearing messages<select id="ttl"><option value="0">Off</option><option value="3600000">1 hour</option><option value="86400000">24 hours</option><option value="604800000">7 days</option></select></label><button id="mute"></button><button id="archive"></button><button id="clearChat" type="button">Clear chat history (only for me)</button><button id="deleteChat" type="button">Delete conversation (only for me)</button><button id="block">Block</button><button id="report">Report user</button></div></details></header>
@@ -2134,6 +2134,23 @@ main::after{background:radial-gradient(circle at 68% 72%,#3b82f64d,transparent 2
 @keyframes nxAurora{0%{transform:translate3d(-8%,-5%,0) rotate(0) scale(1)}50%{transform:translate3d(7%,4%,0) rotate(14deg) scale(1.12)}100%{transform:translate3d(-3%,8%,0) rotate(-10deg) scale(1.04)}}
 @media (prefers-reduced-motion:reduce){main::before,main::after,#gate::before{animation:none}}
 .nx-reduce-motion main::before,.nx-reduce-motion main::after{animation:none!important}
+</style>
+<style id="nx-mobile-fix">
+.nx-credit{flex:none;text-align:center;font-size:11px;letter-spacing:.08em;color:var(--mute);padding:6px}
+aside #list{flex:1;min-height:0;overflow:auto}
+@media (max-width:760px){
+ html,body{height:100dvh!important}
+ #app,#app.open main,#chat{height:100%!important;min-height:0!important}
+ #chat{display:flex;flex-direction:column}
+ #chat>.head{flex:none}
+ #msgs{flex:1 1 0!important;min-height:0!important}
+ .bar.compose{flex:none;flex-wrap:nowrap!important;gap:6px!important;padding:8px 6px!important;align-items:flex-end}
+ .bar.compose #text{flex:1 1 0!important;min-width:0!important;width:auto!important}
+ #nxKeyboardToggle,#dictate{display:none!important}
+ .bar.compose #nxLang{width:50px!important}
+ .bar.compose:has(#text:placeholder-shown) :is(#send,#nxLang,#nxEnglishBtn){display:none!important}
+ .bar.compose:has(#text:not(:placeholder-shown)) #voice{display:none!important}
+}
 </style>
 </body>
 </html>
