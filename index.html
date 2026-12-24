@@ -1,0 +1,512 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>NEXORA Messenger</title>
+<link href="https://fonts.googleapis.com/css2?family=Sora:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#0d0b21;--panel:#ffffff0d;--line:#ffffff1c;--text:#eeecff;--mute:#9d99c4;--a:#7c5cff;--b:#20d5d2;--solid:#1a1738}
+:root.light{--bg:#eef0fb;--panel:#ffffffb8;--line:#17134a1c;--text:#191638;--mute:#625f86;--solid:#fff}
+*{box-sizing:border-box;margin:0}
+body{height:100vh;height:100dvh;overflow:hidden;font:14px/1.5 Sora,system-ui,sans-serif;color:var(--text);background:radial-gradient(circle at 10% 0,#7c5cff40,transparent 45%),radial-gradient(circle at 100% 100%,#20d5d230,transparent 45%),var(--bg);padding:env(safe-area-inset-top) 0 env(safe-area-inset-bottom)}
+button,input,textarea{font:inherit;color:inherit}
+button{cursor:pointer;background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:7px 11px;transition:.15s}
+button:hover{border-color:var(--a)}
+.go{background:linear-gradient(120deg,var(--a),#2a9fd8);color:#fff;border:0}
+input,textarea{width:100%;background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:10px;outline:0}
+input:focus,textarea:focus{border-color:var(--b)}
+[hidden]{display:none!important}
+.center{height:100%;overflow:auto;display:grid;place-items:center;padding:16px}
+.card{width:min(100%,390px);display:grid;gap:12px;padding:26px;background:var(--panel);border:1px solid var(--line);border-radius:22px;backdrop-filter:blur(18px)}
+.logo{display:flex;align-items:center;gap:10px;font-weight:700;font-size:20px;letter-spacing:.14em}
+.logo svg{width:34px}
+.mute,small{color:var(--mute)}
+#app{height:100%;display:grid;grid-template-columns:330px 1fr}
+aside,main{display:flex;flex-direction:column;min-height:0;min-width:0}
+aside{border-right:1px solid var(--line)}
+video{width:100%;max-height:45vh;background:#000;border-radius:12px}#local{width:35%}.msg img,.msg video{max-width:100%;max-height:260px;border-radius:8px;display:block}.msg audio{max-width:100%;display:block}.msg a{color:inherit;display:block}
+#text{flex:1;min-width:120px}
+.bar{flex-wrap:wrap;display:flex;gap:8px;align-items:center;padding:11px;border-bottom:1px solid var(--line)}
+.grow{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.av{width:40px;height:40px;flex:none;border-radius:14px;background:linear-gradient(135deg,var(--a),var(--b));display:grid;place-items:center;color:#fff;font-weight:700;object-fit:cover}
+#list{overflow:auto;flex:1}
+.row{display:flex;gap:10px;align-items:center;padding:11px;cursor:pointer;border-bottom:1px solid var(--line)}
+.row:hover,.row.on{background:var(--panel)}
+.badge{background:var(--b);color:#04201f;border-radius:9px;padding:0 7px;font-weight:700}
+#msgs{flex:1;overflow:auto;padding:16px;display:flex;flex-direction:column;gap:6px}
+.msg{max-width:min(78%,560px);align-self:flex-start;background:var(--solid);border:1px solid var(--line);border-radius:4px 16px 16px 16px;padding:8px 12px;white-space:pre-wrap;overflow-wrap:anywhere;cursor:pointer}
+.msg.me{align-self:flex-end;background:linear-gradient(130deg,#6a48ee,#2482b8);color:#fff;border-radius:16px 4px 16px 16px}
+.msg small{display:block;text-align:right;font-size:11px;color:inherit;opacity:.7}
+.quote{border-left:3px solid var(--b);padding-left:8px;opacity:.75;font-size:12px}
+.acts{display:flex;flex-wrap:wrap;gap:4px;margin-top:6px}
+.acts button{padding:3px 8px;font-size:12px;background:var(--solid);color:var(--text)}
+.empty{margin:auto;text-align:center;color:var(--mute);padding:20px}
+.strip{padding:6px 14px;border-top:1px solid var(--line);font-size:12px;display:flex;gap:8px;align-items:center}
+textarea{resize:none;height:42px}
+#emojis{display:flex;flex-wrap:wrap;gap:4px;padding:8px}
+#chat{display:contents}
+#back{display:none}
+#toast{position:fixed;left:50%;bottom:80px;transform:translateX(-50%);background:var(--solid);border:1px solid var(--a);border-radius:12px;padding:10px 14px;width:max-content;max-width:90%;z-index:9}
+dialog{margin:auto;border:1px solid var(--line);border-radius:18px;background:var(--solid);color:var(--text);padding:18px;width:min(92%,360px)}
+dialog::backdrop{background:#0009}
+pre{max-height:220px;overflow:auto;font-size:11px;border:1px solid var(--line);padding:8px;border-radius:8px}
+@media(max-width:700px){#app{grid-template-columns:100%}main{display:none}#app.open aside{display:none}#app.open main{display:flex}#back{display:block}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<div id="gate" class="center"><div class="card">
+  <div class="logo"><svg viewBox="0 0 40 40" fill="none" stroke="#7c5cff" stroke-width="4" stroke-linecap="round"><path d="M9 32V8l22 24V8"/><circle cx="9" cy="8" r="3" stroke="#20d5d2"/><circle cx="31" cy="32" r="3" stroke="#20d5d2"/></svg>NEXORA</div>
+  <p id="status" class="mute">Loading…</p>
+  <form id="auth" hidden style="display:grid;gap:10px">
+    <input id="name" placeholder="Display name (for new account)" maxlength="40" autocomplete="name">
+    <input id="email" type="email" placeholder="Email" required autocomplete="email">
+    <input id="pass" type="password" placeholder="Password (6+ characters)" minlength="6" autocomplete="current-password">
+    <button class="go" value="login">Log in</button>
+    <button value="register">Create account</button>
+    <button value="reset" formnovalidate>Forgot password</button>
+  </form>
+  <div id="verify" hidden><button class="go" id="verified">I verified my email</button> <button id="resend">Send again</button> <button class="out">Log out</button></div>
+  <div id="setup" hidden><p>Firebase is not configured. Edit <b>FIREBASE_CONFIG</b> in index.html, enable Email/Password sign-in, create a Realtime Database and publish these rules:</p><pre id="rulesView"></pre><button class="go" id="copyRules">Copy rules</button></div>
+</div></div>
+
+<div id="app" hidden>
+<aside>
+  <div class="bar"><span id="myAv"></span><b class="grow" id="myName"></b><button id="theme" title="Light or dark">◐</button><button id="histBtn" title="Call history">🕘</button><button id="profileBtn" title="Profile">⚙</button></div>
+  <form id="find" class="bar"><input id="findEmail" type="email" placeholder="Start chat: exact email" required><button class="go">Chat</button></form>
+  <div class="bar"><input id="filter" placeholder="Filter contacts"><button id="archBtn">Archived</button></div>
+  <div id="list"></div>
+</aside>
+<main>
+  <div id="none" class="empty">Choose a contact, or enter someone’s email to start a chat.</div>
+  <div id="chat" hidden>
+    <div class="bar"><button id="back">‹</button><div class="grow"><b id="peerName"></b><br><small id="peerState"></small></div><button id="searchBtn" title="Search (Ctrl+K)">🔍</button><button id="callA" title="Audio call">📞</button><button id="callV" title="Video call">🎥</button><button id="block">Block</button><button id="report" title="Report user">🚩</button><button id="mute"></button><button id="archive"></button></div>
+    <div id="searchBar" class="bar" hidden><input id="search" placeholder="Search this conversation"></div>
+    <div id="pins" class="strip" hidden></div>
+    <div id="msgs" aria-live="polite"></div>
+    <div id="context" class="strip" hidden><span class="grow" id="contextText"></span><button id="cancel">✕</button></div>
+    <div id="emojis" hidden></div>
+    <div class="bar"><button id="emojiBtn">🙂</button><button id="attach" title="Attach file">📎</button><input id="fileIn" type="file" hidden><button id="voice" title="Record voice">🎤</button><textarea id="text" placeholder="Message" maxlength="4000"></textarea><button class="go" id="send">Send</button></div>
+  </div>
+</main>
+</div>
+
+<dialog id="profile"><form method="dialog" style="display:grid;gap:10px"><b>Your profile</b><input id="pName" maxlength="40" placeholder="Display name"><label>Profile photo <input id="pPhoto" type="file" accept="image/*"></label><label><input id="pNotify" type="checkbox" style="width:auto"> Desktop notifications while this tab is open</label><button class="go" value="save">Save profile</button><button value="x">Close</button><button type="button" class="out">Log out</button></form></dialog>
+<dialog id="forward"><b>Forward to</b><div id="forwardList"></div><form method="dialog"><button>Cancel</button></form></dialog>
+<dialog id="callBox"><b id="callInfo"></b><video id="remote" autoplay playsinline></video><video id="local" autoplay playsinline muted></video><div class="bar"><button class="go" id="accept">Accept</button><button id="micBtn">Mute</button><button id="camBtn">Camera off</button><button id="end">End</button></div></dialog>
+<dialog id="history"><b>Call history</b><div id="histList"></div><form method="dialog"><button>Close</button></form></dialog>
+<div id="toast" role="status" hidden></div>
+
+<script type="text/plain" id="rules">{
+"rules": {
+  "users": {"$uid": {".read": "auth != null", ".write": "auth.uid === $uid",
+    "name": {".validate": "newData.isString() && newData.val().length <= 40"},
+    "photo": {".validate": "newData.isString() && newData.val().length < 30000 && newData.val().beginsWith('data:image/')"}}},
+  "emails": {"$key": {".read": "auth != null && auth.token.email_verified === true",
+    ".write": "auth != null && auth.token.email_verified === true && $key === auth.token.email.toLowerCase().replace('.', ',') && newData.val() === auth.uid"}},
+  "inbox": {"$uid": {".read": "auth.uid === $uid",
+    "$peer": {".write": "auth != null && auth.token.email_verified === true && (auth.uid === $uid || (auth.uid === $peer && !root.child('blocks').child($uid).child(auth.uid).exists()))"}}},
+  "prefs": {"$uid": {".read": "auth.uid === $uid", ".write": "auth.uid === $uid"}},
+  "blocks": {"$uid": {".read": "auth.uid === $uid", ".write": "auth.uid === $uid"}},
+  "history": {"$uid": {".read": "auth.uid === $uid", ".write": "auth.uid === $uid"}},
+  "reports": {"$id": {".write": "auth != null && !data.exists() && newData.child('from').val() === auth.uid"}},
+  "calls": {"$uid": {
+    ".read": "auth != null && (auth.uid === $uid || data.child('from').val() === auth.uid)",
+    ".write": "auth != null && (auth.uid === $uid || data.child('from').val() === auth.uid || (!data.exists() && newData.child('from').val() === auth.uid && auth.token.email_verified === true && !root.child('blocks').child($uid).child(auth.uid).exists()))"}},
+  "chats": {"$cid": {
+    ".read": "auth != null && ($cid.beginsWith(auth.uid + '_') || $cid.endsWith('_' + auth.uid))",
+    "messages": {"$mid": {
+      ".write": "auth != null && auth.token.email_verified === true && !root.child('blocks').child($cid.replace(auth.uid, '').replace('_', '')).child(auth.uid).exists() && ($cid.beginsWith(auth.uid + '_') || $cid.endsWith('_' + auth.uid)) && (data.child('from').val() === auth.uid || (!data.exists() && newData.child('from').val() === auth.uid))",
+      "from": {".validate": "!data.exists() || newData.val() === data.val()"},
+      "text": {".validate": "newData.isString() && newData.val().length <= 4000"},
+      "reactions": {"$uid": {".write": "auth.uid === $uid && data.parent().parent().child('from').exists() && ($cid.beginsWith(auth.uid + '_') || $cid.endsWith('_' + auth.uid))"}},
+      "file": {"data": {".validate": "newData.isString() && newData.val().length < 1000000 && newData.val().beginsWith('data:')"}},
+      "pinned": {".write": "auth != null && data.parent().child('from').exists() && ($cid.beginsWith(auth.uid + '_') || $cid.endsWith('_' + auth.uid))"}}},
+    "typing": {"$uid": {".write": "auth.uid === $uid && ($cid.beginsWith($uid + '_') || $cid.endsWith('_' + $uid))"}},
+    "read": {"$uid": {".write": "auth.uid === $uid && ($cid.beginsWith($uid + '_') || $cid.endsWith('_' + $uid))"}}
+  }}
+}}</script>
+
+<script type="module">
+/* ===== FIREBASE CONFIGURATION: paste your web app config here ===== */
+const FIREBASE_CONFIG = {
+  apiKey: "",
+  authDomain: "",
+  databaseURL: "",
+  projectId: "",
+  appId: ""
+};
+/* ================================================================= */
+const $ = id => document.getElementById(id);
+const el = (tag, props = {}, ...kids) => { const n = Object.assign(document.createElement(tag), props); n.append(...kids.filter(Boolean)); return n; };
+const toast = m => { $('toast').textContent = m; $('toast').hidden = false; clearTimeout(toast.t); toast.t = setTimeout(() => $('toast').hidden = true, 4000); };
+const safe = fn => async (...a) => { try { await fn(...a); } catch (e) { console.error(e); toast('That did not work: ' + (e.code || e.message)); } };
+const clock = t => t ? new Date(t).toLocaleString([], {month:'short', day:'numeric', hour:'2-digit', minute:'2-digit'}) : '';
+const avatar = u => u?.photo?.startsWith('data:image/') ? el('img', {className:'av', src:u.photo, alt:''}) : el('span', {className:'av', textContent:(u?.name || '?')[0].toUpperCase()});
+
+try { if (localStorage.theme === 'light') document.documentElement.classList.add('light'); } catch {}
+$('theme').onclick = () => { const l = document.documentElement.classList.toggle('light'); try { localStorage.theme = l ? 'light' : 'dark'; } catch {} };
+$('rulesView').textContent = $('rules').textContent;
+$('copyRules').onclick = safe(async () => { await navigator.clipboard.writeText($('rules').textContent); toast('Rules copied'); });
+
+if (!FIREBASE_CONFIG.apiKey || !FIREBASE_CONFIG.databaseURL) { $('status').hidden = true; $('setup').hidden = false; }
+else start().catch(e => $('status').textContent = 'Could not start: ' + e.message);
+
+async function start() {
+const V = 'https://www.gstatic.com/firebasejs/10.12.2/firebase-';
+const [{initializeApp}, A, D] = await Promise.all([import(V+'app.js'), import(V+'auth.js'), import(V+'database.js')]);
+const app = initializeApp(FIREBASE_CONFIG), auth = A.getAuth(app), db = D.getDatabase(app);
+const R = p => D.ref(db, p), now = D.serverTimestamp;
+let me, profile = {}, inbox = {}, users = {}, prefs = {}, peer, cid, msgs = [], peerRead = 0, peerTyping = false;
+let subs = [], mode = null, selected = null, showArchived = false, typingTimer, lastSeenTs = {}, notify = false;
+
+$('auth').onsubmit = safe(async e => {
+  e.preventDefault();
+  const action = e.submitter?.value || 'login', email = $('email').value.trim(), pass = $('pass').value, name = $('name').value.trim();
+  if (action === 'reset') { await A.sendPasswordResetEmail(auth, email); return toast('If that account exists, a reset link was sent'); }
+  if (!pass) return toast('Enter your password');
+  if (action === 'login') return A.signInWithEmailAndPassword(auth, email, pass);
+  if (!name) return toast('Enter a display name');
+  const c = await A.createUserWithEmailAndPassword(auth, email, pass);
+  await A.updateProfile(c.user, {displayName:name});
+  await A.sendEmailVerification(c.user);
+});
+$('resend').onclick = safe(async () => { await A.sendEmailVerification(auth.currentUser); toast('Verification email sent'); });
+$('verified').onclick = safe(async () => { await auth.currentUser.reload(); if (!auth.currentUser.emailVerified) return toast('Not verified yet. Check your inbox and spam folder.'); await auth.currentUser.getIdToken(true); location.reload(); });
+document.querySelectorAll('.out').forEach(b => b.onclick = safe(async () => {
+  if (me) await D.update(R('users/'+me), {online:false, lastSeen:now()});
+  await A.signOut(auth); location.reload();
+}));
+
+A.onAuthStateChanged(auth, safe(async user => {
+  $('status').hidden = true;
+  if (!user) { $('auth').hidden = false; return; }
+  $('auth').hidden = true;
+  if (!user.emailVerified) { $('status').hidden = false; $('status').textContent = 'Verify ' + user.email + ' using the link we emailed.'; $('verify').hidden = false; return; }
+  if (me) return;
+  me = user.uid;
+  profile = (await D.get(R('users/'+me))).val() || {};
+  const base = {name:profile.name || user.displayName || user.email.split('@')[0].slice(0,40), email:user.email};
+  await D.update(R('users/'+me), base);
+  await D.set(R('emails/'+user.email.toLowerCase().replaceAll('.', ',')), me);
+  $('gate').hidden = true; $('app').hidden = false;
+  D.onValue(R('.info/connected'), safe(async s => {
+    if (!s.val()) return;
+    await D.onDisconnect(R('users/'+me)).update({online:false, lastSeen:now()});
+    await D.update(R('users/'+me), {online:true});
+  }));
+  D.onValue(R('users/'+me), s => { profile = s.val() || {}; $('myName').textContent = profile.name; $('myAv').replaceChildren(avatar(profile)); });
+  D.onValue(R('prefs/'+me), s => { prefs = s.val() || {}; renderList(); renderHead(); });
+  D.onValue(R('inbox/'+me), s => {
+    inbox = s.val() || {};
+    for (const [id, c] of Object.entries(inbox)) {
+      watch(id);
+      if (notify && document.hidden && c.unread && c.ts > (lastSeenTs[id] || 0) && !prefs[id]?.muted) new Notification(users[id]?.name || 'NEXORA', {body:c.last});
+      lastSeenTs[id] = c.ts;
+    }
+    renderList(); markRead();
+  }, e => toast(e.message));
+}));
+
+function watch(id) {
+  if (id in users) return;
+  users[id] = null;
+  D.onValue(R('users/'+id), s => { users[id] = s.val(); renderList(); renderHead(); });
+}
+function renderList() {
+  const q = $('filter').value.toLowerCase();
+  const ids = Object.keys(inbox).filter(id => !!prefs[id]?.archived === showArchived && (users[id]?.name || '').toLowerCase().includes(q)).sort((a,b) => inbox[b].ts - inbox[a].ts);
+  $('list').replaceChildren(...ids.map(id => el('div', {className:'row' + (id === peer ? ' on' : ''), tabIndex:0, onclick:() => openChat(id), onkeydown:e => e.key === 'Enter' && openChat(id)},
+    avatar(users[id]),
+    el('div', {className:'grow'}, el('b', {textContent:(users[id]?.online ? '🟢 ' : '') + (users[id]?.name || '…')}), el('br'), el('small', {textContent:inbox[id].last || ''})),
+    inbox[id].unread > 0 && el('span', {className:'badge', textContent:inbox[id].unread}))));
+  if (!ids.length) $('list').append(el('p', {className:'empty', textContent:showArchived ? 'No archived chats.' : 'No chats yet. Enter an email above.'}));
+}
+function renderHead() {
+  if (!peer) return;
+  const u = users[peer];
+  $('peerName').textContent = u?.name || '…';
+  $('peerState').textContent = peerTyping ? 'typing…' : u?.online ? 'online' : u?.lastSeen ? 'last seen ' + clock(u.lastSeen) : '';
+  $('mute').textContent = prefs[peer]?.muted ? '🔕' : '🔔';
+  $('archive').textContent = prefs[peer]?.archived ? 'Unarchive' : 'Archive';
+  showBlock();
+}
+
+function openChat(id) {
+  if (cid) D.remove(R(`chats/${cid}/typing/${me}`));
+  subs.forEach(off => off());
+  peer = id; cid = [me, id].sort().join('_'); msgs = []; peerRead = 0; peerTyping = false; selected = null;
+  watch(id); clearMode(); $('text').value = ''; $('search').value = '';
+  $('app').classList.add('open'); $('none').hidden = true; $('chat').hidden = false;
+  const fail = e => toast(e.message);
+  subs = [
+    D.onValue(D.query(R(`chats/${cid}/messages`), D.limitToLast(200)), s => { msgs = []; s.forEach(c => { msgs.push({id:c.key, ...c.val()}); }); renderMsgs(true); markRead(); }, fail),
+    D.onValue(R(`chats/${cid}/read/${id}`), s => { peerRead = s.val() || 0; renderMsgs(); }, fail),
+    D.onValue(R(`chats/${cid}/typing/${id}`), s => { peerTyping = !!s.val(); renderHead(); }, fail)
+  ];
+  D.onDisconnect(R(`chats/${cid}/typing/${me}`)).remove();
+  renderHead(); renderList();
+}
+const markRead = safe(async () => {
+  if (!peer || document.hidden || !msgs.length) return;
+  if (inbox[peer]?.unread > 0) {
+    await D.update(R(`inbox/${me}/${peer}`), {unread:0});
+    await D.set(R(`chats/${cid}/read/${me}`), now());
+  }
+});
+document.addEventListener('visibilitychange', markRead);
+
+function renderMsgs(scroll) {
+  const q = $('search').value.toLowerCase(), box = $('msgs'), atEnd = box.scrollHeight - box.scrollTop - box.clientHeight < 80;
+  const shown = msgs.filter(m => (m.text || '').toLowerCase().includes(q));
+  box.replaceChildren(...shown.map(bubble));
+  if (!shown.length) box.append(el('p', {className:'empty', textContent:q ? 'No matching messages.' : 'Say hello to start the conversation.'}));
+  const pins = msgs.filter(m => m.pinned && !m.deleted);
+  $('pins').hidden = !pins.length;
+  if (pins.length) $('pins').textContent = '📌 ' + pins.at(-1).text.slice(0,80) + (pins.length > 1 ? ` (+${pins.length-1})` : '');
+  if (scroll && atEnd && !q) box.scrollTop = box.scrollHeight;
+}
+function bubble(m) {
+  const mine = m.from === me, path = `chats/${cid}/messages/${m.id}`;
+  const act = (label, fn) => el('button', {textContent:label, onclick:safe(async e => { e.stopPropagation(); selected = null; await fn(); renderMsgs(); })});
+  const acts = selected === m.id && !m.deleted && el('div', {className:'acts'},
+    ...['👍','❤️','😂','😮','😢'].map(r => act(r, () => D.set(R(`${path}/reactions/${me}`), m.reactions?.[me] === r ? null : r))),
+    act('Reply', () => setMode('reply', m)),
+    act('Copy', async () => { await navigator.clipboard.writeText(m.text); toast('Copied'); }),
+    act('Forward', () => pickForward(m)),
+    act(m.pinned ? 'Unpin' : 'Pin', () => D.set(R(path+'/pinned'), !m.pinned)),
+    mine && act('Edit', () => setMode('edit', m)),
+    mine && act('Delete', () => setMode('delete', m)));
+  const reactions = Object.values(m.reactions || {}).join(' ');
+  return el('div', {className:'msg' + (mine ? ' me' : ''), onclick:() => { selected = selected === m.id ? null : m.id; renderMsgs(); }},
+    m.fwd && el('i', {textContent:'Forwarded\n'}),
+    m.reply && el('div', {className:'quote', textContent:m.reply}),
+    media(m),
+    el('span', {textContent:m.deleted ? '🚫 Message deleted' : m.text}),
+    reactions && el('div', {textContent:reactions}),
+    el('small', {textContent:(m.pinned ? '📌 ' : '') + (m.edited ? 'edited ' : '') + clock(m.ts) + (mine ? (peerRead >= m.ts ? ' ✓✓ Read' : ' ✓ Sent') : '')}),
+    acts);
+}
+
+function setMode(type, m) {
+  mode = {type, m}; $('context').hidden = false;
+  $('contextText').textContent = type === 'delete' ? 'Press Send to delete this message for both of you' : (type === 'edit' ? 'Editing: ' : 'Replying to: ') + m.text.slice(0,80);
+  if (type === 'edit') $('text').value = m.text;
+  $('text').focus();
+}
+function clearMode() { if (mode?.type === 'edit') $('text').value = ''; mode = null; $('context').hidden = true; }
+
+async function deliver(to, text, extra = {}) {
+  const chat = [me, to].sort().join('_');
+  await D.set(D.push(R(`chats/${chat}/messages`)), {from:me, text, ts:now(), ...extra});
+  const last = text.slice(0,60);
+  await Promise.all([
+    D.update(R(`inbox/${me}/${to}`), {last, ts:now()}),
+    D.update(R(`inbox/${to}/${me}`), {last, ts:now(), unread:D.increment(1)})
+  ]);
+}
+const send = safe(async () => {
+  const text = $('text').value.trim().slice(0,4000), cur = mode, to = peer, chat = cid;
+  if (cur?.type === 'edit' || cur?.type === 'delete') {
+    const del = cur.type === 'delete';
+    if (!del && !text) return;
+    const isLast = msgs.at(-1)?.id === cur.m.id;
+    clearMode(); $('text').value = '';
+    await D.update(R(`chats/${chat}/messages/${cur.m.id}`), del ? {deleted:true, file:null, text:'', pinned:false, reply:null} : {text, edited:true});
+    if (isLast) for (const p of [`inbox/${me}/${to}`, `inbox/${to}/${me}`]) await D.update(R(p), {last:del ? 'Message deleted' : text.slice(0,60)});
+    return;
+  }
+  if (!text) return;
+  clearMode(); $('text').value = '';
+  D.remove(R(`chats/${chat}/typing/${me}`));
+  await deliver(to, text, cur ? {reply:cur.m.text.slice(0,120)} : {});
+  $('msgs').scrollTop = $('msgs').scrollHeight;
+});
+function pickForward(m) {
+  $('forwardList').replaceChildren(...Object.keys(inbox).map(id => el('div', {className:'row', onclick:safe(async () => { $('forward').close(); await deliver(id, m.text, {fwd:true, ...(m.file && {file:m.file})}); toast('Forwarded'); })}, avatar(users[id]), el('b', {textContent:users[id]?.name || '…'}))));
+  $('forward').showModal();
+}
+
+$('find').onsubmit = safe(async e => {
+  e.preventDefault();
+  const email = $('findEmail').value.trim().toLowerCase();
+  if (/[#$\[\]\/]/.test(email)) return toast('This email has characters that search does not support');
+  const id = (await D.get(R('emails/'+email.replaceAll('.', ',')))).val();
+  if (!id) return toast('No verified user has that email');
+  if (id === me) return toast('That is your own email');
+  $('findEmail').value = ''; openChat(id);
+});
+$('send').onclick = send;
+$('cancel').onclick = clearMode;
+$('text').onkeydown = e => { if (e.key === 'Enter' && !e.shiftKey && !e.isComposing) { e.preventDefault(); send(); } };
+$('text').oninput = safe(async () => {
+  const path = R(`chats/${cid}/typing/${me}`);
+  clearTimeout(typingTimer); typingTimer = setTimeout(() => D.remove(path), 2000);
+  await D.set(path, true);
+});
+$('emojis').append(...'😀 😂 😊 😍 😎 🤔 😢 😡 👍 👏 🙏 💪 🔥 🎉 ❤️ ✅'.split(' ').map(x => el('button', {textContent:x, onclick:() => { $('text').value += x; $('text').focus(); }})));
+$('emojiBtn').onclick = () => $('emojis').hidden = !$('emojis').hidden;
+$('filter').oninput = renderList;
+$('search').oninput = () => renderMsgs();
+$('searchBtn').onclick = () => { $('searchBar').hidden = !$('searchBar').hidden; $('search').value = ''; renderMsgs(); if (!$('searchBar').hidden) $('search').focus(); };
+document.onkeydown = e => { if ((e.ctrlKey || e.metaKey) && e.key === 'k' && peer) { e.preventDefault(); $('searchBtn').click(); } if (e.key === 'Escape') clearMode(); };
+$('archBtn').onclick = () => { showArchived = !showArchived; $('archBtn').textContent = showArchived ? 'All chats' : 'Archived'; renderList(); };
+$('mute').onclick = safe(() => D.update(R(`prefs/${me}/${peer}`), {muted:!prefs[peer]?.muted}));
+$('archive').onclick = safe(() => D.update(R(`prefs/${me}/${peer}`), {archived:!prefs[peer]?.archived}));
+$('back').onclick = () => { D.remove(R(`chats/${cid}/typing/${me}`)); subs.forEach(f => f()); subs = []; peer = cid = null; $('app').classList.remove('open'); $('chat').hidden = true; $('none').hidden = false; renderList(); };
+$('profileBtn').onclick = () => { $('pName').value = profile.name || ''; $('pPhoto').value = ''; $('pNotify').checked = notify; $('profile').returnValue = ''; $('profile').showModal(); };
+$('pNotify').onchange = safe(async () => {
+  notify = $('pNotify').checked && 'Notification' in window && await Notification.requestPermission() === 'granted';
+  $('pNotify').checked = notify;
+});
+$('profile').onclose = safe(async () => {
+  if ($('profile').returnValue !== 'save') return;
+  const data = {name:$('pName').value.trim() || profile.name}, file = $('pPhoto').files[0];
+  if (file) {
+    const img = await createImageBitmap(file), c = el('canvas', {width:96, height:96}), s = Math.min(img.width, img.height);
+    c.getContext('2d').drawImage(img, (img.width-s)/2, (img.height-s)/2, s, s, 0, 0, 96, 96);
+    data.photo = c.toDataURL('image/jpeg', .8);
+  }
+  await D.update(R('users/'+me), data); toast('Profile saved');
+});
+
+/* Attachments: stored in Realtime Database, so kept small */
+function media(m) {
+  const f = m.file;
+  if (m.deleted || !f?.data?.startsWith('data:')) return null;
+  const kind = /^data:(image|video|audio)\//.exec(f.data)?.[1];
+  const view = kind && el(kind === 'image' ? 'img' : kind, {src:f.data, controls:true, onclick:e => e.stopPropagation()});
+  return el('div', {}, view, el('a', {href:f.data, download:f.name, textContent:'⬇ Download', onclick:e => e.stopPropagation()}));
+}
+const readURL = blob => new Promise((ok, no) => { const r = new FileReader(); r.onload = () => ok(r.result); r.onerror = no; r.readAsDataURL(blob); });
+async function sendFile(blob, name, to) {
+  if (/^image\/(jpeg|png|webp)$/.test(blob.type)) {
+    const img = await createImageBitmap(blob), k = Math.min(1, 1024 / Math.max(img.width, img.height));
+    const c = el('canvas', {width:img.width*k, height:img.height*k});
+    c.getContext('2d').drawImage(img, 0, 0, c.width, c.height);
+    blob = await new Promise(ok => c.toBlob(ok, 'image/jpeg', .75));
+  }
+  if (blob.size > 700000) return toast('File is too large. The limit is 700 KB.');
+  await deliver(to, name.slice(0,100), {file:{name:name.slice(0,100), data:await readURL(blob)}});
+}
+$('attach').onclick = () => $('fileIn').click();
+$('fileIn').onchange = safe(async () => { const f = $('fileIn').files[0]; $('fileIn').value = ''; if (f) await sendFile(f, f.name, peer); });
+let rec;
+$('voice').onclick = safe(async () => {
+  if (rec) return rec.stop();
+  const to = peer, stream = await navigator.mediaDevices.getUserMedia({audio:true}), parts = [];
+  rec = new MediaRecorder(stream, {audioBitsPerSecond:24000});
+  rec.ondataavailable = e => parts.push(e.data);
+  rec.onstop = safe(async () => {
+    clearTimeout(limit); stream.getTracks().forEach(t => t.stop());
+    const type = rec.mimeType; rec = null; $('voice').textContent = '🎤';
+    await sendFile(new Blob(parts, {type:type.split(';')[0]}), 'Voice message', to);
+  });
+  const limit = setTimeout(() => rec?.stop(), 120000);
+  rec.start(); $('voice').textContent = '⏹';
+});
+
+/* Block and report */
+let blocked = {};
+const showBlock = () => $('block').textContent = blocked[peer] ? 'Unblock' : 'Block';
+A.onAuthStateChanged(auth, u => { if (u?.emailVerified) { D.onValue(R('blocks/'+u.uid), s => { blocked = s.val() || {}; showBlock(); }); listenCalls(u.uid); } });
+$('list').addEventListener('click', showBlock);
+$('block').onclick = safe(() => D.set(R(`blocks/${me}/${peer}`), blocked[peer] ? null : true));
+$('report').onclick = safe(async () => {
+  const reason = prompt('Why are you reporting this user?');
+  if (!reason) return;
+  await D.set(D.push(R('reports')), {from:me, about:peer, reason:reason.slice(0,500), ts:now()}); toast('Report sent');
+});
+
+/* WebRTC calls. Add a TURN server here for restrictive networks. */
+const ICE = {iceServers:[{urls:'stun:stun.l.google.com:19302'}]};
+let call;
+async function setup(c) {
+  c.stream = await navigator.mediaDevices.getUserMedia({audio:true, video:c.video});
+  if (call !== c) { c.stream.getTracks().forEach(t => t.stop()); throw Error('Call ended'); }
+  $('local').srcObject = c.stream; $('local').hidden = !c.video;
+  c.pc = new RTCPeerConnection(ICE);
+  c.stream.getTracks().forEach(t => c.pc.addTrack(t, c.stream));
+  c.pc.ontrack = e => $('remote').srcObject = e.streams[0];
+  c.pc.onicecandidate = e => { if (e.candidate && call === c) D.set(D.push(R(`${c.path}/ice/${me}`)), e.candidate.toJSON()); };
+  c.pc.onconnectionstatechange = () => {
+    if (c.pc.connectionState === 'connected' && !c.start) { c.start = Date.now(); c.timer = setInterval(() => $('callInfo').textContent = `${c.name} ${Math.floor((Date.now()-c.start)/1000)} s`, 1000); }
+    if (c.pc.connectionState === 'failed') { toast('Call failed. This network may need a TURN server.'); hangup(); }
+  };
+}
+const getIce = c => c.offs.push(D.onChildAdded(R(`${c.path}/ice/${c.other}`), s => c.pc.addIceCandidate(s.val()).catch(console.warn)));
+function show(c, incoming) {
+  $('callInfo').textContent = `${c.name}: ${incoming ? 'incoming' : 'calling'} ${c.video ? 'video' : 'audio'} call`;
+  $('accept').hidden = !incoming; $('camBtn').hidden = !c.video;
+  $('micBtn').textContent = 'Mute'; $('camBtn').textContent = 'Camera off';
+  $('callBox').showModal();
+}
+function hangup(remove = true) {
+  const c = call; if (!c) return; call = null;
+  c.offs.forEach(f => f()); clearInterval(c.timer); clearTimeout(c.ring);
+  c.pc?.close(); c.stream?.getTracks().forEach(t => t.stop());
+  $('remote').srcObject = $('local').srcObject = null; $('callBox').close();
+  if (remove) D.remove(R(c.path)).catch(() => {});
+  D.set(D.push(R('history/'+me)), {peer:c.other, video:c.video, out:c.out, ts:now(), secs:c.start ? Math.round((Date.now()-c.start)/1000) : 0});
+}
+async function dial(video) {
+  if (call || !peer) return;
+  const c = call = {other:peer, video, out:true, name:users[peer]?.name || 'User', path:'calls/'+peer, offs:[]};
+  show(c);
+  let created = false;
+  try {
+    await setup(c);
+    const offer = await c.pc.createOffer();
+    await D.set(R(c.path), {from:me, video, offer:{type:offer.type, sdp:offer.sdp}});
+    created = true;
+    if (call !== c) return D.remove(R(c.path));
+    D.onDisconnect(R(c.path)).remove();
+    await c.pc.setLocalDescription(offer);
+    c.offs.push(D.onValue(R(c.path), safe(async s => {
+      const v = s.val();
+      if (!v || v.from !== me) return hangup(false);
+      if (v.answer && !c.pc.remoteDescription) { clearTimeout(c.ring); await c.pc.setRemoteDescription(v.answer); getIce(c); }
+    }), () => hangup(false)));
+    c.ring = setTimeout(() => hangup(), 45000);
+  } catch (e) { if (call === c) { hangup(created); toast('Could not call. User may be busy, or microphone/camera is blocked.'); } }
+}
+function listenCalls(uid) {
+  D.onValue(R('calls/'+uid), s => {
+    const v = s.val();
+    if (!v?.offer) { if (call && !call.out) hangup(false); return; }
+    if (call || blocked[v.from]) return;
+    watch(v.from);
+    call = {other:v.from, video:v.video, offer:v.offer, out:false, name:users[v.from]?.name || 'Incoming', path:'calls/'+uid, offs:[]};
+    D.onDisconnect(R(call.path)).remove();
+    show(call, true);
+  });
+}
+$('accept').onclick = safe(async () => {
+  const c = call; $('accept').hidden = true;
+  try {
+    await setup(c);
+    await c.pc.setRemoteDescription(c.offer);
+    const answer = await c.pc.createAnswer();
+    await D.update(R(c.path), {answer:{type:answer.type, sdp:answer.sdp}});
+    await c.pc.setLocalDescription(answer);
+    getIce(c);
+  } catch (e) { if (call === c) hangup(); throw e; }
+});
+$('end').onclick = () => hangup();
+$('callBox').oncancel = e => e.preventDefault();
+const toggle = (kind, btn, on, off) => call?.stream?.getTracks().filter(t => t.kind === kind).forEach(t => { t.enabled = !t.enabled; $(btn).textContent = t.enabled ? on : off; });
+$('micBtn').onclick = () => toggle('audio', 'micBtn', 'Mute', 'Unmute');
+$('camBtn').onclick = () => toggle('video', 'camBtn', 'Camera off', 'Camera on');
+$('callA').onclick = () => dial(false);
+$('callV').onclick = () => dial(true);
+$('histBtn').onclick = safe(async () => {
+  const rows = Object.values((await D.get(R('history/'+me))).val() || {}).reverse().slice(0,50);
+  rows.forEach(r => watch(r.peer));
+  $('histList').replaceChildren(...rows.map(r => el('p', {textContent:`${r.out ? '↗' : '↙'} ${r.video ? '🎥' : '📞'} ${users[r.peer]?.name || 'User'}, ${clock(r.ts)}, ${r.secs ? r.secs+' s' : 'not connected'}`})));
+  $('history').showModal();
+});
+}
+</script>
+</body>
+</html>
