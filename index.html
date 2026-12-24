@@ -26,6 +26,7 @@ input:focus,textarea:focus{border-color:var(--b)}
 aside,main{display:flex;flex-direction:column;min-height:0;min-width:0}
 aside{border-right:1px solid var(--line)}
 video{width:100%;max-height:45vh;background:#000;border-radius:12px}#local{width:35%}.msg img,.msg video{max-width:100%;max-height:260px;border-radius:8px;display:block}.msg audio{max-width:100%;display:block}.msg a{color:inherit;display:block}
+.bar input:not([type=file]){flex:1;width:0;min-width:120px}
 #text{flex:1;min-width:120px}
 .bar{flex-wrap:wrap;display:flex;gap:8px;align-items:center;padding:11px;border-bottom:1px solid var(--line)}
 .grow{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
@@ -53,9 +54,28 @@ dialog::backdrop{background:#0009}
 pre{max-height:220px;overflow:auto;font-size:11px;border:1px solid var(--line);padding:8px;border-radius:8px}
 @media(max-width:700px){#app{grid-template-columns:100%}main{display:none}#app.open aside{display:none}#app.open main{display:flex}#back{display:block}}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
+/* holo theme */
+:root{--bg:#05041a;--a:#8b5cff;--b:#22f0ff}
+:root.light{--bg:#eef0fb;--b:#087f9c}
+#net{position:fixed;inset:0;z-index:-1;pointer-events:none}
+.card,aside,main>#chat>.bar,dialog{backdrop-filter:blur(16px) saturate(160%)}
+.card{position:relative;box-shadow:0 0 60px #8b5cff55,inset 0 0 30px #22f0ff14;border-color:#22f0ff55}
+.logo{text-shadow:0 0 18px var(--b)}.logo svg{filter:drop-shadow(0 0 8px var(--b))}
+button{border-radius:14px}button:hover{box-shadow:0 0 16px #22f0ff66;transform:translateY(-1px)}button:active{transform:scale(.95)}
+input:focus,textarea:focus{box-shadow:0 0 0 3px #22f0ff30,0 0 20px #22f0ff40}
+.av{border-radius:50%;box-shadow:0 0 0 2px var(--bg),0 0 0 4px var(--b),0 0 18px #22f0ff80}
+.row{margin:6px;border:1px solid var(--line);border-radius:16px}
+.row.on{border-color:var(--b);box-shadow:inset 0 0 22px #22f0ff2b}
+.msg{box-shadow:0 6px 22px #0005}.msg.me{box-shadow:0 0 22px #8b5cff66}
+.msg:last-child{animation:land .35s ease-out}
+@keyframes land{from{opacity:0;transform:translateY(12px) scale(.96)}}
+.badge{box-shadow:0 0 12px var(--b)}
+#lang{width:auto;background:var(--solid);color:var(--text);border:1px solid var(--line);border-radius:10px}
+@media(prefers-reduced-motion:reduce){*{animation:none!important}}
 </style>
 </head>
 <body>
+<canvas id="net" aria-hidden="true"></canvas>
 <div id="gate" class="center"><div class="card">
   <div class="logo"><svg viewBox="0 0 40 40" fill="none" stroke="#7c5cff" stroke-width="4" stroke-linecap="round"><path d="M9 32V8l22 24V8"/><circle cx="9" cy="8" r="3" stroke="#20d5d2"/><circle cx="31" cy="32" r="3" stroke="#20d5d2"/></svg>NEXORA</div>
   <p id="status" class="mute">Loading…</p>
@@ -74,8 +94,8 @@ pre{max-height:220px;overflow:auto;font-size:11px;border:1px solid var(--line);p
 <div id="app" hidden>
 <aside>
   <div class="bar"><span id="myAv"></span><b class="grow" id="myName"></b><button id="theme" title="Light or dark">◐</button><button id="histBtn" title="Call history">🕘</button><button id="profileBtn" title="Profile">⚙</button></div>
-  <form id="find" class="bar"><input id="findEmail" type="email" placeholder="Start chat: exact email" required><button class="go">Chat</button></form>
-  <div class="bar"><input id="filter" placeholder="Filter contacts"><button id="archBtn">Archived</button></div>
+  <form id="find" class="bar"><input id="findEmail" placeholder="Email or mobile number" required><button class="go">Chat</button></form>
+  <div class="bar"><input id="filter" placeholder="Filter contacts"><button id="pick" title="Add from phone contacts">📇</button><button id="archBtn">Archived</button></div>
   <div id="list"></div>
 </aside>
 <main>
@@ -87,12 +107,12 @@ pre{max-height:220px;overflow:auto;font-size:11px;border:1px solid var(--line);p
     <div id="msgs" aria-live="polite"></div>
     <div id="context" class="strip" hidden><span class="grow" id="contextText"></span><button id="cancel">✕</button></div>
     <div id="emojis" hidden></div>
-    <div class="bar"><button id="emojiBtn">🙂</button><button id="attach" title="Attach file">📎</button><input id="fileIn" type="file" hidden><button id="voice" title="Record voice">🎤</button><textarea id="text" placeholder="Message" maxlength="4000"></textarea><button class="go" id="send">Send</button></div>
+    <div class="bar"><button id="emojiBtn">🙂</button><button id="attach" title="Attach file">📎</button><input id="fileIn" type="file" hidden><button id="voice" title="Record voice">🎤</button><select id="lang" title="Voice typing language"><option value="ur-PK">اردو</option><option value="en-US">EN</option></select><button id="dictate" title="Voice typing">🗣</button><textarea id="text" placeholder="Message" maxlength="4000"></textarea><button class="go" id="send">Send</button></div>
   </div>
 </main>
 </div>
 
-<dialog id="profile"><form method="dialog" style="display:grid;gap:10px"><b>Your profile</b><input id="pName" maxlength="40" placeholder="Display name"><label>Profile photo <input id="pPhoto" type="file" accept="image/*"></label><label><input id="pNotify" type="checkbox" style="width:auto"> Desktop notifications while this tab is open</label><button class="go" value="save">Save profile</button><button value="x">Close</button><button type="button" class="out">Log out</button></form></dialog>
+<dialog id="profile"><form method="dialog" style="display:grid;gap:10px"><b>Your profile</b><input id="pName" maxlength="40" placeholder="Display name"><input id="pPhone" type="tel" placeholder="My mobile number (03001234567)"><label>Profile photo <input id="pPhoto" type="file" accept="image/*"></label><label><input id="pNotify" type="checkbox" style="width:auto"> Desktop notifications while this tab is open</label><button class="go" value="save">Save profile</button><button value="x">Close</button><button type="button" class="out">Log out</button></form></dialog>
 <dialog id="forward"><b>Forward to</b><div id="forwardList"></div><form method="dialog"><button>Cancel</button></form></dialog>
 <dialog id="callBox"><b id="callInfo"></b><video id="remote" autoplay playsinline></video><video id="local" autoplay playsinline muted></video><div class="bar"><button class="go" id="accept">Accept</button><button id="micBtn">Mute</button><button id="camBtn">Camera off</button><button id="end">End</button></div></dialog>
 <dialog id="history"><b>Call history</b><div id="histList"></div><form method="dialog"><button>Close</button></form></dialog>
@@ -100,6 +120,7 @@ pre{max-height:220px;overflow:auto;font-size:11px;border:1px solid var(--line);p
 
 <script type="text/plain" id="rules">{
 "rules": {
+  "phones": {"$n": {".read": "auth != null && auth.token.email_verified === true", ".write": "auth != null && auth.token.email_verified === true && ((!data.exists() && newData.val() === auth.uid) || (data.val() === auth.uid && !newData.exists()))"}},
   "users": {"$uid": {".read": "auth != null", ".write": "auth.uid === $uid",
     "name": {".validate": "newData.isString() && newData.val().length <= 40"},
     "photo": {".validate": "newData.isString() && newData.val().length < 30000 && newData.val().beginsWith('data:image/')"}}},
@@ -108,6 +129,7 @@ pre{max-height:220px;overflow:auto;font-size:11px;border:1px solid var(--line);p
   "inbox": {"$uid": {".read": "auth.uid === $uid",
     "$peer": {".write": "auth != null && auth.token.email_verified === true && (auth.uid === $uid || (auth.uid === $peer && !root.child('blocks').child($uid).child(auth.uid).exists()))"}}},
   "prefs": {"$uid": {".read": "auth.uid === $uid", ".write": "auth.uid === $uid"}},
+  "userdata": {"$uid": {".read": "auth.uid === $uid", ".write": "auth.uid === $uid"}},
   "blocks": {"$uid": {".read": "auth.uid === $uid", ".write": "auth.uid === $uid"}},
   "history": {"$uid": {".read": "auth.uid === $uid", ".write": "auth.uid === $uid"}},
   "reports": {"$id": {".write": "auth != null && !data.exists() && newData.child('from').val() === auth.uid"}},
@@ -124,7 +146,8 @@ pre{max-height:220px;overflow:auto;font-size:11px;border:1px solid var(--line);p
       "file": {"data": {".validate": "newData.isString() && newData.val().length < 1000000 && newData.val().beginsWith('data:')"}},
       "pinned": {".write": "auth != null && data.parent().child('from').exists() && ($cid.beginsWith(auth.uid + '_') || $cid.endsWith('_' + auth.uid))"}}},
     "typing": {"$uid": {".write": "auth.uid === $uid && ($cid.beginsWith($uid + '_') || $cid.endsWith('_' + $uid))"}},
-    "read": {"$uid": {".write": "auth.uid === $uid && ($cid.beginsWith($uid + '_') || $cid.endsWith('_' + $uid))"}}
+    "read": {"$uid": {".write": "auth.uid === $uid && ($cid.beginsWith($uid + '_') || $cid.endsWith('_' + $uid))"}},
+    "extra": {".write": "auth != null && auth.token.email_verified === true && ($cid.beginsWith(auth.uid + '_') || $cid.endsWith('_' + auth.uid))"}
   }}
 }}</script>
 
@@ -275,6 +298,7 @@ function bubble(m) {
     act('Reply', () => setMode('reply', m)),
     act('Copy', async () => { await navigator.clipboard.writeText(m.text); toast('Copied'); }),
     act('Forward', () => pickForward(m)),
+    act('🔊 Listen', () => { speechSynthesis.cancel(); const u = new SpeechSynthesisUtterance(m.text); u.lang = /[\u0600-\u06FF]/.test(m.text) ? 'ur-PK' : 'en-US'; speechSynthesis.speak(u); }),
     act(m.pinned ? 'Unpin' : 'Pin', () => D.set(R(path+'/pinned'), !m.pinned)),
     mine && act('Edit', () => setMode('edit', m)),
     mine && act('Delete', () => setMode('delete', m)));
@@ -328,14 +352,30 @@ function pickForward(m) {
   $('forward').showModal();
 }
 
+const phoneKey = v => { let n = String(v).replace(/\D/g, '').replace(/^00/, ''); if (n.length === 11 && n[0] === '0') n = '92' + n.slice(1); return n.length >= 10 && n.length <= 15 ? n : ''; };
+async function lookup(value) {
+  const v = String(value).trim().toLowerCase();
+  const path = v.includes('@') ? (/[#$\[\]\/]/.test(v) ? '' : 'emails/' + v.replaceAll('.', ',')) : (phoneKey(v) ? 'phones/' + phoneKey(v) : '');
+  return path ? (await D.get(R(path))).val() : null;
+}
 $('find').onsubmit = safe(async e => {
   e.preventDefault();
-  const email = $('findEmail').value.trim().toLowerCase();
-  if (/[#$\[\]\/]/.test(email)) return toast('This email has characters that search does not support');
-  const id = (await D.get(R('emails/'+email.replaceAll('.', ',')))).val();
-  if (!id) return toast('No verified user has that email');
-  if (id === me) return toast('That is your own email');
+  const id = await lookup($('findEmail').value);
+  if (!id) return toast('No NEXORA user found for that email or number');
+  if (id === me) return toast('That is your own account');
   $('findEmail').value = ''; openChat(id);
+});
+$('pick').onclick = safe(async () => {
+  if (!navigator.contacts?.select) return toast('Contact import works in Chrome on Android. Here, type an email or number.');
+  const chosen = await navigator.contacts.select(['name','email','tel'], {multiple:true});
+  let found = 0;
+  for (const c of chosen) for (const value of [...(c.tel || []), ...(c.email || [])]) {
+    const id = await lookup(value);
+    if (!id || id === me) continue;
+    if (!inbox[id]) await D.update(R(`inbox/${me}/${id}`), {ts:Date.now(), last:'', unread:0});
+    found++; break;
+  }
+  toast(found ? `${found} contact(s) found on NEXORA` : 'None of those contacts are on NEXORA yet');
 });
 $('send').onclick = send;
 $('cancel').onclick = clearMode;
@@ -355,7 +395,7 @@ $('archBtn').onclick = () => { showArchived = !showArchived; $('archBtn').textCo
 $('mute').onclick = safe(() => D.update(R(`prefs/${me}/${peer}`), {muted:!prefs[peer]?.muted}));
 $('archive').onclick = safe(() => D.update(R(`prefs/${me}/${peer}`), {archived:!prefs[peer]?.archived}));
 $('back').onclick = () => { D.remove(R(`chats/${cid}/typing/${me}`)); subs.forEach(f => f()); subs = []; peer = cid = null; $('app').classList.remove('open'); $('chat').hidden = true; $('none').hidden = false; renderList(); };
-$('profileBtn').onclick = () => { $('pName').value = profile.name || ''; $('pPhoto').value = ''; $('pNotify').checked = notify; $('profile').returnValue = ''; $('profile').showModal(); };
+$('profileBtn').onclick = () => { $('pName').value = profile.name || ''; $('pPhoto').value = ''; $('pNotify').checked = notify; $('pPhone').value = prefs.myPhone || ''; $('profile').returnValue = ''; $('profile').showModal(); };
 $('pNotify').onchange = safe(async () => {
   notify = $('pNotify').checked && 'Notification' in window && await Notification.requestPermission() === 'granted';
   $('pNotify').checked = notify;
@@ -368,7 +408,15 @@ $('profile').onclose = safe(async () => {
     c.getContext('2d').drawImage(img, (img.width-s)/2, (img.height-s)/2, s, s, 0, 0, 96, 96);
     data.photo = c.toDataURL('image/jpeg', .8);
   }
-  await D.update(R('users/'+me), data); toast('Profile saved');
+  await D.update(R('users/'+me), data);
+  const num = phoneKey($('pPhone').value), old = prefs.myPhone || '';
+  if ($('pPhone').value.trim() && !num) return toast('That mobile number is not valid');
+  if (num !== old) {
+    if (num) { try { await D.set(R('phones/'+num), me); } catch { return toast('Could not save that number. Another account may be using it.'); } }
+    if (old) await D.remove(R('phones/'+old));
+    await D.set(R(`prefs/${me}/myPhone`), num || null);
+  }
+  toast('Profile saved');
 });
 
 /* Attachments: stored in Realtime Database, so kept small */
@@ -507,6 +555,42 @@ $('histBtn').onclick = safe(async () => {
   $('history').showModal();
 });
 }
+</script>
+<script>
+/* living network background */
+(() => {
+  const c = document.getElementById('net'), g = c.getContext('2d');
+  const dots = Array.from({length: innerWidth < 700 ? 35 : 70}, () => ({x:Math.random(), y:Math.random(), vx:(Math.random()-.5)*.0006, vy:(Math.random()-.5)*.0006}));
+  const still = matchMedia('(prefers-reduced-motion:reduce)').matches;
+  function draw() {
+    const w = c.width = innerWidth, h = c.height = innerHeight;
+    dots.forEach((d, i) => {
+      d.x = (d.x + d.vx + 1) % 1; d.y = (d.y + d.vy + 1) % 1;
+      g.fillStyle = '#22f0ffaa'; g.fillRect(d.x*w, d.y*h, 2, 2);
+      for (const e of dots.slice(i+1)) {
+        const gap = Math.hypot((d.x-e.x)*w, (d.y-e.y)*h);
+        if (gap < 130) { g.strokeStyle = `rgba(139,92,255,${(1-gap/130)*.45})`; g.beginPath(); g.moveTo(d.x*w, d.y*h); g.lineTo(e.x*w, e.y*h); g.stroke(); }
+      }
+    });
+    if (!still) requestAnimationFrame(draw);
+  }
+  draw();
+})();
+/* voice typing */
+(() => {
+  const btn = document.getElementById('dictate'), box = document.getElementById('text');
+  const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+  if (!SR) { btn.hidden = document.getElementById('lang').hidden = true; return; }
+  let r;
+  btn.onclick = () => {
+    if (r) return r.stop();
+    const before = box.value ? box.value + ' ' : '';
+    r = new SR(); r.lang = document.getElementById('lang').value; r.interimResults = true;
+    r.onresult = e => box.value = (before + [...e.results].map(x => x[0].transcript).join('')).slice(0, 4000);
+    r.onend = () => { r = null; btn.textContent = '🗣'; box.focus(); };
+    r.start(); btn.textContent = '⏹';
+  };
+})();
 </script>
 </body>
 </html>
