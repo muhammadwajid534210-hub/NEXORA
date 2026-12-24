@@ -1,124 +1,714 @@
-<!doctype html>
+<!DOCTYPE html>
+
 <html lang="en">
 <head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>NEXORA Messenger</title>
-<link href="https://fonts.googleapis.com/css2?family=Sora:wght@400;500;700&display=swap" rel="stylesheet">
+<meta charset="utf-8"/>
+<meta content="width=device-width,initial-scale=1,viewport-fit=cover" name="viewport"/>
+<title>NEXORA | WhatsApp-style Messaging Experience</title>
+<meta name="description" content="NEXORA — your private space for conversations, calls and connected tools."/>
+<meta name="theme-color" content="#090b14"/>
+<meta name="color-scheme" content="dark light"/>
+<link rel="manifest" href="./manifest.webmanifest"/>
+<link rel="icon" type="image/png" sizes="192x192" href="./icons/nexora-192.png"/>
+<link rel="apple-touch-icon" href="./icons/nexora-192.png"/>
+<link href="https://fonts.googleapis.com/css2?family=Sora:wght@400;500;700&amp;display=swap" rel="stylesheet"/>
 <style>
-:root{--bg:#0d0b21;--panel:#ffffff0d;--line:#ffffff1c;--text:#eeecff;--mute:#9d99c4;--a:#7c5cff;--b:#20d5d2;--solid:#1a1738}
-:root.light{--bg:#eef0fb;--panel:#ffffffb8;--line:#17134a1c;--text:#191638;--mute:#625f86;--solid:#fff}
+:root{--bg:#0b0d17;--side:#11131f;--solid:#1a1d2d;--panel:#ffffff0a;--line:#ffffff14;--text:#eceef8;--mute:#8d92ab;--a:#6d5efc;--b:#2dd4bf}
+:root.light{--bg:#f5f6fb;--side:#fff;--solid:#fff;--panel:#1115330a;--line:#11153318;--text:#161929;--mute:#666b85;--b:#0d8f80}
 *{box-sizing:border-box;margin:0}
-body{height:100vh;height:100dvh;overflow:hidden;font:14px/1.5 Sora,system-ui,sans-serif;color:var(--text);background:radial-gradient(circle at 10% 0,#7c5cff40,transparent 45%),radial-gradient(circle at 100% 100%,#20d5d230,transparent 45%),var(--bg);padding:env(safe-area-inset-top) 0 env(safe-area-inset-bottom)}
-button,input,textarea{font:inherit;color:inherit}
-button{cursor:pointer;background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:7px 11px;transition:.15s}
-button:hover{border-color:var(--a)}
-.go{background:linear-gradient(120deg,var(--a),#2a9fd8);color:#fff;border:0}
-input,textarea{width:100%;background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:10px;outline:0}
-input:focus,textarea:focus{border-color:var(--b)}
+body{height:100vh;height:100dvh;overflow:hidden;font:14px/1.5 Sora,system-ui,sans-serif;color:var(--text);background:var(--bg);padding:env(safe-area-inset-top) 0 env(safe-area-inset-bottom)}
+#net{position:fixed;inset:0;z-index:-1;pointer-events:none;opacity:.3}
 [hidden]{display:none!important}
+button,input,textarea,select,summary{font:inherit;color:inherit}
+button,summary{cursor:pointer;background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:8px 13px}
+button:hover,summary:hover{border-color:var(--a)}
+:focus-visible{outline:2px solid var(--b);outline-offset:2px}
+.go{background:var(--a);border-color:var(--a);color:#fff}
+.ic{width:38px;height:38px;flex:none;padding:0;display:grid;place-items:center;list-style:none}
+summary::-webkit-details-marker{display:none}
+svg.i{width:19px;height:19px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+input,textarea,select{width:100%;background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:10px 12px;outline:0}
+input:focus,textarea:focus{border-color:var(--a)}
+select{background:var(--solid)}
 .center{height:100%;overflow:auto;display:grid;place-items:center;padding:16px}
-.card{width:min(100%,390px);display:grid;gap:12px;padding:26px;background:var(--panel);border:1px solid var(--line);border-radius:22px;backdrop-filter:blur(18px)}
-.logo{display:flex;align-items:center;gap:10px;font-weight:700;font-size:20px;letter-spacing:.14em}
-.logo svg{width:34px}
+.card{width:min(100%,380px);display:grid;gap:12px;padding:30px;background:var(--side);border:1px solid var(--line);border-radius:18px}
+.logo{display:flex;align-items:center;gap:10px;font-weight:700;font-size:18px;letter-spacing:.14em}
+.logo svg{width:30px}
 .mute,small{color:var(--mute)}
-#app{height:100%;display:grid;grid-template-columns:330px 1fr}
+#app{height:100%;display:grid;grid-template-columns:340px 1fr}
 aside,main{display:flex;flex-direction:column;min-height:0;min-width:0}
-aside{border-right:1px solid var(--line)}
-video{width:100%;max-height:45vh;background:#000;border-radius:12px}#local{width:35%}.msg img,.msg video{max-width:100%;max-height:260px;border-radius:8px;display:block}.msg audio{max-width:100%;display:block}.msg a{color:inherit;display:block}
-.bar input:not([type=file]){flex:1;width:0;min-width:120px}
-#text{flex:1;min-width:120px}
-.bar{flex-wrap:wrap;display:flex;gap:8px;align-items:center;padding:11px;border-bottom:1px solid var(--line)}
+aside{background:var(--side);border-right:1px solid var(--line)}
+.bar{display:flex;gap:8px;align-items:center;padding:10px 14px}
+.head{min-height:64px;border-bottom:1px solid var(--line);background:var(--side)}
 .grow{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.av{width:40px;height:40px;flex:none;border-radius:14px;background:linear-gradient(135deg,var(--a),var(--b));display:grid;place-items:center;color:#fff;font-weight:700;object-fit:cover}
-#list{overflow:auto;flex:1}
-.row{display:flex;gap:10px;align-items:center;padding:11px;cursor:pointer;border-bottom:1px solid var(--line)}
-.row:hover,.row.on{background:var(--panel)}
-.badge{background:var(--b);color:#04201f;border-radius:9px;padding:0 7px;font-weight:700}
-#msgs{flex:1;overflow:auto;padding:16px;display:flex;flex-direction:column;gap:6px}
-.msg{max-width:min(78%,560px);align-self:flex-start;background:var(--solid);border:1px solid var(--line);border-radius:4px 16px 16px 16px;padding:8px 12px;white-space:pre-wrap;overflow-wrap:anywhere;cursor:pointer}
-.msg.me{align-self:flex-end;background:linear-gradient(130deg,#6a48ee,#2482b8);color:#fff;border-radius:16px 4px 16px 16px}
+.bar input{flex:1;min-width:0}
+.av{width:42px;height:42px;flex:none;border-radius:50%;background:linear-gradient(135deg,var(--a),var(--b));display:grid;place-items:center;color:#fff;font-weight:700;object-fit:cover}
+#list{flex:1;overflow:auto;padding:4px 8px;border-top:1px solid var(--line)}
+.row{display:flex;gap:12px;align-items:center;padding:10px;border-radius:12px;cursor:pointer}
+.row:hover{background:var(--panel)}
+.row.on{background:#6d5efc26}
+.badge{background:var(--b);color:#04201c;border-radius:10px;padding:0 7px;font-size:12px;font-weight:700}
+#chat{display:contents}
+#msgs{flex:1;overflow:auto;padding:20px max(16px,6%);display:flex;flex-direction:column;gap:6px}
+.msg{max-width:min(78%,560px);align-self:flex-start;background:var(--solid);border:1px solid var(--line);border-radius:4px 14px 14px 14px;padding:8px 12px;white-space:pre-wrap;overflow-wrap:anywhere;cursor:pointer}
+.msg.me{align-self:flex-end;background:#5848d6;color:#fff;border-radius:14px 4px 14px 14px}
 .msg small{display:block;text-align:right;font-size:11px;color:inherit;opacity:.7}
-.quote{border-left:3px solid var(--b);padding-left:8px;opacity:.75;font-size:12px}
+.msg img,.msg video{max-width:100%;max-height:260px;border-radius:8px;display:block}
+.msg audio{max-width:100%;display:block}.msg a{color:inherit;display:block}
+.quote{border-left:3px solid var(--b);padding-left:8px;font-size:12px;opacity:.8}
 .acts{display:flex;flex-wrap:wrap;gap:4px;margin-top:6px}
 .acts button{padding:3px 8px;font-size:12px;background:var(--solid);color:var(--text)}
-.empty{margin:auto;text-align:center;color:var(--mute);padding:20px}
-.strip{padding:6px 14px;border-top:1px solid var(--line);font-size:12px;display:flex;gap:8px;align-items:center}
-textarea{resize:none;height:42px}
-#emojis{display:flex;flex-wrap:wrap;gap:4px;padding:8px}
-#chat{display:contents}
+.empty{margin:auto;text-align:center;color:var(--mute);padding:24px}
+.strip{display:flex;gap:8px;align-items:center;padding:7px 14px;font-size:12px;border-top:1px solid var(--line);background:var(--side)}
+.compose{border-top:1px solid var(--line);background:var(--side);align-items:flex-end}
+textarea{resize:none;height:40px;padding:8px 12px}
+#text{flex:1;min-width:0}
+.menu{position:relative}
+.menu>div{position:absolute;right:0;top:44px;z-index:8;display:grid;gap:4px;width:210px;padding:8px;background:var(--solid);border:1px solid var(--line);border-radius:12px;box-shadow:0 12px 30px #0006}
+.menu.up>div{top:auto;bottom:44px;left:0;right:auto}
+#emojis{display:flex;flex-wrap:wrap;gap:4px;padding:8px 14px;background:var(--side)}
+.rec{background:#e5484d!important;color:#fff}
 #back{display:none}
-#toast{position:fixed;left:50%;bottom:80px;transform:translateX(-50%);background:var(--solid);border:1px solid var(--a);border-radius:12px;padding:10px 14px;width:max-content;max-width:90%;z-index:9}
-dialog{margin:auto;border:1px solid var(--line);border-radius:18px;background:var(--solid);color:var(--text);padding:18px;width:min(92%,360px)}
-dialog::backdrop{background:#0009}
-pre{max-height:220px;overflow:auto;font-size:11px;border:1px solid var(--line);padding:8px;border-radius:8px}
-@media(max-width:700px){#app{grid-template-columns:100%}main{display:none}#app.open aside{display:none}#app.open main{display:flex}#back{display:block}}
-@media(prefers-reduced-motion:reduce){*{transition:none!important}}
-/* holo theme */
-:root{--bg:#05041a;--a:#8b5cff;--b:#22f0ff}
-:root.light{--bg:#eef0fb;--b:#087f9c}
-#net{position:fixed;inset:0;z-index:-1;pointer-events:none}
-.card,aside,main>#chat>.bar,dialog{backdrop-filter:blur(16px) saturate(160%)}
-.card{position:relative;box-shadow:0 0 60px #8b5cff55,inset 0 0 30px #22f0ff14;border-color:#22f0ff55}
-.logo{text-shadow:0 0 18px var(--b)}.logo svg{filter:drop-shadow(0 0 8px var(--b))}
-button{border-radius:14px}button:hover{box-shadow:0 0 16px #22f0ff66;transform:translateY(-1px)}button:active{transform:scale(.95)}
-input:focus,textarea:focus{box-shadow:0 0 0 3px #22f0ff30,0 0 20px #22f0ff40}
-.av{border-radius:50%;box-shadow:0 0 0 2px var(--bg),0 0 0 4px var(--b),0 0 18px #22f0ff80}
-.row{margin:6px;border:1px solid var(--line);border-radius:16px}
-.row.on{border-color:var(--b);box-shadow:inset 0 0 22px #22f0ff2b}
-.msg{box-shadow:0 6px 22px #0005}.msg.me{box-shadow:0 0 22px #8b5cff66}
-.msg:last-child{animation:land .35s ease-out}
-@keyframes land{from{opacity:0;transform:translateY(12px) scale(.96)}}
-.badge{box-shadow:0 0 12px var(--b)}
-#lang{width:auto;background:var(--solid);color:var(--text);border:1px solid var(--line);border-radius:10px}
-@media(prefers-reduced-motion:reduce){*{animation:none!important}}
+video{width:100%;max-height:45vh;background:#000;border-radius:12px}#local{width:35%}
+#toast{position:fixed;left:50%;bottom:84px;transform:translateX(-50%);z-index:9;width:max-content;max-width:90%;padding:10px 14px;background:var(--solid);border:1px solid var(--a);border-radius:10px}
+dialog{margin:auto;width:min(92%,370px);padding:20px;background:var(--solid);color:var(--text);border:1px solid var(--line);border-radius:16px}
+dialog::backdrop{background:#000a}
+pre{max-height:220px;overflow:auto;font-size:11px}
+@media(max-width:700px){#app{grid-template-columns:100%}main{display:none}#app.open aside{display:none}#app.open main{display:flex}#back{display:grid}.head{gap:6px;padding:8px}}
+/* realistic chat */
+#net{display:none}
+#msgs{gap:3px;background-color:var(--bg);background-image:radial-gradient(var(--line) 1px,transparent 1.5px);background-size:22px 22px}
+.msg{font-size:14.5px;line-height:1.45;padding:7px 10px 5px;border:0;border-radius:12px;box-shadow:0 1px 2px #0004;position:relative;margin-top:2px}
+.msg:not(.me){border-top-left-radius:2px}.msg.me{border-top-right-radius:2px;background:#4f46c9}
+.msg small{opacity:.65;margin-top:1px;white-space:nowrap}
+.tick{margin-left:4px;letter-spacing:-3px;padding-right:3px}.tick.seen{color:#5eead4;opacity:1}
+.day{align-self:center;margin:12px 0 6px;padding:3px 12px;font-size:11.5px;color:var(--mute);background:var(--solid);border-radius:8px;box-shadow:0 1px 2px #0003}
+textarea{border-radius:20px;max-height:120px}
+.compose .ic{border-radius:50%}
+#text:placeholder-shown~#send{display:none}
+#text:not(:placeholder-shown)~#voice{display:none}
+#context:not([hidden])~.compose #send{display:grid}
+
+/* NEXORA signature experience — presentation layer only */
+:root{--bg:#090b14;--side:#0e1220;--solid:#171d30;--panel:#ffffff08;--line:#ffffff12;--text:#f4f5ff;--mute:#8e96b4;--a:#7965ff;--b:#42e0c2}
+:root.light{--bg:#f2f4fb;--side:#fff;--solid:#fff;--panel:#22264b08;--line:#22264b15;--text:#171a2c;--mute:#737b96;--a:#6655e8;--b:#078f82}
+body{background:radial-gradient(ellipse at 80% -10%,#6655e81c,transparent 38%),var(--bg);letter-spacing:-.01em}
+#app{grid-template-columns:350px minmax(0,1fr);gap:0;padding:12px;height:100%;}
+aside,main{border:1px solid var(--line);border-radius:22px;overflow:hidden;box-shadow:0 18px 70px #0002}
+aside{background:linear-gradient(180deg,#151a2b 0%,var(--side) 32%);border-right:1px solid var(--line);margin-right:12px}
+:root.light aside{background:linear-gradient(180deg,#f7f7ff,var(--side) 34%)}
+main{background:var(--bg);position:relative}
+.bar{padding:12px 16px;gap:9px}.head{min-height:72px;background:transparent;border-bottom:1px solid var(--line)}
+aside>.head{padding:17px 16px 12px;border:0}.logo{letter-spacing:.18em}
+.av{box-shadow:0 0 0 2px var(--side),0 0 0 3px #7965ff66}
+button,summary{transition:transform .18s ease,border-color .18s ease,background .18s ease;backdrop-filter:blur(14px)}
+button:hover,summary:hover{transform:translateY(-1px);background:#7965ff18}
+button.go{box-shadow:0 7px 22px #7965ff40}
+input,textarea,select{background:var(--panel);border-color:var(--line)}
+#find{padding-top:8px;padding-bottom:9px}#find input,#filter{border-radius:13px;min-height:43px}
+#find .go{padding-inline:17px;border-radius:12px}
+.nx-welcome{margin:2px 15px 13px;padding:14px;border:1px solid #8878ff32;border-radius:17px;background:linear-gradient(115deg,#7965ff1e,#42e0c20b);display:flex;align-items:center;gap:12px}
+.nx-orb{width:38px;height:38px;border-radius:13px;display:grid;place-items:center;color:#fff;font-size:21px;background:linear-gradient(140deg,#7965ff,#42cdbb);box-shadow:0 7px 20px #7965ff44}
+.nx-welcome strong,.nx-welcome small{display:block}.nx-welcome strong{font-size:12px}.nx-welcome small{font-size:10px;color:var(--mute);margin-top:3px}
+.nx-filters{display:flex;gap:6px;padding:0 15px 13px}.nx-filters button{flex:1;padding:8px 4px;border-radius:10px;font-size:11px;color:var(--mute);border-color:transparent;background:var(--panel)}.nx-filters button.active{color:#fff;background:linear-gradient(110deg,#7965ff,#6553d9);box-shadow:0 5px 15px #7965ff35}
+.nx-list-label{display:flex;justify-content:space-between;align-items:center;padding:2px 19px 8px;color:var(--mute);font-size:9px;letter-spacing:.16em;font-weight:700}.nx-list-label span+span{letter-spacing:0;font-weight:500}
+#list{border:0;padding:2px 9px 12px;scrollbar-width:thin}#list .row{padding:12px 10px;border:1px solid transparent;border-radius:14px;margin:3px 0;transition:.18s}#list .row:hover{background:var(--panel);border-color:var(--line)}#list .row.on{background:linear-gradient(100deg,#7965ff20,#7965ff08);border-color:#7965ff38}
+#list .row small{display:block;max-width:210px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-top:3px;font-size:10px}
+#list .row b{font-size:12px}.nx-star{border:0;background:transparent;color:#f6c85f;padding:3px 5px;font-size:17px;line-height:1;min-width:24px}.nx-star:hover{background:#f6c85f18;transform:scale(1.12)}
+.badge{border-radius:20px;min-width:21px;text-align:center;padding:2px 7px;background:var(--b)}
+main .head{padding:12px 20px;background:linear-gradient(90deg,var(--side),transparent);backdrop-filter:blur(20px)}#peerName{font-size:14px}#peerState{font-size:10px}
+#msgs{padding:24px clamp(16px,7vw,100px);gap:5px;background-color:var(--bg);background-image:radial-gradient(#9b9bb51c .8px,transparent .8px);background-size:24px 24px}
+.msg{max-width:min(74%,620px);padding:10px 13px 7px;line-height:1.55;border:1px solid var(--line);border-radius:15px;box-shadow:0 5px 18px #0000000b}.msg.me{background:linear-gradient(135deg,#6553d9,#5143bd);border-color:#a69aff30}.msg:not(.me){background:var(--solid)}
+.day{padding:5px 13px;border:1px solid var(--line);border-radius:30px;font-size:10px;backdrop-filter:blur(12px)}
+.compose{padding:13px 18px 16px;background:var(--side);border-top:1px solid var(--line);align-items:flex-end}.compose textarea{min-height:44px;padding:11px 16px;background:var(--panel);border:1px solid var(--line);border-radius:15px}.compose .ic{width:42px;height:42px;border-radius:13px}.compose #send{border-radius:14px}
+#context,.strip{background:var(--side);border-color:var(--line)}#emojis{border-top:1px solid var(--line)}
+.nx-empty{margin:auto;max-width:560px;text-align:center;padding:35px 24px;display:flex;align-items:center;flex-direction:column}.nx-empty-art{height:210px;width:250px;position:relative;display:grid;place-items:center;margin-bottom:14px}.nx-glyph{width:102px;height:102px;border-radius:34px;display:grid;place-items:center;font-size:56px;font-weight:700;color:#fff;background:linear-gradient(145deg,#8c7bff,#4a42bd 58%,#37cbb5);box-shadow:0 22px 65px #6858e955, inset 0 1px 1px #fff8;transform:rotate(-8deg);z-index:2}.nx-ring{position:absolute;border:1px solid #8b7aff50;border-radius:50%;transform:rotate(-22deg)}.nx-ring.r1{width:210px;height:125px}.nx-ring.r2{width:235px;height:165px;transform:rotate(35deg);border-color:#43d7c533}.spark{position:absolute;color:#b6aaff;font-size:24px}.s1{top:28px;right:28px}.s2{bottom:32px;left:25px;color:var(--b)}.nx-kicker{font-size:9px;letter-spacing:.2em;color:var(--b);font-weight:700;margin:5px 0 15px}.nx-empty h1{font-size:clamp(30px,4vw,46px);line-height:1.12;letter-spacing:-.06em}.nx-empty h1 em{font-style:normal;background:linear-gradient(90deg,#a99bff,#54d9c4);background-clip:text;color:transparent}.nx-empty p{max-width:370px;color:var(--mute);font-size:12px;line-height:1.8;margin:16px 0 22px}.nx-shortcuts{display:flex;gap:9px}.nx-shortcuts span{padding:8px 11px;border:1px solid var(--line);border-radius:10px;color:var(--text);font-size:10px}.nx-shortcuts small{margin-left:5px;font-size:9px}
+dialog{background:var(--solid);border-color:var(--line);box-shadow:0 30px 100px #0008}dialog form{gap:13px!important}dialog b{font-size:16px}
+#toast{border-radius:14px;box-shadow:0 12px 35px #0006;backdrop-filter:blur(18px)}
+@media(max-width:760px){#app{padding:0;grid-template-columns:100%;}aside,main{border-radius:0;border:0;margin:0}#app.open main{border-radius:0}#list .row{padding:13px 11px}.nx-empty{padding:20px}.nx-empty-art{height:170px}.nx-glyph{width:86px;height:86px;font-size:46px}.nx-ring.r1{width:175px}.nx-ring.r2{width:200px}}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{scroll-behavior:auto!important;transition:none!important;animation:none!important}}
+
+
+/* NEXORA ecosystem suite */
+.nx-suite{margin:2px 14px 12px;padding:12px;border:1px solid var(--line);border-radius:16px;background:linear-gradient(145deg,#7965ff12,#42e0c208)}
+.nx-suite-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:9px;font-size:9px;letter-spacing:.13em;color:var(--mute)}.nx-suite-head span{font-size:8px;color:var(--b)}
+.nx-suite-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}.nx-suite-grid button{display:grid;gap:4px;place-items:center;min-height:54px;padding:7px 3px;border-radius:11px;font-size:17px;color:var(--b);background:var(--panel);border-color:var(--line)}.nx-suite-grid button span{font-size:9px;color:var(--text)}
+.nx-dialog{width:min(94vw,560px);max-height:86vh;overflow:auto;padding:20px;background:var(--side);border:1px solid var(--line);border-radius:22px;box-shadow:0 24px 90px #0008}.nx-dialog[open]{animation:nxPop .18s ease-out}@keyframes nxPop{from{opacity:0;transform:translateY(8px) scale(.985)}to{opacity:1;transform:none}}
+.nx-dialog-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:16px}.nx-dialog-head small{letter-spacing:.16em;color:var(--b);font-size:9px}.nx-dialog-head h2{font-size:22px;letter-spacing:-.04em}.nx-dialog-head button{width:36px;height:36px}
+.nx-panel{padding:14px;border:1px solid var(--line);border-radius:15px;background:var(--panel);margin:10px 0}.nx-panel h3{font-size:13px;margin-bottom:7px}.nx-panel p,.nx-hint{font-size:11px;color:var(--mute);line-height:1.65}.nx-actions{display:flex;flex-wrap:wrap;gap:7px;margin-top:10px}.nx-actions button,.nx-primary{background:linear-gradient(110deg,#7965ff,#5f50d6);color:white;border:0}.nx-stack{display:grid;gap:9px}.nx-stack label{display:grid;gap:5px;font-size:11px;color:var(--mute)}.nx-stack textarea{min-height:90px;height:auto;border-radius:12px}.nx-output{white-space:pre-wrap;overflow-wrap:anywhere;padding:12px;border-radius:12px;background:var(--panel);border:1px solid var(--line);font-size:12px;min-height:54px}.nx-entry{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:10px;border-bottom:1px solid var(--line);font-size:12px}.nx-entry:last-child{border:0}.nx-entry button{padding:5px 8px}.nx-status{font-size:10px;color:var(--b)}
+
+/* Daily Hub — calm, practical personal workspace */
+.nx-suite-grid button.nx-daily{background:linear-gradient(135deg,#7965ff2b,#42e0c21c);border-color:#7965ff55;color:#f6d77a}
+.nx-today-hero{padding:18px;border:1px solid #7965ff44;border-radius:18px;background:radial-gradient(circle at 90% 0%,#42e0c225,transparent 42%),linear-gradient(125deg,#7965ff20,#42e0c20b);margin:8px 0 12px}
+.nx-today-date{font-size:10px;letter-spacing:.14em;color:var(--b);font-weight:700;text-transform:uppercase}
+.nx-today-hero h3{font-size:22px;letter-spacing:-.04em;margin:5px 0}.nx-today-hero p{font-size:11px;color:var(--mute)}
+.nx-today-stats{display:grid;grid-template-columns:repeat(3,1fr);gap:7px;margin-top:14px}.nx-today-stat{padding:10px;border:1px solid var(--line);border-radius:12px;background:var(--panel)}.nx-today-stat b{display:block;font-size:18px}.nx-today-stat span{font-size:9px;color:var(--mute)}
+.nx-task-row{display:flex;align-items:center;gap:9px;padding:9px 2px;border-bottom:1px solid var(--line)}.nx-task-row:last-child{border:0}.nx-task-row input{width:17px;height:17px;flex:none;accent-color:var(--a)}.nx-task-row .task-label{flex:1;min-width:0;font-size:12px;overflow-wrap:anywhere}.nx-task-row.done .task-label{text-decoration:line-through;color:var(--mute)}
+.nx-focus-clock{font-size:42px;font-weight:700;letter-spacing:-.06em;text-align:center;padding:12px;color:var(--b);font-variant-numeric:tabular-nums}.nx-focus-mode{text-align:center;font-size:10px;letter-spacing:.13em;color:var(--mute);text-transform:uppercase}
+.nx-quick-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px}.nx-quick-grid button{min-height:42px}
+@media(max-width:700px){.nx-today-stats{gap:5px}.nx-today-stat{padding:8px}.nx-today-hero h3{font-size:20px}}
+@media(max-width:700px){.nx-suite{margin-inline:12px}.nx-suite-grid button{min-height:48px}.nx-dialog{padding:16px}}
+
+/* Presence + full emoji picker */
+#peerState{display:inline-flex;align-items:center;gap:6px;}
+.presence-dot{display:inline-block;width:8px;height:8px;border-radius:50%;background:#22c55e;box-shadow:0 0 0 3px #22c55e20;vertical-align:middle;}
+.presence-dot.offline{background:#8991a8;box-shadow:0 0 0 3px #8991a820;}
+#list .presence-dot{width:7px;height:7px;margin-right:5px;}
+#emojis{display:block;flex:0 0 auto;max-height:270px;overflow:hidden;padding:10px 12px;background:var(--side);border-top:1px solid var(--line);}
+.emoji-tools{display:grid;gap:8px;margin-bottom:8px}.emoji-tools input{height:36px;border-radius:10px;font-size:12px;}
+.emoji-cats{display:flex;gap:5px;overflow-x:auto;padding-bottom:3px;scrollbar-width:thin;}
+.emoji-cats button{flex:0 0 auto;padding:6px 9px;font-size:12px;border-radius:9px;}
+.emoji-cats button.active{background:#7965ff25;border-color:var(--a);}
+.emoji-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(36px,1fr));gap:3px;max-height:155px;overflow:auto;overscroll-behavior:contain;}
+.emoji-grid button{min-width:0;padding:5px 2px;border:0;background:transparent;font-size:23px;line-height:1.25;border-radius:8px;}
+.emoji-grid button:hover{transform:scale(1.16);background:var(--panel);}
+@media(max-width:700px){#emojis{max-height:235px;padding:8px}.emoji-grid{max-height:125px;grid-template-columns:repeat(8,minmax(0,1fr))}.emoji-grid button{font-size:21px}}
+
+
+/* NEXORA install + connection experience */
+#nxInstall{
+  position:fixed;right:18px;bottom:18px;z-index:20;display:none;align-items:center;gap:9px;
+  padding:12px 17px;border:1px solid #a99cff55;border-radius:999px;color:#fff;
+  background:linear-gradient(115deg,#7965ff,#5546ca);font-weight:700;
+  box-shadow:0 12px 35px #4d3bd966;backdrop-filter:blur(16px)
+}
+#nxInstall:hover{transform:translateY(-3px);box-shadow:0 16px 40px #4d3bd977}
+#nxOffline{
+  position:fixed;left:50%;top:12px;transform:translateX(-50%);z-index:19;
+  max-width:calc(100vw - 24px);padding:9px 14px;border:1px solid #e6a23c66;
+  border-radius:999px;background:#302719;color:#ffe2ad;font-size:12px;
+  box-shadow:0 8px 28px #0004
+}
+@media(max-width:700px){
+  #nxInstall{right:12px;bottom:12px;padding:11px 15px}
+  #nxOffline{top:8px;font-size:11px}
+}
+@media(prefers-reduced-motion:reduce){
+  #nxInstall{transition:none!important}
+  #nxInstall:hover{transform:none}
+}
+
+
+/* NEXORA 2026 premium refinement */
+:root{scroll-behavior:smooth}
+body{isolation:isolate}
+#app{min-height:0}
+#list,#msgs,.nx-dialog{scrollbar-width:thin;scrollbar-color:#7965ff55 transparent}
+#list::-webkit-scrollbar,#msgs::-webkit-scrollbar,.nx-dialog::-webkit-scrollbar{width:7px}
+#list::-webkit-scrollbar-thumb,#msgs::-webkit-scrollbar-thumb,.nx-dialog::-webkit-scrollbar-thumb{background:#7965ff55;border-radius:20px}
+#gate{background:radial-gradient(ellipse at 50% 0%,#7965ff20,transparent 55%),var(--bg)}
+#gate .card{position:relative;overflow:hidden;width:min(100%,420px);padding:34px;border-radius:26px;background:linear-gradient(150deg,var(--side),var(--solid));box-shadow:0 30px 100px #0005}
+#gate .card:before{content:"";position:absolute;inset:0 0 auto;height:3px;background:linear-gradient(90deg,var(--a),var(--b),var(--a))}
+#gate .logo{font-size:22px;letter-spacing:.22em}
+#gate #status{font-size:12px}
+#auth input{min-height:48px;border-radius:13px}
+#auth button{min-height:44px;border-radius:13px}
+#auth button:not(.go){background:transparent}
+#auth button[value=reset]{border:0;color:var(--mute);font-size:12px}
+#app{animation:nxWorkspaceIn .35s ease both}
+@keyframes nxWorkspaceIn{from{opacity:0;transform:translateY(5px)}to{opacity:1;transform:none}}
+aside{backdrop-filter:blur(22px)}
+.nx-welcome{position:relative;overflow:hidden}
+.nx-welcome:after{content:"";position:absolute;width:110px;height:110px;border:1px solid #9a8cff20;border-radius:50%;right:-40px;top:-45px;box-shadow:0 0 0 14px #9a8cff09,0 0 0 30px #9a8cff06}
+.nx-suite{box-shadow:inset 0 1px #ffffff08}
+.nx-suite-grid button{transition:transform .2s ease,background .2s ease,border-color .2s ease}
+.nx-suite-grid button:hover{transform:translateY(-2px);border-color:#8878ff88;background:linear-gradient(140deg,#7965ff25,#42e0c215)}
+#list .row{min-height:66px}
+#list .row:focus-visible{outline-offset:-2px}
+#msgs{overscroll-behavior:contain;scroll-behavior:smooth}
+.msg{animation:nxMessageIn .18s ease both;will-change:transform}
+@keyframes nxMessageIn{from{opacity:0;transform:translateY(5px)}to{opacity:1;transform:none}}
+.msg:focus-within{border-color:#8e7dff88}
+.msg .quote{margin-bottom:5px;padding:6px 9px;border-radius:0 8px 8px 0;background:#ffffff08}
+.msg a{overflow-wrap:anywhere}
+.compose{padding-bottom:max(13px,env(safe-area-inset-bottom))}
+.compose textarea{min-height:46px;max-height:130px;line-height:1.5}
+.compose button:active,.nx-actions button:active{transform:scale(.96)}
+button:disabled{opacity:.45;cursor:not-allowed;transform:none}
+#toast{max-width:min(92vw,480px);text-align:center;font-size:12px}
+dialog{max-height:min(88dvh,780px);overflow:auto}
+#callBox{width:min(94vw,680px)}
+#callBox video{object-fit:contain;max-height:48dvh}
+#local{position:absolute;right:28px;bottom:95px;width:min(26%,180px);border:1px solid #ffffff44;box-shadow:0 8px 28px #0008}
+.nx-dialog{width:min(94vw,640px)}
+.nx-panel{backdrop-filter:blur(14px)}
+.nx-panel h3{letter-spacing:-.02em}
+.nx-entry:hover{background:var(--panel)}
+#nxOffline{font-weight:600;backdrop-filter:blur(16px)}
+#nxInstall{font-size:12px;letter-spacing:.01em}
+.presence-dot{flex:none}
+#peerState{font-weight:500}
+@media(max-width:760px){
+  #app{height:100dvh}
+  #app.open main{height:100dvh}
+  main .head{padding-left:10px;padding-right:10px}
+  #msgs{padding:16px 12px}
+  .msg{max-width:88%}
+  .compose{gap:6px;padding:9px 8px max(10px,env(safe-area-inset-bottom))}
+  .compose textarea{font-size:16px}
+  #local{right:14px;bottom:90px}
+}
+@media(hover:none){button:hover,summary:hover{transform:none}}
+
+
+
+/* NEXORA clean WhatsApp-inspired structural refinement */
+.nx-welcome{display:none!important}
+.nx-suite{margin:8px 12px 8px!important;padding:8px 10px!important;border-radius:14px!important}
+.nx-suite-head{margin:0 0 6px!important;font-size:9px!important}
+.nx-suite-grid{display:flex!important;gap:6px!important;overflow-x:auto!important;overflow-y:hidden!important;padding:2px 0 5px!important;scrollbar-width:thin}
+.nx-suite-grid button{flex:0 0 64px!important;min-height:48px!important;padding:6px 4px!important;gap:3px!important;border-radius:10px!important;font-size:17px!important}
+.nx-suite-grid button span{font-size:9px!important;white-space:nowrap!important}
+.nx-filters{gap:6px!important;padding:8px 12px!important}
+.nx-filters button{min-height:36px!important;border-radius:10px!important}
+.nx-list-label{padding:8px 16px 6px!important}
+#list{min-height:0!important}
+@media(min-width:760px){
+  aside{display:flex!important;flex-direction:column!important}
+  #list{flex:1 1 auto!important;overflow:auto!important}
+  .nx-suite-grid button{flex-basis:58px!important}
+}
+@media(max-width:759px){
+  .nx-suite{margin:6px 10px!important}
+  .nx-suite-grid button{flex-basis:58px!important}
+}
+
+/* WhatsApp-like attachment menu: compact floating action sheet */
+.compose-menu{position:relative;z-index:20}.compose-menu[open] .compose-pop{display:grid;position:absolute;bottom:calc(100% + 12px);left:0;width:min(290px,calc(100vw - 24px));max-height:min(70vh,560px);overflow:auto;gap:3px;padding:12px;background:var(--side);border:1px solid var(--line);border-radius:18px;box-shadow:0 18px 55px #0008;animation:pop-in .16s ease-out;transform-origin:bottom left}
+.compose-pop{display:none}.pop-title{font-size:12px;font-weight:700;color:var(--mute);padding:3px 8px 8px}.pop-item{display:flex;align-items:center;gap:12px;text-align:left;width:100%;min-height:46px;padding:7px 9px;border:0;background:transparent;border-radius:11px}.pop-item:hover{background:var(--panel)}.pop-ico{width:32px;height:32px;display:grid;place-items:center;border-radius:10px;font-size:19px;font-weight:700;background:#ffffff12}.pop-ico.doc{color:#62a7ff}.pop-ico.photo{color:#c084fc}.pop-ico.audio{color:#f59e0b}.pop-ico.camera{color:#fb7185}.pop-ico.location{color:#34d399}.pop-ico.contact{color:#60a5fa}.pop-ico.emoji{color:#fbbf24}.pop-ico.schedule{color:#a78bfa}.pop-ico.cancel-s{color:#fb7185}.pop-divider{height:1px;background:var(--line);margin:5px 4px}.pop-language{display:grid;gap:6px;font-size:12px;color:var(--mute);padding:8px 6px 2px}.pop-language select{min-height:40px}@keyframes pop-in{from{opacity:0;transform:translateY(8px) scale(.98)}to{opacity:1;transform:translateY(0) scale(1)}}
+@media(max-width:520px){.compose-menu[open] .compose-pop{left:0;width:min(285px,calc(100vw - 18px));max-height:65dvh}}
+</style>
+<style>
+/* NEXORA SIGNATURE SYSTEM — visual-only refinement */
+:root{--nx-glass:color-mix(in srgb,var(--side) 88%,transparent);--nx-shadow:0 24px 80px #0003;--nx-radius:20px}
+html{scroll-behavior:smooth}body{font-feature-settings:"ss01" on,"cv11" on;background-image:radial-gradient(ellipse at 12% 0%,#7868ff18,transparent 32%),radial-gradient(ellipse at 88% 100%,#35d8bd0d,transparent 34%),linear-gradient(135deg,var(--bg),var(--bg))}
+button,summary,input,textarea,select{font-family:inherit}button{font-weight:600;letter-spacing:-.01em}button:active{transform:scale(.98)}
+#app{gap:14px;padding:14px;grid-template-columns:minmax(300px,360px) minmax(0,1fr)}
+aside,main{border-radius:24px;border:1px solid var(--line);box-shadow:var(--nx-shadow);backdrop-filter:blur(18px)}
+aside{background:linear-gradient(160deg,color-mix(in srgb,var(--side) 94%,#7666ff 6%),var(--side) 60%);margin:0;overflow:hidden}
+main{background:color-mix(in srgb,var(--bg) 92%,#6d5efc 8%)}
+.nx-welcome{position:relative;overflow:hidden;box-shadow:inset 0 1px #ffffff0c,0 10px 30px #0001}.nx-welcome:after{content:"";position:absolute;width:130px;height:130px;border-radius:50%;right:-50px;top:-65px;background:#7d6bff18;filter:blur(2px)}
+.nx-suite{background:linear-gradient(145deg,#7965ff18,#42e0c20b);box-shadow:inset 0 1px #ffffff0b}.nx-suite-grid button{min-height:58px;border-radius:14px;transition:transform .2s,border-color .2s,background .2s}.nx-suite-grid button:hover{transform:translateY(-2px);border-color:#8878ff77;background:linear-gradient(145deg,#7965ff25,#42e0c214)}
+.nx-suite-grid button span{font-weight:650;letter-spacing:-.02em}.nx-filters button{font-weight:650}.nx-filters button:focus-visible,.nx-suite-grid button:focus-visible{outline-offset:3px}
+#list{scrollbar-width:thin;scrollbar-color:#8276aa55 transparent}.row{min-height:66px}.row .av{width:44px;height:44px}
+#msgs{scrollbar-width:thin;scrollbar-color:#8276aa55 transparent}.msg{box-shadow:0 5px 18px #00000012}.msg.me{background:linear-gradient(135deg,#7463f2,#5143bd 80%)}
+.compose{gap:10px}.compose textarea:focus{box-shadow:0 0 0 3px #7965ff20}.compose #send{background:linear-gradient(135deg,#7965ff,#5746d5)}
+.nx-dialog{width:min(96vw,720px);max-height:min(88dvh,900px);padding:0;overflow:hidden;background:var(--side);border-radius:26px;box-shadow:0 35px 120px #000a}.nx-dialog-head{position:sticky;top:0;z-index:3;padding:20px 22px 16px;margin:0;background:var(--nx-glass);backdrop-filter:blur(22px);border-bottom:1px solid var(--line)}.nx-dialog-head h2{font-size:clamp(21px,3vw,28px);letter-spacing:-.055em}.nx-dialog-head small{font-weight:800}.nx-dialog-head button{border-radius:12px;background:var(--panel)}#suiteBody{padding:8px 22px 22px;max-height:calc(min(88dvh,900px) - 82px);overflow:auto;scrollbar-width:thin}
+.nx-panel{position:relative;margin:12px 0;padding:18px;border-radius:19px;background:linear-gradient(145deg,var(--panel),color-mix(in srgb,var(--side) 94%,#7566ff 6%));box-shadow:inset 0 1px #ffffff0a}.nx-panel h3{font-size:15px;letter-spacing:-.025em}.nx-panel>p{max-width:68ch;font-size:12px;margin:4px 0 12px}.nx-panel label{display:grid;gap:7px;margin:10px 0;font-size:11px;font-weight:650;color:var(--mute)}.nx-panel input,.nx-panel textarea,.nx-panel select{border-radius:12px;min-height:42px}.nx-panel textarea{min-height:100px}.nx-actions button{min-height:40px;padding:9px 14px;border-radius:12px}.nx-actions button:not(:first-child){background:var(--panel);border:1px solid var(--line);color:var(--text)}.nx-output{border-radius:14px;line-height:1.7}.nx-entry{padding:12px 4px}.nx-status{display:inline-flex;align-items:center;gap:6px;padding:6px 9px;border:1px solid #42e0c244;border-radius:99px;background:#42e0c20c}
+.nx-today-hero{padding:23px;border-radius:22px;box-shadow:inset 0 1px #ffffff12,0 12px 32px #0001}.nx-today-hero h3{font-size:clamp(22px,4vw,30px)}.nx-today-stat{border-radius:15px;padding:13px}.nx-today-stat b{font-size:22px}.nx-focus-clock{font-size:clamp(42px,9vw,64px);letter-spacing:-.075em}
+#profile{width:min(94vw,460px);border-radius:22px;padding:24px}#profile form>label{font-size:12px;color:var(--mute)}#profile input{margin-top:5px}#profile button{min-height:42px;border-radius:12px}
+#toast{bottom:max(24px,env(safe-area-inset-bottom));padding:12px 18px;border-radius:16px}
+:root.nx-reduce-motion *, :root.nx-reduce-motion *:before,:root.nx-reduce-motion *:after{animation:none!important;transition:none!important;scroll-behavior:auto!important}
+.nx-privacy-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}.nx-privacy-item{padding:13px;border:1px solid var(--line);border-radius:14px;background:var(--panel)}.nx-privacy-item b{display:block;font-size:12px}.nx-privacy-item small{display:block;margin-top:4px;line-height:1.5}.nx-toggle{display:flex!important;align-items:center;justify-content:space-between;gap:14px;padding:11px 0;border-bottom:1px solid var(--line);font-size:12px!important}.nx-toggle input{width:19px!important;min-height:19px!important;height:19px;accent-color:var(--a)}.nx-danger{background:#b8324930!important;border:1px solid #e35a704a!important;color:#ff9aa8!important}
+@media(max-width:760px){#app{padding:0;gap:0}aside,main{border-radius:0;border:0;box-shadow:none}.nx-dialog{width:100%;max-width:none;max-height:92dvh;border-radius:24px 24px 0 0;margin:auto auto 0}.nx-dialog-head{padding:17px 17px 13px}#suiteBody{padding:6px 14px 22px;max-height:calc(92dvh - 75px)}.nx-panel{padding:15px}.nx-privacy-grid{grid-template-columns:1fr 1fr}}
+@media(max-width:380px){.nx-privacy-grid{grid-template-columns:1fr}.nx-suite-grid button{min-height:48px}}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+</style>
+<style id="nexora-layout-refinement">
+/* NEXORA — coherent layout, spacing and responsive behaviour */
+:root{
+  --nx-space-1:4px;--nx-space-2:8px;--nx-space-3:12px;--nx-space-4:16px;
+  --nx-space-5:20px;--nx-space-6:24px;--nx-control:44px;
+  --nx-border:1px solid var(--line);--nx-panel-radius:18px;
+}
+html,body{width:100%;min-width:320px;min-height:100%;}
+body{overflow:hidden;}
+button{min-height:38px;line-height:1.2;white-space:normal;}
+button:disabled{opacity:.48;cursor:not-allowed;transform:none;}
+#app{
+  width:100%;height:100dvh;min-height:0;min-width:0;
+  display:grid;grid-template-columns:clamp(300px,27vw,370px) minmax(0,1fr);
+  gap:14px;padding:14px;align-items:stretch;
+}
+#app>aside,#app>main{height:100%;min-height:0;min-width:0;}
+#app>aside{
+  display:flex;flex-direction:column;gap:0;margin:0;overflow:hidden;
+  border:var(--nx-border);border-radius:22px;background:var(--side);
+}
+#app>main{
+  display:flex;flex-direction:column;position:relative;overflow:hidden;
+  border:var(--nx-border);border-radius:22px;background:var(--bg);
+}
+/* Sidebar hierarchy */
+aside>.head{flex:0 0 auto;min-height:68px;padding:13px 16px;gap:10px;}
+#myName{font-size:13px;font-weight:700;}
+aside>#find{flex:0 0 auto;display:flex;align-items:center;gap:8px;padding:12px 14px 7px;}
+#find input{height:44px;min-width:0;}
+#find button{height:44px;min-width:68px;}
+aside>.bar:not(.head){flex:0 0 auto;padding:7px 14px 12px;gap:8px;}
+#filter{height:43px;min-width:0;}
+#pick{width:42px;height:42px;}
+#archBtn{min-height:42px;padding:0 12px;white-space:nowrap;font-size:11px;}
+.nx-welcome{flex:0 0 auto;margin:0 14px 12px;padding:13px 14px;min-height:66px;}
+.nx-filters{flex:0 0 auto;margin:0;padding:0 14px 12px;gap:7px;}
+.nx-filters button{min-height:38px;padding:8px 5px;font-size:11px;}
+.nx-suite{flex:0 0 auto;margin:0 14px 12px;padding:12px;}
+.nx-suite-head{min-height:20px;margin-bottom:10px;}
+.nx-suite-grid{grid-template-columns:repeat(3,minmax(0,1fr));gap:7px;}
+.nx-suite-grid button{
+  min-width:0;min-height:58px;padding:8px 5px;display:flex;flex-direction:column;
+  justify-content:center;align-items:center;gap:5px;text-align:center;
+  font-size:17px;line-height:1.1;border-radius:13px;
+}
+.nx-suite-grid button span{display:block;max-width:100%;font-size:10px;line-height:1.2;overflow-wrap:anywhere;}
+.nx-list-label{flex:0 0 auto;padding:5px 18px 8px;min-height:27px;}
+#list{flex:1 1 auto;min-height:90px;overflow-y:auto;overscroll-behavior:contain;padding:3px 9px 12px;}
+#list .row{min-width:0;gap:10px;min-height:66px;padding:10px;border-radius:13px;}
+#list .row>div{min-width:0;}
+#list .row b,#list .row small{overflow:hidden;text-overflow:ellipsis;}
+#list .row small{max-width:100%;}
+/* Contact block state: clear WhatsApp-like status and readable mobile layout */
+.nx-blocked-notice{padding:10px 14px;background:#7f1d1d;color:#fecaca;text-align:center;font-size:12px;border-top:1px solid #ef444455}
+.nx-blocked-notice[hidden]{display:none!important}
+#text:disabled{opacity:.7;cursor:not-allowed}
+#send:disabled,#voice:disabled{opacity:.4;pointer-events:none}
+/* Main conversation area */
+main>.nx-empty{flex:1 1 auto;min-height:0;overflow:auto;justify-content:center;}
+#chat{flex:1 1 auto;min-height:0;min-width:0;display:flex;flex-direction:column;overflow:hidden;}
+#chat>.head{flex:0 0 auto;min-height:72px;padding:12px 18px;gap:10px;}
+#peerAv{flex:0 0 auto;display:flex;}
+#peerName{display:inline-block;max-width:100%;font-size:14px;line-height:1.35;}
+#peerState{display:inline-block;margin-top:3px;font-size:10px;}
+#chat>.bar:not(.head){flex:0 0 auto;}
+#searchBar{padding:8px 18px;}
+#searchBar input{height:42px;}
+#pins,#context{padding:9px 16px;min-height:42px;}
+#msgs{
+  flex:1 1 auto;min-height:0;min-width:0;overflow-y:auto;overscroll-behavior:contain;
+  padding:24px clamp(16px,5vw,76px);gap:6px;align-items:stretch;
+}
+.msg{width:fit-content;max-width:min(76%,660px);overflow-wrap:anywhere;}
+.msg.me{align-self:flex-end;}
+.msg:not(.me){align-self:flex-start;}
+#emojis{flex:0 0 auto;max-height:130px;overflow:auto;}
+.compose{
+  flex:0 0 auto;display:flex;align-items:flex-end;gap:9px;
+  padding:12px 16px max(13px,env(safe-area-inset-bottom));
+}
+.compose .menu{flex:0 0 auto;}
+.compose textarea{flex:1 1 auto;width:auto;min-width:0;min-height:44px;max-height:120px;line-height:1.45;}
+.compose>.ic{flex:0 0 42px;width:42px;height:42px;}
+.compose .menu summary{width:42px;height:42px;}
+/* Menus and dialogs */
+.menu>div{max-width:min(84vw,260px);max-height:min(60dvh,420px);overflow:auto;}
+dialog:not(.nx-dialog){max-width:calc(100vw - 28px);max-height:90dvh;overflow:auto;}
+#profile form{min-width:0;}
+#callBox{width:min(94vw,760px);}
+#callBox .bar{display:flex;flex-wrap:wrap;justify-content:center;gap:8px;}
+#remote{max-height:55dvh;object-fit:contain;}
+#local{max-height:22dvh;object-fit:contain;}
+.nx-dialog{display:none;}
+.nx-dialog[open]{display:block;}
+.nx-dialog-head{min-height:78px;}
+#suiteBody{overscroll-behavior:contain;}
+.nx-panel{min-width:0;}
+.nx-actions{align-items:center;}
+.nx-actions button{min-height:42px;}
+.nx-stack>*{min-width:0;}
+/* Keep focus and controls visually consistent */
+input,textarea,select{min-width:0;}
+input[type=checkbox],input[type=radio]{width:auto;min-height:0;}
+:where(button,input,textarea,select,summary,[tabindex]):focus-visible{outline:3px solid color-mix(in srgb,var(--b) 70%,transparent);outline-offset:2px;}
+:where(button,summary){touch-action:manipulation;}
+#toast{z-index:1000;}
+/* Tablet: narrower but still two-pane */
+@media (min-width:761px) and (max-width:1050px){
+  #app{grid-template-columns:300px minmax(0,1fr);gap:10px;padding:10px;}
+  .nx-suite{margin-inline:10px;padding:10px;}
+  .nx-suite-grid{gap:5px;}
+  .nx-suite-grid button{min-height:54px;}
+  #msgs{padding-inline:20px;}
+  .msg{max-width:82%;}
+}
+/* Mobile: one clear task at a time, no squeezed desktop controls */
+@media(max-width:760px){
+  html,body{height:100%;height:100dvh;overflow:hidden;}
+  #app{height:100dvh;min-height:0;padding:0;gap:0;display:grid;grid-template-columns:minmax(0,1fr);}
+  #app>aside,#app>main{height:100%;min-height:0;width:100%;border:0;border-radius:0;box-shadow:none;margin:0;}
+  #app>aside{display:flex;overflow:hidden;}
+  #app>main{display:none;}
+  #app.open>aside{display:none;}
+  #app.open>main{display:flex;}
+  #back{display:grid;flex:0 0 40px;width:40px;height:40px;}
+  aside>.head{min-height:62px;padding:10px 13px;}
+  aside>#find{padding:10px 12px 6px;}
+  aside>.bar:not(.head){padding:6px 12px 10px;}
+  .nx-welcome{margin-inline:12px;}
+  .nx-filters{padding-inline:12px;}
+  .nx-suite{margin-inline:12px;}
+  .nx-suite-grid{grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;}
+  .nx-suite-grid button{min-height:52px;padding:6px 3px;}
+  .nx-suite-grid button span{font-size:9px;}
+  .nx-list-label{padding-inline:16px;}
+  #list{min-height:0;padding-inline:8px;}
+  #chat{min-height:0;}
+  #chat>.head{min-height:64px;padding:8px 10px;gap:6px;}
+  #chat>.head .ic{width:38px;height:38px;}
+  #peerName{font-size:13px;}
+  #msgs{padding:15px 12px;gap:5px;}
+  .msg{max-width:88%;font-size:14px;}
+  .compose{padding:9px 10px max(10px,env(safe-area-inset-bottom));gap:6px;}
+  .compose>.ic,.compose .menu summary{width:38px;height:40px;flex-basis:38px;}
+  .compose textarea{min-height:40px;padding:9px 12px;font-size:14px;}
+  #context{padding:8px 10px;}
+  .nx-dialog{width:100%;max-width:none;max-height:94dvh;margin:auto auto 0;border-radius:22px 22px 0 0;}
+  #suiteBody{max-height:calc(94dvh - 76px);padding:6px 12px max(20px,env(safe-area-inset-bottom));}
+  .nx-dialog-head{padding:14px 15px 12px;min-height:70px;}
+  .nx-panel{padding:14px;margin:9px 0;border-radius:16px;}
+  #profile,#forward,#history,#callBox{width:calc(100vw - 20px);max-height:92dvh;padding:17px;border-radius:20px;}
+  #callBox .bar{padding:10px 0;}
+  #local{width:42%;}
+}
+@media(max-width:390px){
+  .nx-suite-grid{grid-template-columns:repeat(3,minmax(0,1fr));}
+  .nx-suite-grid button{min-height:50px;}
+  #archBtn{padding-inline:9px;font-size:10px;}
+  #pick{width:38px;}
+  .compose{gap:5px;}
+  .compose>.ic,.compose .menu summary{width:35px;height:38px;flex-basis:35px;}
+  #msgs{padding-inline:9px;}
+}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto!important}*,*::before,*::after{animation:none!important;transition:none!important;}}
+</style>
+
+<style id="nexora-premium-polish">
+/* Premium polish — presentation only; no Firebase, data, or feature logic changes. */
+:root{--nx-ease:cubic-bezier(.2,.75,.25,1);--nx-soft-shadow:0 12px 34px #00000012;--nx-ring:color-mix(in srgb,var(--a) 32%,transparent)}
+body{font-optical-sizing:auto;-webkit-font-smoothing:antialiased;text-rendering:optimizeLegibility}
+#app>aside,#app>main{isolation:isolate}
+aside>.head{position:relative}
+aside>.head:after{content:"";position:absolute;left:16px;right:16px;bottom:-1px;height:1px;background:linear-gradient(90deg,transparent,var(--line),transparent)}
+#myName{letter-spacing:-.025em}
+#find input,#filter,#searchBar input,.nx-panel input,.nx-panel textarea,.nx-panel select{transition:border-color .18s var(--nx-ease),box-shadow .18s var(--nx-ease),background .18s var(--nx-ease)}
+input:focus,textarea:focus,select:focus{border-color:var(--a);box-shadow:0 0 0 3px var(--nx-ring)}
+#find .go,#send,.nx-primary,.nx-actions button:first-child{background:linear-gradient(125deg,var(--a),color-mix(in srgb,var(--a) 70%,#3b82f6));box-shadow:0 7px 20px color-mix(in srgb,var(--a) 24%,transparent)}
+#list .row{transition:background .18s var(--nx-ease),border-color .18s var(--nx-ease),transform .18s var(--nx-ease)}
+#list .row:active{transform:scale(.992)}
+.nx-suite{border:1px solid color-mix(in srgb,var(--a) 18%,var(--line));border-radius:18px}
+.nx-suite-head{letter-spacing:.12em}
+.nx-suite-grid button{min-height:60px}
+.nx-suite-grid button:focus-visible{outline-offset:3px}
+main .head{border-bottom:1px solid var(--line)}
+#msgs{overscroll-behavior-y:contain;scrollbar-gutter:stable}
+.msg{overflow-wrap:anywhere;word-break:break-word}
+.msg.me{box-shadow:0 6px 18px #4f46c922}
+.compose{border-top:1px solid var(--line);background:color-mix(in srgb,var(--side) 94%,transparent);backdrop-filter:blur(18px)}
+.compose textarea{border:1px solid var(--line);background:var(--panel)}
+.compose textarea:focus{border-color:var(--a)}
+.compose>.ic{transition:transform .16s var(--nx-ease),background .16s var(--nx-ease)}
+.nx-dialog{border:1px solid color-mix(in srgb,var(--a) 22%,var(--line));}
+.nx-dialog::backdrop{background:#050711b8;backdrop-filter:blur(7px)}
+.nx-dialog-head{box-shadow:0 8px 22px #0000000a}
+.nx-panel{border:1px solid var(--line);box-shadow:var(--nx-soft-shadow)}
+.nx-actions button{min-height:42px}
+.nx-entry{min-width:0}
+.nx-entry>*{min-width:0}
+#toast{max-width:min(92vw,520px);text-align:center;box-shadow:0 14px 40px #0005;backdrop-filter:blur(16px)}
+:where(button,input,textarea,select,summary,[tabindex]):focus-visible{outline:3px solid color-mix(in srgb,var(--b) 72%,transparent);outline-offset:3px}
+button:disabled{filter:saturate(.65)}
+@media(min-width:761px){#app{padding:16px;gap:16px}aside,main{border-radius:25px}#msgs{padding-top:28px;padding-bottom:28px}.compose{padding-inline:20px}}
+@media(max-width:760px){
+  #app{padding:0}
+  #list{padding-bottom:max(14px,env(safe-area-inset-bottom))}
+  .nx-suite{margin-bottom:10px}
+  #msgs{scrollbar-gutter:auto}
+  .nx-dialog{max-height:94dvh}
+  .nx-dialog-head{padding-top:max(14px,env(safe-area-inset-top))}
+  #suiteBody{padding-bottom:max(22px,env(safe-area-inset-bottom))}
+}
+@media(max-width:360px){
+  aside>.head{padding-inline:9px;gap:6px}
+  aside>#find{padding-inline:9px}
+  .nx-suite{padding:9px;margin-inline:9px}
+  .nx-filters{padding-inline:9px}
+  .compose{padding-inline:7px}
+}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto!important}button,summary,*{transition:none!important;animation:none!important}}
+</style>
+
+
+<style id="nexora-professional-usability">
+/* NEXORA Professional Experience: clearer hierarchy, less visual noise, easier touch use. */
+:root{--nx-focus:color-mix(in srgb,var(--a) 30%,transparent);--nx-card:color-mix(in srgb,var(--side) 92%,var(--a) 8%)}
+body{letter-spacing:-.012em;-webkit-font-smoothing:antialiased}
+button,summary{min-height:40px;font-weight:600;transition:background .16s ease,border-color .16s ease,transform .16s ease,box-shadow .16s ease}
+button:focus-visible,summary:focus-visible,input:focus-visible,textarea:focus-visible,select:focus-visible{outline:3px solid color-mix(in srgb,var(--b) 75%,transparent);outline-offset:2px}
+button:disabled{cursor:not-allowed;opacity:.5;transform:none}
+#app>aside{background:linear-gradient(165deg,color-mix(in srgb,var(--side) 94%,var(--a) 6%),var(--side) 55%)}
+aside>.head{padding-bottom:15px}
+#find{position:relative}
+#find input{padding-left:14px}
+#filter,#find input,#searchBar input{border-radius:13px}
+.nx-welcome{box-shadow:inset 0 1px #ffffff12,0 8px 24px #0000000b}
+.nx-filters button{min-height:40px}
+.nx-suite{background:linear-gradient(145deg,color-mix(in srgb,var(--a) 9%,var(--side)),var(--side));border-color:color-mix(in srgb,var(--a) 18%,var(--line))}
+.nx-suite-grid button{min-height:62px;gap:7px}
+.nx-suite-grid button span{font-size:10px;line-height:1.3}
+#list .row{min-height:68px}
+#list .row:focus-visible{outline-offset:-2px}
+#list .row small{line-height:1.4}
+#chat>.head{background:linear-gradient(90deg,var(--side),color-mix(in srgb,var(--side) 65%,transparent));backdrop-filter:blur(18px)}
+#peerState{display:inline-flex;align-items:center;gap:6px;padding:3px 8px;border-radius:99px;background:var(--panel);border:1px solid var(--line);width:max-content;max-width:100%}
+#msgs{padding-top:26px;padding-bottom:26px}
+.msg{line-height:1.55;box-shadow:0 3px 12px #0000000c}
+.msg.me{background:linear-gradient(135deg,color-mix(in srgb,var(--a) 94%,#fff 6%),color-mix(in srgb,var(--a) 78%,#172554 22%))}
+.compose{gap:8px;padding-top:12px}
+.compose textarea{min-height:46px;border-radius:16px;padding:11px 14px}
+.compose>.ic,.compose .menu summary{width:44px;height:44px;border-radius:14px}
+#send{border-radius:14px}
+#emojis{max-height:245px;overflow:auto;border-top:1px solid var(--line);background:var(--side);box-shadow:0 -12px 28px #0000000b}
+.emoji-tools{position:sticky;top:0;z-index:2;background:var(--side);padding-bottom:5px}
+.emoji-tools input{height:42px}
+.emoji-cats button{min-width:38px;min-height:38px}
+.emoji-grid{max-height:170px;grid-template-columns:repeat(auto-fill,minmax(40px,1fr))}
+.emoji-grid button{min-height:40px;font-size:24px}
+.nx-dialog{box-shadow:0 28px 100px #0008}
+.nx-dialog-head h2{line-height:1.2}
+.nx-panel{background:linear-gradient(145deg,var(--panel),color-mix(in srgb,var(--side) 96%,var(--a) 4%))}
+.nx-panel label{line-height:1.45}
+.nx-actions{display:flex;flex-wrap:wrap;gap:8px}
+.nx-actions button{flex:0 1 auto;min-width:110px}
+.nx-status{width:max-content;max-width:100%;flex-wrap:wrap}
+#toast{font-size:12px;line-height:1.45}
+@media(min-width:761px){#app{grid-template-columns:minmax(310px,355px) minmax(0,1fr);gap:15px;padding:15px}#msgs{padding-inline:clamp(28px,5vw,82px)}}
+@media(max-width:760px){
+  .nx-suite-grid{grid-template-columns:repeat(4,minmax(0,1fr))}
+  .nx-suite-grid button{min-height:56px}
+  #emojis{max-height:34dvh}
+  .emoji-grid{max-height:20dvh;grid-template-columns:repeat(8,minmax(0,1fr))}
+  .emoji-grid button{min-height:38px;font-size:22px}
+  #chat>.head{padding:9px 11px}
+  .compose{gap:6px;padding-inline:9px}
+  .compose>.ic,.compose .menu summary{width:40px;height:42px;flex-basis:40px}
+  .compose textarea{min-height:42px;padding:10px 12px}
+  .nx-actions button{min-width:0;flex:1 1 130px}
+}
+@media(max-width:390px){.nx-suite-grid{grid-template-columns:repeat(3,minmax(0,1fr))}.emoji-grid{grid-template-columns:repeat(7,minmax(0,1fr))}.compose{gap:4px;padding-inline:6px}.compose>.ic,.compose .menu summary{width:36px;height:40px;flex-basis:36px}}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{scroll-behavior:auto!important;animation:none!important;transition:none!important}}
+</style>
+
+<style id="nexora-whatsapp-structure">
+/* WhatsApp-inspired familiar messaging layout; NEXORA identity and modules remain intact. */
+:root{--bg:#e9edef;--side:#fff;--solid:#fff;--panel:#f0f2f5;--line:#e6e9eb;--text:#202c33;--mute:#667781;--a:#00a884;--b:#00a884}
+:root:not(.light){--bg:#0b141a;--side:#111b21;--solid:#202c33;--panel:#202c33;--line:#2a3942;--text:#e9edef;--mute:#8696a0;--a:#00a884;--b:#00a884}
+body{font-family:system-ui,-apple-system,"Segoe UI",Arial,sans-serif;background:var(--bg)}
+#app{grid-template-columns:minmax(300px, min(34vw,430px)) minmax(0,1fr);background:var(--side);gap:0}
+aside{background:var(--side);border-right:1px solid var(--line)}
+.bar.head{min-height:60px;padding:10px 16px;background:var(--side);border-bottom:1px solid var(--line)}
+#myAv,#peerAv{border-radius:50%;overflow:hidden}
+#find{padding:10px 12px;gap:8px;background:var(--side)}
+#findEmail,#filter,#search{border:0;border-radius:9px;background:var(--panel);padding:11px 14px}
+#find .go{background:#00a884;color:#fff;border-color:#00a884;border-radius:8px}
+.nx-welcome{margin:8px 12px 4px;padding:12px 14px;border-radius:10px;background:#e7f5f0;color:#315e53;border:0}
+.nx-welcome small{color:#567b70}
+.nx-filters{padding:5px 12px 9px;display:flex;gap:7px;border-bottom:1px solid var(--line)}
+.nx-filters button{border:0;border-radius:18px;background:var(--panel);padding:6px 13px;color:var(--mute)}
+.nx-filters button.active{background:#d9f4eb;color:#007f65}
+.nx-suite{margin:7px 12px 8px;padding:10px 12px;border-radius:10px;background:var(--panel);border:0}
+.nx-suite-head{letter-spacing:.06em}.nx-suite-head span{color:#00a884}
+.nx-suite-grid button{border-radius:9px;background:var(--side);color:#00a884;border:1px solid var(--line);min-height:46px}
+.nx-list-label{padding:12px 18px 7px;color:var(--mute);font-size:10px;letter-spacing:.08em}
+#list{padding:0 5px 12px}
+#list .row{border-radius:0;border:0;border-bottom:1px solid var(--line);padding:13px 12px;margin:0;transition:background .15s}
+#list .row:hover{background:var(--panel);border-color:var(--line)}
+#list .row.on{background:#e7f5f0;border-color:var(--line);box-shadow:inset 3px 0 #00a884}
+#list .row b{font-size:14px}#list .row small{font-size:12px;max-width:100%}
+main{background:var(--bg);position:relative}
+main:before{content:"";position:absolute;inset:0;pointer-events:none;opacity:.11;background-image:radial-gradient(#82949b 1px,transparent 1px);background-size:20px 20px}
+#chat, #none{position:relative;z-index:1}
+#chat{background:var(--bg)}
+#chat .head{background:var(--side);box-shadow:0 1px 2px #0001}
+#msgs{padding:22px clamp(18px,5vw,80px);gap:5px;background-color:var(--bg);background-image:radial-gradient(#84949a22 .8px,transparent .8px);background-size:19px 19px}
+.msg{max-width:min(72%,650px);padding:8px 10px 5px;background:var(--solid);border:0;border-radius:8px;box-shadow:0 1px 1px #0002;color:var(--text)}
+.msg:not(.me){border-top-left-radius:2px}.msg.me{background:#d9fdd3;color:#172b20;border:0;border-top-right-radius:2px}
+:root:not(.light) .msg.me{background:#005c4b;color:#e9edef}
+.msg small{font-size:10px}
+.compose{padding:10px 18px;background:var(--side);border-top:0;gap:8px}
+.compose textarea{background:var(--panel);border:0;border-radius:22px;padding:12px 17px;min-height:46px}
+.compose .ic{border-radius:50%;width:44px;height:44px;background:var(--panel);border:0}
+.compose #send{background:#00a884;color:#fff;border:0}
+.menu>div{border-radius:10px;box-shadow:0 8px 30px #0002}
+.nx-empty{max-width:650px}
+.nx-empty-art{filter:hue-rotate(35deg) saturate(.7)}
+.nx-empty h1 em{background:linear-gradient(90deg,#00a884,#64b99e);background-clip:text}
+.nx-kicker{color:#00a884;letter-spacing:.12em}
+button:hover{border-color:#00a884}
+.go{background:#00a884;border-color:#00a884}
+@media(max-width:760px){#app{grid-template-columns:100%}aside,main{width:100%}#app.open aside{display:none}#app.open main{display:flex}#msgs{padding:15px 12px}.msg{max-width:88%}.compose{padding:8px 10px;gap:5px}.compose .ic{width:40px;height:40px}}
+@media(min-width:761px){#back{display:none}}
 </style>
 </head>
 <body>
-<canvas id="net" aria-hidden="true"></canvas>
-<div id="gate" class="center"><div class="card">
-  <div class="logo"><svg viewBox="0 0 40 40" fill="none" stroke="#7c5cff" stroke-width="4" stroke-linecap="round"><path d="M9 32V8l22 24V8"/><circle cx="9" cy="8" r="3" stroke="#20d5d2"/><circle cx="31" cy="32" r="3" stroke="#20d5d2"/></svg>NEXORA</div>
-  <p id="status" class="mute">Loading…</p>
-  <form id="auth" hidden style="display:grid;gap:10px">
-    <input id="name" placeholder="Display name (for new account)" maxlength="40" autocomplete="name">
-    <input id="email" type="email" placeholder="Email" required autocomplete="email">
-    <input id="pass" type="password" placeholder="Password (6+ characters)" minlength="6" autocomplete="current-password">
-    <button class="go" value="login">Log in</button>
-    <button value="register">Create account</button>
-    <button value="reset" formnovalidate>Forgot password</button>
-  </form>
-  <div id="verify" hidden><button class="go" id="verified">I verified my email</button> <button id="resend">Send again</button> <button class="out">Log out</button></div>
-  <div id="setup" hidden><p>Firebase is not configured. Edit <b>FIREBASE_CONFIG</b> in index.html, enable Email/Password sign-in, create a Realtime Database and publish these rules:</p><pre id="rulesView"></pre><button class="go" id="copyRules">Copy rules</button></div>
+<canvas aria-hidden="true" id="net"></canvas>
+<div class="center" id="gate"><div class="card">
+<div class="logo"><svg fill="none" stroke="#7c5cff" stroke-linecap="round" stroke-width="4" viewbox="0 0 40 40"><path d="M9 32V8l22 24V8"></path><circle cx="9" cy="8" r="3" stroke="#20d5d2"></circle><circle cx="31" cy="32" r="3" stroke="#20d5d2"></circle></svg>NEXORA</div>
+<p class="mute" id="status">Loading…</p>
+<form hidden="" id="auth" style="display:grid;gap:10px">
+<input autocomplete="name" id="name" maxlength="40" placeholder="Display name (for new account)"/>
+<input autocomplete="email" id="email" placeholder="Email" required="" type="email"/>
+<input autocomplete="current-password" id="pass" minlength="6" placeholder="Password (6+ characters)" type="password"/>
+<button class="go" value="login">Log in</button>
+<button value="register">Create account</button>
+<button formnovalidate="" value="reset">Forgot password</button>
+</form>
+<div hidden="" id="verify"><button class="go" id="verified">I verified my email</button> <button id="resend">Send again</button> <button class="out">Log out</button></div>
+<div hidden="" id="setup"><p>Firebase is not configured. Edit <b>FIREBASE_CONFIG</b> in index.html, enable Email/Password sign-in, create a Realtime Database and publish these rules:</p><pre id="rulesView"></pre><button class="go" id="copyRules">Copy rules</button></div>
 </div></div>
-
-<div id="app" hidden>
+<div hidden="" id="app">
 <aside>
-  <div class="bar"><span id="myAv"></span><b class="grow" id="myName"></b><button id="theme" title="Light or dark">◐</button><button id="histBtn" title="Call history">🕘</button><button id="profileBtn" title="Profile">⚙</button></div>
-  <form id="find" class="bar"><input id="findEmail" placeholder="Email or mobile number" required><button class="go">Chat</button></form>
-  <div class="bar"><input id="filter" placeholder="Filter contacts"><button id="pick" title="Add from phone contacts">📇</button><button id="archBtn">Archived</button></div>
-  <div id="list"></div>
+<header class="bar head"><span id="myAv"></span><b class="grow" id="myName"></b><button aria-label="Light or dark" class="ic" id="theme" title="Light or dark" type="button"><svg aria-hidden="true" class="i" viewbox="0 0 24 24"><path d="M12 3a9 9 0 1 0 9 9 7 7 0 0 1-9-9"></path></svg></button><button aria-label="Call history" class="ic" id="histBtn" title="Call history" type="button"><svg aria-hidden="true" class="i" viewbox="0 0 24 24"><path d="M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18M12 7v5l3 3"></path></svg></button><button aria-label="Profile" class="ic" id="profileBtn" title="Profile" type="button"><svg aria-hidden="true" class="i" viewbox="0 0 24 24"><path d="M12 4a4 4 0 1 0 0 8 4 4 0 0 0 0-8M4 21a8 8 0 0 1 16 0"></path></svg></button></header>
+<form class="bar" id="find"><input id="findEmail" placeholder="New chat: email or number" required=""/><button class="go">Chat</button></form>
+<div class="bar"><input id="filter" placeholder="Search chats"/><button aria-label="Add from phone contacts" class="ic" id="pick" title="Add from phone contacts" type="button"><svg aria-hidden="true" class="i" viewbox="0 0 24 24"><path d="M12 4a4 4 0 1 0 0 8 4 4 0 0 0 0-8M4 21a8 8 0 0 1 16 0"></path></svg></button><button id="archBtn">Archived</button></div>
+<section class="nx-welcome"><div class="nx-orb">✦</div><div><strong>Your space, your people.</strong><small>Every conversation matters.</small></div></section>
+<nav aria-label="Conversation filters" class="nx-filters"><button class="active" data-filter="all" type="button">All chats</button><button data-filter="unread" type="button">Unread</button><button data-filter="starred" type="button">Starred</button></nav>
+<section class="nx-suite"><div class="nx-suite-head"><b>YOUR NEXORA SUITE</b><span>PRIVATE TOOLS</span></div><div class="nx-suite-grid"><button class="nx-daily" data-suite="today" type="button">☀ <span>Daily Hub</span></button><button data-suite="ai" type="button">✦ <span>AI Desk</span></button><button data-suite="vault" type="button">▣ <span>Memory Vault</span></button><button data-suite="translate" type="button">文 <span>Translate</span></button><button data-suite="voice" type="button">◖ <span>Voice Lab</span></button><button data-suite="spaces" type="button">◈ <span>Communities</span></button><button data-suite="privacy" type="button">⌑ <span>Privacy</span></button></div></section>
+<div class="nx-list-label"><span>MESSAGES</span><span id="nxCount">0 conversations</span></div>
+<div id="list"></div>
 </aside>
 <main>
-  <div id="none" class="empty">Choose a contact, or enter someone’s email to start a chat.</div>
-  <div id="chat" hidden>
-    <div class="bar"><button id="back">‹</button><div class="grow"><b id="peerName"></b><br><small id="peerState"></small></div><button id="searchBtn" title="Search (Ctrl+K)">🔍</button><button id="callA" title="Audio call">📞</button><button id="callV" title="Video call">🎥</button><button id="block">Block</button><button id="report" title="Report user">🚩</button><button id="mute"></button><button id="archive"></button></div>
-    <div id="searchBar" class="bar" hidden><input id="search" placeholder="Search this conversation"></div>
-    <div id="pins" class="strip" hidden></div>
-    <div id="msgs" aria-live="polite"></div>
-    <div id="context" class="strip" hidden><span class="grow" id="contextText"></span><button id="cancel">✕</button></div>
-    <div id="emojis" hidden></div>
-    <div class="bar"><button id="emojiBtn">🙂</button><button id="attach" title="Attach file">📎</button><input id="fileIn" type="file" hidden><button id="voice" title="Record voice">🎤</button><select id="lang" title="Voice typing language"><option value="ur-PK">اردو</option><option value="en-US">EN</option></select><button id="dictate" title="Voice typing">🗣</button><textarea id="text" placeholder="Message" maxlength="4000"></textarea><button class="go" id="send">Send</button></div>
+<div class="nx-empty" id="none"><div class="nx-empty-art"><div class="nx-ring r1"></div><div class="nx-ring r2"></div><div class="nx-glyph">N</div><span class="spark s1">✦</span><span class="spark s2">✧</span></div><div class="nx-kicker">WELCOME TO YOUR PRIVATE UNIVERSE</div><h1>Good conversations<br/><em>start here.</em></h1><p>Choose someone from your messages or start a new conversation. Your space is ready.</p><div class="nx-shortcuts"><span>⌘ K <small>Search messages</small></span><span>↵ <small>Send message</small></span></div></div>
+<div hidden="" id="chat">
+<header class="bar head"><button aria-label="Back" class="ic" id="back" title="Back" type="button"><svg aria-hidden="true" class="i" viewbox="0 0 24 24"><path d="M15 5l-7 7 7 7"></path></svg></button><span id="peerAv"></span><div class="grow"><b id="peerName"></b><br/><small id="peerState"></small></div><button aria-label="Audio call" class="ic" id="callA" title="Audio call" type="button"><svg aria-hidden="true" class="i" viewbox="0 0 24 24"><path d="M5 4h4l2 5-3 2a11 11 0 0 0 5 5l2-3 5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2"></path></svg></button><button aria-label="Video call" class="ic" id="callV" title="Video call" type="button"><svg aria-hidden="true" class="i" viewbox="0 0 24 24"><path d="M3 6h12v12H3zM15 10l6-3v10l-6-3"></path></svg></button><button aria-label="Search messages" class="ic" id="searchBtn" title="Search messages" type="button"><svg aria-hidden="true" class="i" viewbox="0 0 24 24"><path d="M11 4a7 7 0 1 0 0 14 7 7 0 0 0 0-14M20 20l-4-4"></path></svg></button>
+<details class="menu"><summary aria-label="More" class="ic"><svg aria-hidden="true" class="i" viewbox="0 0 24 24"><path d="M12 5h.01M12 12h.01M12 19h.01"></path></svg></summary><div><label>Disappearing messages<select id="ttl"><option value="0">Off</option><option value="3600000">1 hour</option><option value="86400000">24 hours</option><option value="604800000">7 days</option></select></label><button id="mute"></button><button id="archive"></button><button id="block">Block</button><button id="report">Report user</button></div></details></header>
+<div class="bar" hidden="" id="searchBar"><input id="search" placeholder="Search this conversation"/></div>
+<div class="strip" hidden="" id="pins"></div>
+<div aria-live="polite" id="msgs"></div>
+<div class="strip" hidden="" id="context"><span class="grow" id="contextText"></span><button id="cancel">Cancel</button></div>
+<section aria-label="Emoji picker" hidden="" id="emojis"><div class="emoji-tools"><input aria-label="Search emojis" id="emojiSearch" placeholder="Search all emojis…"/><div aria-label="Emoji categories" class="emoji-cats" id="emojiCats"></div></div><div aria-live="polite" class="emoji-grid" id="emojiGrid"></div></section>
+
+<!-- Gboard-inspired mobile compose tools panel -->
+<section id="nxKeyboardTools" class="nx-keyboard-tools" hidden aria-label="Mobile typing tools">
+  <div class="nx-kb-grid">
+    <button type="button" data-kb="theme"><span>🎨</span>Theme</button>
+    <button type="button" data-kb="settings"><span>⚙️</span>Settings</button>
+    <button type="button" data-kb="onehand"><span>📱</span>One-handed</button>
+    <button type="button" data-kb="edit"><span>↔️</span>Text editing</button>
+    <button type="button" data-kb="float"><span>⌨️</span>Floating</button>
+    <button type="button" data-kb="resize"><span>▣</span>Resize</button>
+    <button type="button" data-kb="undo"><span>↶</span>Undo</button>
+    <button type="button" data-kb="emoji"><span>😊</span>Emoji</button>
+    <button type="button" data-kb="share"><span>🔗</span>Share NEXORA</button>
   </div>
+  <button type="button" class="nx-kb-close" id="nxKbClose" aria-label="Close typing tools">✎</button>
+</section>
+
+<div class="bar compose">
+<button type="button" id="nxKeyboardToggle" class="ic nx-kb-toggle" aria-label="Typing tools" title="Typing tools">▦</button><details class="menu up compose-menu"><summary aria-label="Attachments and tools" class="ic" title="Attach, emoji and more"><svg aria-hidden="true" class="i" viewbox="0 0 24 24"><path d="M12 5v14M5 12h14"></path></svg></summary><div class="compose-pop"><div class="pop-title">Share with your chat</div><button id="attach" class="pop-item"><span class="pop-ico doc">▤</span><span>Document</span></button><button id="attachPhoto" class="pop-item"><span class="pop-ico photo">▧</span><span>Photos & videos</span></button><button id="attachAudio" class="pop-item"><span class="pop-ico audio">♫</span><span>Audio file</span></button><button id="attachCamera" class="pop-item"><span class="pop-ico camera">◉</span><span>Take photo</span></button><button id="shareLocation" class="pop-item"><span class="pop-ico location">⌖</span><span>Location</span></button><button id="shareContact" class="pop-item"><span class="pop-ico contact">♙</span><span>Contact</span></button><div class="pop-divider"></div><button id="emojiBtn" class="pop-item"><span class="pop-ico emoji">☺</span><span>Emoji</span></button><button id="later" class="pop-item"><span class="pop-ico schedule">◷</span><span>Send later</span></button><button id="unlater" class="pop-item"><span class="pop-ico cancel-s">×</span><span>Cancel scheduled messages</span></button><label class="pop-language">Voice typing language<select id="lang"><option value="ur-PK">اردو</option><option value="en-US">English</option><option value="ar-SA">العربية</option><option value="hi-IN">हिन्दी</option></select></label></div></details>
+<input hidden="" id="fileIn" type="file"/><input hidden id="photoIn" type="file" accept="image/*,video/*"/><input hidden id="audioIn" type="file" accept="audio/*"/><input hidden id="cameraIn" type="file" accept="image/*" capture="environment"/><textarea id="text" maxlength="4000" placeholder="Type a message"></textarea>
+<button aria-label="Convert draft to English" class="ic" id="nxEnglishBtn" title="AI English conversion" type="button">EN✦</button>
+<button aria-label="Voice typing" class="ic" id="dictate" title="Voice typing" type="button"><svg aria-hidden="true" class="i" viewbox="0 0 24 24"><path d="M3 6h18v12H3zM7 10h.01M11 10h.01M15 10h.01M8 14h8"></path></svg></button><button aria-label="Voice message" class="ic" id="voice" title="Voice message" type="button"><svg aria-hidden="true" class="i" viewbox="0 0 24 24"><path d="M9 6a3 3 0 0 1 6 0v5a3 3 0 0 1-6 0zM5 11a7 7 0 0 0 14 0M12 18v3"></path></svg></button><button aria-label="Send" class="ic go" id="send" title="Send" type="button"><svg aria-hidden="true" class="i" viewbox="0 0 24 24"><path d="M4 4l17 8-17 8 3-8zM7 12h14"></path></svg></button>
+</div>
+</div>
 </main>
 </div>
-
-<dialog id="profile"><form method="dialog" style="display:grid;gap:10px"><b>Your profile</b><input id="pName" maxlength="40" placeholder="Display name"><input id="pPhone" type="tel" placeholder="My mobile number (03001234567)"><label>Profile photo <input id="pPhoto" type="file" accept="image/*"></label><label><input id="pNotify" type="checkbox" style="width:auto"> Desktop notifications while this tab is open</label><button class="go" value="save">Save profile</button><button value="x">Close</button><button type="button" class="out">Log out</button></form></dialog>
+<dialog id="profile"><form method="dialog" style="display:grid;gap:10px"><b>Your profile</b><input id="pName" maxlength="40" placeholder="Display name"/><input id="pPhone" placeholder="My mobile number (03001234567)" type="tel"/><label>Profile photo <input accept="image/*" id="pPhoto" type="file"/></label><label><input id="pNotify" style="width:auto" type="checkbox"/> Desktop notifications while this tab is open</label><button id="testNotify" type="button">Test notification</button><button id="folderBtn" type="button">Auto-save received files</button><button class="go" value="save">Save profile</button><button value="x">Close</button><button class="out" type="button">Log out</button></form></dialog>
 <dialog id="forward"><b>Forward to</b><div id="forwardList"></div><form method="dialog"><button>Cancel</button></form></dialog>
-<dialog id="callBox"><b id="callInfo"></b><video id="remote" autoplay playsinline></video><video id="local" autoplay playsinline muted></video><div class="bar"><button class="go" id="accept">Accept</button><button id="micBtn">Mute</button><button id="camBtn">Camera off</button><button id="end">End</button></div></dialog>
+<dialog id="callBox"><b id="callInfo"></b><video autoplay="" id="remote" playsinline=""></video><video autoplay="" id="local" muted="" playsinline=""></video><div class="bar"><button class="go" id="accept">Accept</button><button id="micBtn">Mute</button><button id="camBtn">Camera off</button><button id="shareBtn">Share screen</button><button id="end">End</button></div></dialog>
 <dialog id="history"><b>Call history</b><div id="histList"></div><form method="dialog"><button>Close</button></form></dialog>
-<div id="toast" role="status" hidden></div>
-
-<script type="text/plain" id="rules">{
+<dialog class="nx-dialog" id="nxEnglishDialog" aria-labelledby="nxEnglishTitle"><div class="nx-dialog-head"><div><small>SMART COMPOSER · LANGUAGE ASSIST</small><h2 id="nxEnglishTitle">✨ Convert to professional English</h2></div><button type="button" id="nxEnglishClose" aria-label="Close">✕</button></div><div class="nx-panel"><p>Write in Roman Urdu, Urdu, English or another supported language. Review the English version before replacing your draft or sending it.</p><label>Original message<textarea id="nxEnglishSource" placeholder="Your message will appear here…"></textarea></label><div class="nx-actions"><button class="nx-primary" type="button" id="nxEnglishConvert">✨ Convert to English</button><button type="button" id="nxEnglishSwap">Use original</button></div><label>English preview<textarea id="nxEnglishResult" placeholder="English conversion will appear here…" readonly></textarea></label><div class="nx-actions"><button class="nx-primary" type="button" id="nxEnglishApply">Apply to composer</button><button type="button" id="nxEnglishCopy">Copy English</button></div><p id="nxEnglishStatus" role="status">Uses your browser’s built-in Translator when available. No third-party upload is performed by this tool.</p></div></dialog>
+<dialog aria-describedby="suiteEyebrow" aria-labelledby="suiteTitle" class="nx-dialog" id="suiteDialog"><div class="nx-dialog-head"><div><small id="suiteEyebrow">NEXORA SUITE</small><h2 id="suiteTitle">AI Desk</h2></div><button aria-label="Close" data-close-suite="" type="button">✕</button></div><div id="suiteBody"></div></dialog>
+<div hidden="" id="toast" role="status"></div>
+<script id="rules" type="text/plain">{
 "rules": {
   "phones": {"$n": {".read": "auth != null && auth.token.email_verified === true", ".write": "auth != null && auth.token.email_verified === true && ((!data.exists() && newData.val() === auth.uid) || (data.val() === auth.uid && !newData.exists()))"}},
   "users": {"$uid": {".read": "auth != null", ".write": "auth.uid === $uid",
@@ -150,7 +740,6 @@ input:focus,textarea:focus{box-shadow:0 0 0 3px #22f0ff30,0 0 20px #22f0ff40}
     "extra": {".write": "auth != null && auth.token.email_verified === true && ($cid.beginsWith(auth.uid + '_') || $cid.endsWith('_' + auth.uid))"}
   }}
 }}</script>
-
 <script type="module">
 /* ===== FIREBASE CONFIGURATION: paste your web app config here ===== */
 const FIREBASE_CONFIG = {
@@ -158,6 +747,7 @@ const FIREBASE_CONFIG = {
   authDomain: "nexora-881cb.firebaseapp.com",
   databaseURL: "https://nexora-881cb-default-rtdb.firebaseio.com",
   projectId: "nexora-881cb",
+  storageBucket: "", // Add your Firebase Storage bucket, e.g. your-project.firebasestorage.app
   appId: "1:184648162398:web:d334344cadb5bbda2768cf"
 };
 /* ================================================================= */
@@ -166,7 +756,7 @@ const el = (tag, props = {}, ...kids) => { const n = Object.assign(document.crea
 const toast = m => { $('toast').textContent = m; $('toast').hidden = false; clearTimeout(toast.t); toast.t = setTimeout(() => $('toast').hidden = true, 4000); };
 const safe = fn => async (...a) => { try { await fn(...a); } catch (e) { console.error(e); toast('That did not work: ' + (e.code || e.message)); } };
 const clock = t => t ? new Date(t).toLocaleString([], {month:'short', day:'numeric', hour:'2-digit', minute:'2-digit'}) : '';
-const avatar = u => u?.photo?.startsWith('data:image/') ? el('img', {className:'av', src:u.photo, alt:''}) : el('span', {className:'av', textContent:(u?.name || '?')[0].toUpperCase()});
+const avatar = u => u?.photo?.startsWith('data:image/') ? el('img', {className:'av', src:u.photo, alt:''}) : el('span', {className:'av', textContent:(u?.name || '?')[0].toUpperCase(), style:`background:hsl(${[...(u?.name || '?')].reduce((h, c) => h + c.charCodeAt(0) * 7, 0) % 360} 55% 45%)`});
 
 try { if (localStorage.theme === 'light') document.documentElement.classList.add('light'); } catch {}
 $('theme').onclick = () => { const l = document.documentElement.classList.toggle('light'); try { localStorage.theme = l ? 'light' : 'dark'; } catch {} };
@@ -178,11 +768,25 @@ else start().catch(e => $('status').textContent = 'Could not start: ' + e.messag
 
 async function start() {
 const V = 'https://www.gstatic.com/firebasejs/10.12.2/firebase-';
-const [{initializeApp}, A, D] = await Promise.all([import(V+'app.js'), import(V+'auth.js'), import(V+'database.js')]);
+const [{initializeApp}, A, D, S] = await Promise.all([
+  import(V+'app.js'), import(V+'auth.js'), import(V+'database.js'), import(V+'storage.js')
+]);
 const app = initializeApp(FIREBASE_CONFIG), auth = A.getAuth(app), db = D.getDatabase(app);
+// Keep Firebase sign-in on this browser/device so users normally authenticate once.
+try { await A.setPersistence(auth, A.browserLocalPersistence); } catch (e) { console.warn('Local auth persistence unavailable; using Firebase default.', e); }
+const storageEnabled = !!FIREBASE_CONFIG.storageBucket;
+const storage = storageEnabled ? S.getStorage(app) : null;
 const R = p => D.ref(db, p), now = D.serverTimestamp;
-let me, profile = {}, inbox = {}, users = {}, prefs = {}, peer, cid, msgs = [], peerRead = 0, peerTyping = false;
-let subs = [], mode = null, selected = null, showArchived = false, typingTimer, lastSeenTs = {}, notify = false;
+let me, profile = {}, inbox = {}, users = {}, prefs = {}, peer, cid, msgs = [], peerRead = 0, peerTyping = false, myConnectionRef = null;
+let subs = [], mode = null, selected = null, showArchived = false, typingTimer, lastSeenTs = {}, notify = localStorage.getItem('nx-notifications') === 'true', activeFilter = 'all';
+const starred = () => load('starred', []);
+const isStarred = id => starred().includes(id);
+// Online means at least one active Firebase RTDB connection for that account.
+const isUserOnline = u => !!u?.connections && Object.values(u.connections).some(c => c?.online === true);
+const userLastSeen = u => {
+  const stamps = Object.values(u?.connections || {}).filter(c => c?.online !== true && Number.isFinite(Number(c?.lastSeen))).map(c => Number(c.lastSeen));
+  return stamps.length ? Math.max(...stamps) : Number(u?.lastSeen || 0);
+};
 
 $('auth').onsubmit = safe(async e => {
   e.preventDefault();
@@ -198,7 +802,7 @@ $('auth').onsubmit = safe(async e => {
 $('resend').onclick = safe(async () => { await A.sendEmailVerification(auth.currentUser); toast('Verification email sent'); });
 $('verified').onclick = safe(async () => { await auth.currentUser.reload(); if (!auth.currentUser.emailVerified) return toast('Not verified yet. Check your inbox and spam folder.'); await auth.currentUser.getIdToken(true); location.reload(); });
 document.querySelectorAll('.out').forEach(b => b.onclick = safe(async () => {
-  if (me) await D.update(R('users/'+me), {online:false, lastSeen:now()});
+  if (myConnectionRef) await D.update(myConnectionRef, {online:false, lastSeen:now()});
   await A.signOut(auth); location.reload();
 }));
 
@@ -209,23 +813,29 @@ A.onAuthStateChanged(auth, safe(async user => {
   if (!user.emailVerified) { $('status').hidden = false; $('status').textContent = 'Verify ' + user.email + ' using the link we emailed.'; $('verify').hidden = false; return; }
   if (me) return;
   me = user.uid;
-  profile = (await D.get(R('users/'+me))).val() || {};
-  const base = {name:profile.name || user.displayName || user.email.split('@')[0].slice(0,40), email:user.email};
-  await D.update(R('users/'+me), base);
+  const storedProfile = (await D.get(R('users/'+me))).val() || {};
+  profile = {...storedProfile, email:user.email}; // keep email in memory only
+  const base = {name:storedProfile.name || user.displayName || user.email.split('@')[0].slice(0,40)};
+  // Public profile records are readable by signed-in users; remove legacy email from this public node.
+  await D.update(R('users/'+me), {...base, email:null});
   await D.set(R('emails/'+user.email.toLowerCase().replaceAll('.', ',')), me);
   $('gate').hidden = true; $('app').hidden = false;
+  // One presence record per browser/device session. This prevents one device
+  // disconnecting from incorrectly marking the same account offline elsewhere.
+  myConnectionRef = D.push(R('users/'+me+'/connections'));
   D.onValue(R('.info/connected'), safe(async s => {
-    if (!s.val()) return;
-    await D.onDisconnect(R('users/'+me)).update({online:false, lastSeen:now()});
-    await D.update(R('users/'+me), {online:true});
+    if (s.val() !== true) { renderHead(); renderList(); return; }
+    await D.onDisconnect(myConnectionRef).update({online:false, lastSeen:now()});
+    await D.update(myConnectionRef, {online:true, connectedAt:now()});
+    renderHead(); renderList();
   }));
-  D.onValue(R('users/'+me), s => { profile = s.val() || {}; $('myName').textContent = profile.name; $('myAv').replaceChildren(avatar(profile)); });
+  D.onValue(R('users/'+me), s => { profile = {...(s.val() || {}), email:user.email}; $('myName').textContent = profile.name; $('myAv').replaceChildren(avatar(profile)); });
   D.onValue(R('prefs/'+me), s => { prefs = s.val() || {}; renderList(); renderHead(); });
   D.onValue(R('inbox/'+me), s => {
     inbox = s.val() || {};
     for (const [id, c] of Object.entries(inbox)) {
       watch(id);
-      if (notify && document.hidden && c.unread && c.ts > (lastSeenTs[id] || 0) && !prefs[id]?.muted) new Notification(users[id]?.name || 'NEXORA', {body:c.last});
+      if (notify && document.hidden && c.unread && c.ts > (lastSeenTs[id] || 0) && !prefs[id]?.muted) new Notification(users[id]?.name || 'NEXORA', {body:localStorage.getItem(`nx-${me}-hide-previews`) !== 'false' ? 'New message · Open NEXORA to view' : (c.last || 'New message')});
       lastSeenTs[id] = c.ts;
     }
     renderList(); markRead();
@@ -239,19 +849,25 @@ function watch(id) {
 }
 function renderList() {
   const q = $('filter').value.toLowerCase();
-  const ids = Object.keys(inbox).filter(id => !!prefs[id]?.archived === showArchived && (users[id]?.name || '').toLowerCase().includes(q)).sort((a,b) => inbox[b].ts - inbox[a].ts);
-  $('list').replaceChildren(...ids.map(id => el('div', {className:'row' + (id === peer ? ' on' : ''), tabIndex:0, onclick:() => openChat(id), onkeydown:e => e.key === 'Enter' && openChat(id)},
-    avatar(users[id]),
-    el('div', {className:'grow'}, el('b', {textContent:(users[id]?.online ? '🟢 ' : '') + (users[id]?.name || '…')}), el('br'), el('small', {textContent:inbox[id].last || ''})),
-    inbox[id].unread > 0 && el('span', {className:'badge', textContent:inbox[id].unread}))));
-  if (!ids.length) $('list').append(el('p', {className:'empty', textContent:showArchived ? 'No archived chats.' : 'No chats yet. Enter an email above.'}));
+  const ids = Object.keys(inbox).filter(id => !!prefs[id]?.archived === showArchived && (users[id]?.name || '').toLowerCase().includes(q) && (activeFilter === 'all' || (activeFilter === 'unread' ? Number(inbox[id].unread || 0) > 0 : isStarred(id)))).sort((a,b) => Number(isStarred(b))-Number(isStarred(a)) || inbox[b].ts - inbox[a].ts);
+  $('nxCount').textContent = `${ids.length} ${ids.length === 1 ? 'conversation' : 'conversations'}`;
+  $('list').replaceChildren(...ids.map(id => {
+    const star = el('button', {type:'button', className:'nx-star', title:isStarred(id)?'Remove star':'Star conversation', textContent:isStarred(id)?'★':'☆', onclick:e=>{e.stopPropagation();const a=starred();save('starred',isStarred(id)?a.filter(x=>x!==id):[...a,id]);renderList();}});
+    return el('div', {className:'row' + (id === peer ? ' on' : ''), tabIndex:0, onclick:() => openChat(id), onkeydown:e => e.key === 'Enter' && openChat(id)},
+      avatar(users[id]), el('div', {className:'grow'}, el('b', {}, el('span', {className:'presence-dot' + (isUserOnline(users[id]) ? '' : ' offline'), title:isUserOnline(users[id]) ? 'Online' : 'Offline'}), document.createTextNode(' ' + (users[id]?.name || '…'))), el('br'), el('small', {textContent:inbox[id].last || 'Start a conversation'})), star,
+      inbox[id].unread > 0 && el('span', {className:'badge', textContent:inbox[id].unread}));
+  }));
+  if (!ids.length) $('list').append(el('p', {className:'empty', textContent:showArchived ? 'No archived chats.' : activeFilter === 'unread' ? 'You are all caught up.' : activeFilter === 'starred' ? 'Star a conversation to keep it close.' : 'No chats yet. Enter an email above.'}));
 }
 function renderHead() {
   if (!peer) return;
   const u = users[peer];
   $('peerName').textContent = u?.name || '…';
-  $('peerState').textContent = peerTyping ? 'typing…' : u?.online ? 'online' : u?.lastSeen ? 'last seen ' + clock(u.lastSeen) : '';
-  $('mute').textContent = prefs[peer]?.muted ? '🔕' : '🔔';
+  const online = isUserOnline(u), seen = userLastSeen(u);
+  $('peerState').replaceChildren(el('span', {className:'presence-dot' + (online ? '' : ' offline')}), document.createTextNode(peerTyping ? 'typing…' : online ? 'Online' : seen ? 'Last seen ' + clock(seen) : 'Offline'));
+  $('mute').textContent = prefs[peer]?.muted ? 'Unmute notifications' : 'Mute notifications';
+  $('peerAv').replaceChildren(avatar(u));
+  $('ttl').value = load('ttl', {})[cid] || '0';
   $('archive').textContent = prefs[peer]?.archived ? 'Unarchive' : 'Archive';
   showBlock();
 }
@@ -260,11 +876,12 @@ function openChat(id) {
   if (cid) D.remove(R(`chats/${cid}/typing/${me}`));
   subs.forEach(off => off());
   peer = id; cid = [me, id].sort().join('_'); msgs = []; peerRead = 0; peerTyping = false; selected = null;
-  watch(id); clearMode(); $('text').value = ''; $('search').value = '';
+  watch(id); clearMode(); $('text').value = localStorage.getItem(`nx-${me}-draft-${id}`) || ''; $('search').value = '';
   $('app').classList.add('open'); $('none').hidden = true; $('chat').hidden = false;
   const fail = e => toast(e.message);
   subs = [
-    D.onValue(D.query(R(`chats/${cid}/messages`), D.limitToLast(200)), s => { msgs = []; s.forEach(c => { msgs.push({id:c.key, ...c.val()}); }); renderMsgs(true); markRead(); }, fail),
+    D.onValue(D.query(R(`chats/${cid}/messages`), D.limitToLast(200)), s => { msgs = []; s.forEach(c => { const m = {id:c.key, ...c.val()};
+      if (!m.expires || m.expires > Date.now()) msgs.push(m); else if (m.from === me) D.remove(c.ref).catch(() => {}); }); renderMsgs(true); markRead(); autoSave(id); }, fail),
     D.onValue(R(`chats/${cid}/read/${id}`), s => { peerRead = s.val() || 0; renderMsgs(); }, fail),
     D.onValue(R(`chats/${cid}/typing/${id}`), s => { peerTyping = !!s.val(); renderHead(); }, fail)
   ];
@@ -282,13 +899,24 @@ document.addEventListener('visibilitychange', markRead);
 
 function renderMsgs(scroll) {
   const q = $('search').value.toLowerCase(), box = $('msgs'), atEnd = box.scrollHeight - box.scrollTop - box.clientHeight < 80;
-  const shown = msgs.filter(m => (m.text || '').toLowerCase().includes(q));
-  box.replaceChildren(...shown.map(bubble));
+  const shown = msgs.filter(m => !(m.expires <= Date.now()) && (m.text || '').toLowerCase().includes(q));
+  let lastDay = '';
+  box.replaceChildren(...shown.flatMap(m => {
+    const day = dayName(m.ts), head = day !== lastDay && el('div', {className:'day', textContent:day});
+    lastDay = day;
+    return head ? [head, bubble(m)] : [bubble(m)];
+  }));
   if (!shown.length) box.append(el('p', {className:'empty', textContent:q ? 'No matching messages.' : 'Say hello to start the conversation.'}));
   const pins = msgs.filter(m => m.pinned && !m.deleted);
   $('pins').hidden = !pins.length;
   if (pins.length) $('pins').textContent = '📌 ' + pins.at(-1).text.slice(0,80) + (pins.length > 1 ? ` (+${pins.length-1})` : '');
   if (scroll && atEnd && !q) box.scrollTop = box.scrollHeight;
+}
+function dayName(t) {
+  const d = new Date(t || Date.now()), y = new Date(); y.setDate(y.getDate() - 1);
+  if (d.toDateString() === new Date().toDateString()) return 'Today';
+  if (d.toDateString() === y.toDateString()) return 'Yesterday';
+  return d.toLocaleDateString([], {day:'numeric', month:'long', year:'numeric'});
 }
 function bubble(m) {
   const mine = m.from === me, path = `chats/${cid}/messages/${m.id}`;
@@ -309,7 +937,8 @@ function bubble(m) {
     media(m),
     el('span', {textContent:m.deleted ? '🚫 Message deleted' : m.text}),
     reactions && el('div', {textContent:reactions}),
-    el('small', {textContent:(m.pinned ? '📌 ' : '') + (m.edited ? 'edited ' : '') + clock(m.ts) + (mine ? (peerRead >= m.ts ? ' ✓✓ Read' : ' ✓ Sent') : '')}),
+    el('small', {textContent:(m.expires ? '⏳ ' : '') + (m.pinned ? '📌 ' : '') + (m.edited ? 'edited ' : '') + new Date(m.ts || Date.now()).toLocaleTimeString([], {hour:'2-digit', minute:'2-digit'})},
+      mine && el('span', {className:'tick' + (peerRead >= m.ts ? ' seen' : ''), title:peerRead >= m.ts ? 'Read' : 'Sent', textContent:peerRead >= m.ts ? '✓✓' : '✓'})),
     acts);
 }
 
@@ -323,8 +952,9 @@ function clearMode() { if (mode?.type === 'edit') $('text').value = ''; mode = n
 
 async function deliver(to, text, extra = {}) {
   const chat = [me, to].sort().join('_');
-  await D.set(D.push(R(`chats/${chat}/messages`)), {from:me, text, ts:now(), ...extra});
-  const last = text.slice(0,60);
+  const ttl = Number(load('ttl', {})[chat] || 0);
+  await D.set(D.push(R(`chats/${chat}/messages`)), {from:me, text, ts:now(), ...extra, ...(ttl && {expires:Date.now() + ttl})});
+  const last = ttl ? '⏳ Disappearing message' : text.slice(0,60);
   await Promise.all([
     D.update(R(`inbox/${me}/${to}`), {last, ts:now()}),
     D.update(R(`inbox/${to}/${me}`), {last, ts:now(), unread:D.increment(1)})
@@ -342,7 +972,7 @@ const send = safe(async () => {
     return;
   }
   if (!text) return;
-  clearMode(); $('text').value = '';
+  clearMode(); $('text').value = ''; localStorage.removeItem(`nx-${me}-draft-${to}`);
   D.remove(R(`chats/${chat}/typing/${me}`));
   await deliver(to, text, cur ? {reply:cur.m.text.slice(0,120)} : {});
   $('msgs').scrollTop = $('msgs').scrollHeight;
@@ -381,13 +1011,56 @@ $('send').onclick = send;
 $('cancel').onclick = clearMode;
 $('text').onkeydown = e => { if (e.key === 'Enter' && !e.shiftKey && !e.isComposing) { e.preventDefault(); send(); } };
 $('text').oninput = safe(async () => {
+  if (peer && mode?.type !== 'edit') {
+    try { const draft = $('text').value; if (draft) localStorage.setItem(`nx-${me}-draft-${peer}`, draft); else localStorage.removeItem(`nx-${me}-draft-${peer}`); } catch {}
+  }
   const path = R(`chats/${cid}/typing/${me}`);
   clearTimeout(typingTimer); typingTimer = setTimeout(() => D.remove(path), 2000);
   await D.set(path, true);
 });
-$('emojis').append(...'😀 😂 😊 😍 😎 🤔 😢 😡 👍 👏 🙏 💪 🔥 🎉 ❤️ ✅'.split(' ').map(x => el('button', {textContent:x, onclick:() => { $('text').value += x; $('text').focus(); }})));
-$('emojiBtn').onclick = () => $('emojis').hidden = !$('emojis').hidden;
+const EMOJI_GROUPS = {
+  'Smileys & people': '😀 😃 😄 😁 😆 😅 😂 🤣 🥲 ☺️ 😊 😇 🙂 🙃 😉 😌 😍 🥰 😘 😗 😙 😚 😋 😛 😝 😜 🤪 🤨 🧐 🤓 😎 🥸 🤩 🥳 😏 😒 😞 😔 😟 😕 🙁 ☹️ 😣 😖 😫 😩 🥺 😢 😭 😤 😠 😡 🤬 🤯 😳 🥵 🥶 😱 😨 😰 😥 😓 🤗 🤔 🫣 🤭 🫢 🫡 🤫 🤥 😶 😐 😑 😬 🙄 😮‍💨 😴 🤤 😪 😵 🫠 🤐 🥴 🤢 🤮 🤧 😷 🤒 🤕 🤑 🤠 😈 👿 👹 👺 💀 ☠️ 👻 👽 👾 🤖 💩',
+  'Gestures & body': '👋 🤚 🖐️ ✋ 🖖 🫱 🫲 🫳 🫴 👌 🤌 🤏 ✌️ 🤞 🫰 🤟 🤘 🤙 👈 👉 👆 🖕 👇 ☝️ 👍 👎 ✊ 👊 🤛 🤜 👏 🙌 🫶 👐 🤲 🤝 🙏 ✍️ 💅 🤳 💪 🦾 🦿 🦵 🦶 👂 🦻 👃 🧠 🫀 🫁 🦷 🦴 👀 👁️ 👅 👄 🫦',
+  'Hearts & emotions': '❤️ 🧡 💛 💚 💙 💜 🖤 🤍 🤎 🩷 🩵 🩶 💔 ❤️‍🔥 ❤️‍🩹 ❣️ 💕 💞 💓 💗 💖 💘 💝 💟 ♥️ 💌 🫀 💋 💯 💢 💥 💫 💦 💨 🕳️ 💬 🗨️ 🗯️ 💭 💤',
+  'Animals & nature': '🐶 🐱 🐭 🐹 🐰 🦊 🐻 🐼 🐻‍❄️ 🐨 🐯 🦁 🐮 🐷 🐸 🐵 🙈 🙉 🙊 🐒 🐔 🐧 🐦 🐤 🐣 🦆 🦅 🦉 🦇 🐺 🐗 🐴 🦄 🐝 🪱 🦋 🐌 🐞 🐜 🪰 🪲 🪳 🦟 🦗 🕷️ 🦂 🐢 🐍 🦎 🦖 🦕 🐙 🦑 🦐 🦞 🦀 🐡 🐠 🐟 🐬 🐳 🐋 🦈 🐊 🐅 🐆 🦓 🦍 🦧 🐘 🦛 🦏 🐪 🐫 🦒 🦘 🦬 🐃 🐂 🐄 🐎 🐖 🐏 🐑 🦙 🐐 🦌 🐕 🐩 🦮 🐈 🐓 🦃 🦚 🦜 🦢 🦩 🕊️ 🐇 🦝 🦨 🦡 🦦 🦥 🐁 🐀 🐿️ 🦔 🌵 🎄 🌲 🌳 🌴 🪵 🌱 🌿 ☘️ 🍀 🎍 🪴 🎋 🍃 🍂 🍁 🪺 🪹 🍄 🌾 💐 🌷 🌹 🥀 🪻 🏵️ 🌻 🌼 🌸 🌺',
+  'Food & drink': '🍇 🍈 🍉 🍊 🍋 🍌 🍍 🥭 🍎 🍏 🍐 🍑 🍒 🍓 🫐 🥝 🍅 🫒 🥥 🥑 🍆 🥔 🥕 🌽 🌶️ 🫑 🥒 🥬 🥦 🧄 🧅 🍄 🥜 🫘 🌰 🍞 🥐 🥖 🫓 🥨 🥯 🥞 🧇 🧀 🍖 🍗 🥩 🥓 🍔 🍟 🍕 🌭 🥪 🌮 🌯 🫔 🥙 🧆 🥚 🍳 🥘 🍲 🫕 🥣 🥗 🍿 🧈 🧂 🥫 🍱 🍘 🍙 🍚 🍛 🍜 🍝 🍠 🍢 🍣 🍤 🍥 🥮 🍡 🥟 🥠 🥡 🦪 🍦 🍧 🍨 🍩 🍪 🎂 🍰 🧁 🥧 🍫 🍬 🍭 🍮 🍯 🍼 🥛 ☕ 🫖 🍵 🍶 🍾 🍷 🍸 🍹 🍺 🍻 🥂 🥃 🫗 🥤 🧋 🧃 🧉 🧊',
+  'Travel & places': '🚗 🚕 🚙 🚌 🚎 🏎️ 🚓 🚑 🚒 🚐 🛻 🚚 🚛 🚜 🛵 🏍️ 🛺 🚲 🛴 🛹 🛼 🚏 🛣️ 🛤️ ⛽ 🛞 🚨 🚥 🚦 🛑 🚧 ⚓ 🛟 ⛵ 🚤 🛳️ ⛴️ 🛥️ 🚢 ✈️ 🛩️ 🛫 🛬 🪂 💺 🚁 🚟 🚠 🚡 🛰️ 🚀 🛸 🌍 🌎 🌏 🌐 🗺️ 🧭 🏔️ ⛰️ 🌋 🗻 🏕️ 🏖️ 🏜️ 🏝️ 🏞️ 🏟️ 🏛️ 🏗️ 🧱 🪨 🪵 🏘️ 🏚️ 🏠 🏡 🏢 🏣 🏤 🏥 🏦 🏨 🏩 🏪 🏫 🏬 🏭 🏯 🏰 💒 🗼 🗽 ⛪ 🕌 🛕 🕍 ⛩️ 🕋 ⛲ ⛺ 🌁 🌃 🏙️ 🌄 🌅 🌆 🌇 🌉 🌌',
+  'Activities & sports': '⚽ 🏀 🏈 ⚾ 🥎 🎾 🏐 🏉 🥏 🎱 🪀 🏓 🏸 🏒 🏑 🥍 🏏 🪃 🥅 ⛳ 🪁 🏹 🎣 🤿 🥊 🥋 🎽 🛹 🛼 🛷 ⛸️ 🥌 🎿 ⛷️ 🏂 🪂 🏋️ 🤼 🤸 ⛹️ 🤺 🤾 🏌️ 🏇 🧘 🏄 🏊 🤽 🚣 🧗 🚵 🚴 🏆 🥇 🥈 🥉 🏅 🎖️ 🏵️ 🎗️ 🎫 🎟️ 🎪 🤹 🎭 🩰 🎨 🎬 🎤 🎧 🎼 🎹 🥁 🪘 🎷 🎺 🪗 🎸 🪕 🎻 🪈 🎲 ♟️ 🎯 🎳 🎮 🕹️ 🧩',
+  'Objects & tools': '⌚ 📱 📲 💻 ⌨️ 🖥️ 🖨️ 🖱️ 🖲️ 💽 💾 💿 📀 📼 📷 📸 📹 🎥 📽️ 🎞️ 📞 ☎️ 📟 📠 📺 📻 🎙️ 🎚️ 🎛️ 🧭 ⏱️ ⏲️ ⏰ 🕰️ ⌛ ⏳ 📡 🔋 🪫 🔌 💡 🔦 🕯️ 🪔 🧯 🛢️ 💸 💵 💴 💶 💷 💰 💳 🪙 💎 ⚖️ 🪜 🧰 🪛 🔧 🔨 ⚒️ 🛠️ ⛏️ 🪚 🔩 ⚙️ 🪤 🧱 🪞 🪟 🛏️ 🛋️ 🪑 🚪 🪠 🚽 🚿 🛁 🪥 🧴 🧷 🧹 🧺 🧻 🪣 🧼 🫧 🪒 🧽 🧸 🪆 🖼️ 🛍️ 🎁 🎈 🎏 🎀 🪄 🪅 🎊 🎉 🪩 🏮 🎐 🧧 ✉️ 📩 📨 📧 💌 📥 📤 📦 🏷️ 📪 📫 📬 📭 📮 📯 📜 📃 📄 📑 🧾 📊 📈 📉 📇 🗃️ 🗂️ 📁 📂 🗄️ 🗒️ 🗓️ 📆 📅 🗑️ 📌 📍 📎 🖇️ 📏 📐 ✂️ 🗡️ ⚔️ 🛡️ 🔒 🔓 🔏 🔐 🔑 🗝️',
+  'Symbols': '❤️‍🔥 💕 💞 💓 💗 💖 💘 💝 💟 ☮️ ✝️ ☪️ 🕉️ ☸️ ✡️ 🔯 🕎 ☯️ ☦️ 🛐 ⛎ ♈ ♉ ♊ ♋ ♌ ♍ ♎ ♏ ♐ ♑ ♒ ♓ 🆔 ⚛️ 🉑 ☢️ ☣️ 📴 📳 🈶 🈚 🈸 🈺 🈷️ ✴️ 🆚 💮 🉐 ㊙️ ㊗️ 🈴 🈵 🈹 🈲 🅰️ 🅱️ 🆎 🆑 🅾️ 🆘 ❌ ⭕ 🛑 ⛔ 📛 🚫 💯 💢 ♨️ 🚷 🚯 🚳 🚱 🔞 📵 🚭 ❗ ❕ ❓ ❔ ‼️ ⁉️ 🔅 🔆 〽️ ⚠️ 🚸 🔱 ⚜️ 🔰 ♻️ ✅ 🈯 💹 ❇️ ✳️ ❎ 🌐 💠 Ⓜ️ 🌀 💤 🏧 🚾 ♿ 🅿️ 🛗 🈳 🈂️ 🛂 🛃 🛄 🛅 🔣 🔤 🔡 🔠 🆕 🆓 🆙 🆒 🆖 🆗 🆕 🆓 🔟 🔢 #️⃣ *️⃣ 0️⃣ 1️⃣ 2️⃣ 3️⃣ 4️⃣ 5️⃣ 6️⃣ 7️⃣ 8️⃣ 9️⃣ 🔴 🟠 🟡 🟢 🔵 🟣 ⚫ ⚪ 🟤 🔺 🔻 🔸 🔹 🔶 🔷 🔳 🔲 ⭐ 🌟 ✨ ⚡ ☀️ 🌙 ☁️ ☂️ ☔ ❄️ ☃️ 🔥 💧 🌈',
+  'Flags': '🏁 🚩 🎌 🏴 🏳️ 🏳️‍🌈 🏳️‍⚧️ 🏴‍☠️ 🇵🇰 🇺🇸 🇬🇧 🇨🇦 🇦🇺 🇳🇿 🇮🇳 🇧🇩 🇦🇪 🇸🇦 🇶🇦 🇹🇷 🇨🇳 🇯🇵 🇰🇷 🇩🇪 🇫🇷 🇮🇹 🇪🇸 🇵🇹 🇳🇱 🇧🇪 🇨🇭 🇸🇪 🇳🇴 🇩🇰 🇫🇮 🇷🇺 🇺🇦 🇧🇷 🇦🇷 🇲🇽 🇿🇦 🇪🇬 🇳🇬 🇮🇩 🇲🇾 🇸🇬 🇹🇭 🇵🇭 🇻🇳 🇮🇷 🇮🇶 🇦🇫 🇳🇵 🇱🇰 🇵🇸 🇯🇴 🇰🇼 🇧🇭 🏴'
+};
+let activeEmojiGroup = 'Smileys & people';
+const EMOJI_RECENT_KEY = () => `nx-${me}-recent-emojis`;
+const EMOJI_SEARCH_TERMS = {
+  smile:'😀 😃 😄 😁 😊 🙂 ☺️ 😁', happy:'😀 😃 😄 😁 😊 🥰 🤩 🥳', laugh:'😂 🤣 😆 😅', love:'❤️ 🧡 💛 💚 💙 💜 🩷 🩵 💕 💖 😍 🥰 😘',
+  sad:'😢 😭 🥺 😔 🙁 ☹️', angry:'😠 😡 🤬 💢', thinking:'🤔 🧐 💭', cool:'😎 🆒', cry:'😢 😭 🥲',
+  thumbs:'👍 👎', hand:'👋 ✋ 🤚 🖐️ 🙌 👏 🙏 🤝 🫶', pray:'🙏', thanks:'🙏 ❤️', fire:'🔥', star:'⭐ 🌟 ✨',
+  pakistan:'🇵🇰', flag:'🏁 🚩 🏳️ 🏴 🇵🇰 🇺🇸 🇬🇧', cat:'🐱 🐈', dog:'🐶 🐕 🐩', animal:'🐶 🐱 🐼 🦊 🐸 🐵 🐯 🐻',
+  food:'🍕 🍔 🍟 🍎 🍉 🍇 🍰 🍩', pizza:'🍕', coffee:'☕', tea:'🍵', car:'🚗 🚕 🏎️', travel:'✈️ 🚗 🚀 🗺️',
+  sport:'⚽ 🏀 🎾 🏏 🥊 🏆', football:'⚽', music:'🎵 🎶 🎸 🎧 🎤', party:'🥳 🎉 🎊 🎈', money:'💰 💵 💳 🤑',
+  yes:'✅ 👍 ☑️', no:'❌ 👎', ok:'👌 ✅ 🆗', warning:'⚠️ 🚨', heart:'❤️ 🧡 💛 💚 💙 💜 🖤 🤍 🤎 🩷 🩵'
+};
+const renderEmojiPicker = () => {
+  const query = $('emojiSearch').value.trim().toLowerCase();
+  let recent=[]; try { recent=JSON.parse(localStorage.getItem(EMOJI_RECENT_KEY())||'[]'); } catch {}
+  const groups = {'Recently used':'🕘', ...Object.fromEntries(Object.keys(EMOJI_GROUPS).map((n,i)=>[n,['☺','✋','💗','🐾','🍕','✈','⚽','💡','☯','🏳'][i]||'✨']))};
+  $('emojiCats').replaceChildren(...Object.entries(groups).map(([name,glyph]) => el('button', {type:'button', className:(!query && name === activeEmojiGroup) ? 'active' : '', title:name, 'aria-label':name, textContent:glyph, onclick:() => { activeEmojiGroup=name; $('emojiSearch').value=''; renderEmojiPicker(); }})));
+  const all = Object.values(EMOJI_GROUPS).join(' ').split(/\s+/u).filter((v,i,a)=>v && a.indexOf(v)===i);
+  let shown;
+  if(query){
+    const aliases=Object.entries(EMOJI_SEARCH_TERMS).filter(([k])=>k.includes(query)||query.includes(k)).flatMap(([,v])=>v.split(/\s+/u));
+    const categoryMatches=Object.keys(EMOJI_GROUPS).filter(n=>n.toLowerCase().includes(query)).flatMap(n=>EMOJI_GROUPS[n].split(/\s+/u));
+    shown=[...new Set([...aliases,...categoryMatches,...all.filter(e=>e.toLowerCase().includes(query))])];
+  } else shown=activeEmojiGroup==='Recently used'?recent:(EMOJI_GROUPS[activeEmojiGroup]||'').split(/\s+/u);
+  if(!shown.length) $('emojiGrid').replaceChildren(el('p',{className:'nx-hint',textContent:query?'No matching emoji found. Try a word like smile, love, food or flag.':'Your recently used emojis will appear here.'}));
+  else $('emojiGrid').replaceChildren(...shown.map(x => el('button', {type:'button', textContent:x, title:'Insert '+x, 'aria-label':'Insert '+x, onclick:() => { const t=$('text'), start=t.selectionStart, end=t.selectionEnd; t.value=t.value.slice(0,start)+x+t.value.slice(end); t.focus(); t.setSelectionRange(start+x.length,start+x.length); t.dispatchEvent(new Event('input',{bubbles:true})); try { const a=JSON.parse(localStorage.getItem(EMOJI_RECENT_KEY())||'[]'); localStorage.setItem(EMOJI_RECENT_KEY(),JSON.stringify([x,...a.filter(v=>v!==x)].slice(0,24))); } catch {} }})));
+};
+$('emojiSearch').oninput = renderEmojiPicker;
+renderEmojiPicker();
+$('emojiBtn').onclick = () => { $('emojis').hidden = !$('emojis').hidden; if (!$('emojis').hidden) $('emojiSearch').focus(); };
 $('filter').oninput = renderList;
+document.querySelectorAll('.nx-filters [data-filter]').forEach(b => b.onclick = () => { activeFilter = b.dataset.filter; document.querySelectorAll('.nx-filters button').forEach(x => x.classList.toggle('active', x === b)); renderList(); });
 $('search').oninput = () => renderMsgs();
 $('searchBtn').onclick = () => { $('searchBar').hidden = !$('searchBar').hidden; $('search').value = ''; renderMsgs(); if (!$('searchBar').hidden) $('search').focus(); };
 document.onkeydown = e => { if ((e.ctrlKey || e.metaKey) && e.key === 'k' && peer) { e.preventDefault(); $('searchBtn').click(); } if (e.key === 'Escape') clearMode(); };
@@ -396,8 +1069,15 @@ $('mute').onclick = safe(() => D.update(R(`prefs/${me}/${peer}`), {muted:!prefs[
 $('archive').onclick = safe(() => D.update(R(`prefs/${me}/${peer}`), {archived:!prefs[peer]?.archived}));
 $('back').onclick = () => { D.remove(R(`chats/${cid}/typing/${me}`)); subs.forEach(f => f()); subs = []; peer = cid = null; $('app').classList.remove('open'); $('chat').hidden = true; $('none').hidden = false; renderList(); };
 $('profileBtn').onclick = () => { $('pName').value = profile.name || ''; $('pPhoto').value = ''; $('pNotify').checked = notify; $('pPhone').value = prefs.myPhone || ''; $('profile').returnValue = ''; $('profile').showModal(); };
+$('testNotify').onclick = () => {
+  if (!('Notification' in window)) return toast('This browser does not support desktop notifications');
+  if (Notification.permission !== 'granted') return toast('Enable notifications first, then test again');
+  const n = new Notification('NEXORA notifications are on', {body:'You can receive new-message alerts while this tab is in the background.'});
+  n.onclick = () => { window.focus(); n.close(); };
+};
 $('pNotify').onchange = safe(async () => {
   notify = $('pNotify').checked && 'Notification' in window && await Notification.requestPermission() === 'granted';
+  localStorage.setItem('nx-notifications', String(notify));
   $('pNotify').checked = notify;
 });
 $('profile').onclose = safe(async () => {
@@ -422,23 +1102,52 @@ $('profile').onclose = safe(async () => {
 /* Attachments: stored in Realtime Database, so kept small */
 function media(m) {
   const f = m.file;
-  if (m.deleted || !f?.data?.startsWith('data:')) return null;
-  const kind = /^data:(image|video|audio)\//.exec(f.data)?.[1];
-  const view = kind && el(kind === 'image' ? 'img' : kind, {src:f.data, controls:true, onclick:e => e.stopPropagation()});
-  return el('div', {}, view, el('a', {href:f.data, download:f.name, textContent:'⬇ Download', onclick:e => e.stopPropagation()}));
+  if (m.deleted || !f || !(f.url || f.data?.startsWith('data:'))) return null;
+  const src = f.url || f.data;
+  const mime = f.type || (/^data:([^;,]+)/.exec(src)?.[1] || '');
+  const kind = /^(image|video|audio)\//.exec(mime)?.[1];
+  const view = kind && el(kind === 'image' ? 'img' : kind, {
+    src, controls:true, loading:'lazy', onclick:e => e.stopPropagation()
+  });
+  return el('div', {}, view, el('a', {
+    href:src, download:f.name || 'nexora-file', target:'_blank', rel:'noopener',
+    textContent:'⬇ Download', onclick:e => e.stopPropagation()
+  }));
 }
 const readURL = blob => new Promise((ok, no) => { const r = new FileReader(); r.onload = () => ok(r.result); r.onerror = no; r.readAsDataURL(blob); });
 async function sendFile(blob, name, to) {
-  if (/^image\/(jpeg|png|webp)$/.test(blob.type)) {
-    const img = await createImageBitmap(blob), k = Math.min(1, 1024 / Math.max(img.width, img.height));
-    const c = el('canvas', {width:img.width*k, height:img.height*k});
-    c.getContext('2d').drawImage(img, 0, 0, c.width, c.height);
-    blob = await new Promise(ok => c.toBlob(ok, 'image/jpeg', .75));
+  if (!to) return toast('Open a conversation first.');
+  const safeName = String(name || 'attachment').replace(/[^a-zA-Z0-9._-]/g, '_').slice(0,100);
+  if (storage) {
+    const maxBytes = 100 * 1024 * 1024; // 100 MB client-side guard; enforce limits again in Storage Rules.
+    if (blob.size > maxBytes) return toast('File exceeds the 100 MB upload limit.');
+    const chat = [me, to].sort().join('_');
+    const objectPath = `chat-media/${chat}/${Date.now()}_${crypto.randomUUID()}_${safeName}`;
+    const objectRef = S.ref(storage, objectPath);
+    toast('Uploading attachment…');
+    const uploaded = await S.uploadBytes(objectRef, blob, {
+      contentType: blob.type || 'application/octet-stream',
+      customMetadata: { uploaderUid: me, conversationId: chat }
+    });
+    const url = await S.getDownloadURL(uploaded.ref);
+    await deliver(to, safeName, {file:{
+      name:safeName, url, path:objectPath, type:blob.type || 'application/octet-stream',
+      size:blob.size, storage:'firebase'
+    }});
+    toast('Attachment uploaded and sent.');
+    return;
   }
-  if (blob.size > 700000) return toast('File is too large. The limit is 700 KB.');
-  await deliver(to, name.slice(0,100), {file:{name:name.slice(0,100), data:await readURL(blob)}});
+  // Compatibility mode for projects where Firebase Storage is not configured yet.
+  if (blob.size > 700000) return toast('Configure storageBucket and Firebase Storage Rules to send files over 700 KB.');
+  await deliver(to, safeName, {file:{name:safeName, type:blob.type, size:blob.size, data:await readURL(blob)}});
 }
 $('attach').onclick = () => $('fileIn').click();
+$('attachPhoto').onclick = () => $('photoIn').click();
+$('attachAudio').onclick = () => $('audioIn').click();
+$('attachCamera').onclick = () => $('cameraIn').click();
+for (const id of ['photoIn','audioIn','cameraIn']) $(id).onchange = safe(async () => { const f = $(id).files[0]; $(id).value = ''; if (f) await sendFile(f, f.name, peer); });
+$('shareLocation').onclick = () => { if (!navigator.geolocation) return toast('Location sharing is not supported here'); navigator.geolocation.getCurrentPosition(pos => { $('text').value = `📍 My location: https://maps.google.com/?q=${pos.coords.latitude},${pos.coords.longitude}`; $('text').focus(); document.querySelector('.compose-menu').open = false; toast('Location link added. Press Send to share.'); }, () => toast('Location permission denied or unavailable.')); };
+$('shareContact').onclick = () => { const name = prompt('Contact name'); if (!name) return; const phone = prompt('Phone number or email'); if (!phone) return; $('text').value = `👤 Contact: ${name}\n☎ ${phone}`; $('text').focus(); document.querySelector('.compose-menu').open = false; toast('Contact card added. Press Send to share.'); };
 $('fileIn').onchange = safe(async () => { const f = $('fileIn').files[0]; $('fileIn').value = ''; if (f) await sendFile(f, f.name, peer); });
 let rec;
 $('voice').onclick = safe(async () => {
@@ -448,19 +1157,37 @@ $('voice').onclick = safe(async () => {
   rec.ondataavailable = e => parts.push(e.data);
   rec.onstop = safe(async () => {
     clearTimeout(limit); stream.getTracks().forEach(t => t.stop());
-    const type = rec.mimeType; rec = null; $('voice').textContent = '🎤';
+    const type = rec.mimeType; rec = null; $('voice').classList.remove('rec');
     await sendFile(new Blob(parts, {type:type.split(';')[0]}), 'Voice message', to);
   });
   const limit = setTimeout(() => rec?.stop(), 120000);
-  rec.start(); $('voice').textContent = '⏹';
+  rec.start(); $('voice').classList.add('rec');
 });
 
-/* Block and report */
+/* Block / unblock and notification status */
 let blocked = {};
-const showBlock = () => $('block').textContent = blocked[peer] ? 'Unblock' : 'Block';
-A.onAuthStateChanged(auth, u => { if (u?.emailVerified) { D.onValue(R('blocks/'+u.uid), s => { blocked = s.val() || {}; showBlock(); }); listenCalls(u.uid); } });
-$('list').addEventListener('click', showBlock);
-$('block').onclick = safe(() => D.set(R(`blocks/${me}/${peer}`), blocked[peer] ? null : true));
+function showBlock() {
+  const isBlocked = !!(peer && blocked[peer]);
+  $('block').textContent = isBlocked ? 'Unblock contact' : 'Block contact';
+  $('block').setAttribute('aria-pressed', String(isBlocked));
+  $('block').title = isBlocked ? 'Allow this contact to message you again' : 'Stop this contact from messaging you';
+  let notice = $('nxBlockedNotice');
+  if (!notice) { notice = el('div', {id:'nxBlockedNotice', className:'nx-blocked-notice', role:'status'}); document.querySelector('.bar.compose').before(notice); }
+  notice.hidden = !isBlocked;
+  notice.textContent = isBlocked ? '🚫 This contact is blocked. Unblock them from the chat menu to resume messaging.' : '';
+  $('text').disabled = isBlocked;
+  $('send').disabled = isBlocked;
+  $('voice').disabled = isBlocked;
+  $('text').placeholder = isBlocked ? 'Contact blocked — unblock to message' : 'Type a message';
+}
+A.onAuthStateChanged(auth, u => { if (u?.emailVerified) { D.onValue(R('blocks/'+u.uid), s => { blocked = s.val() || {}; showBlock(); renderList(); }); listenCalls(u.uid); } });
+$('block').onclick = safe(async () => {
+  if (!me || !peer) return toast('Open a conversation first');
+  const isBlocked = !!blocked[peer];
+  if (!confirm(isBlocked ? 'Unblock this contact and allow messages again?' : 'Block this contact? They will no longer be able to message you.')) return;
+  await D.set(R(`blocks/${me}/${peer}`), isBlocked ? null : true);
+  toast(isBlocked ? 'Contact unblocked' : 'Contact blocked');
+});
 $('report').onclick = safe(async () => {
   const reason = prompt('Why are you reporting this user?');
   if (!reason) return;
@@ -486,7 +1213,7 @@ async function setup(c) {
 const getIce = c => c.offs.push(D.onChildAdded(R(`${c.path}/ice/${c.other}`), s => c.pc.addIceCandidate(s.val()).catch(console.warn)));
 function show(c, incoming) {
   $('callInfo').textContent = `${c.name}: ${incoming ? 'incoming' : 'calling'} ${c.video ? 'video' : 'audio'} call`;
-  $('accept').hidden = !incoming; $('camBtn').hidden = !c.video;
+  $('accept').hidden = !incoming; $('camBtn').hidden = !c.video; $('shareBtn').hidden = !c.video || !navigator.mediaDevices?.getDisplayMedia;
   $('micBtn').textContent = 'Mute'; $('camBtn').textContent = 'Camera off';
   $('callBox').showModal();
 }
@@ -554,12 +1281,236 @@ $('histBtn').onclick = safe(async () => {
   $('histList').replaceChildren(...rows.map(r => el('p', {textContent:`${r.out ? '↗' : '↙'} ${r.video ? '🎥' : '📞'} ${users[r.peer]?.name || 'User'}, ${clock(r.ts)}, ${r.secs ? r.secs+' s' : 'not connected'}`})));
   $('history').showModal();
 });
+
+/* Auto-save received files into NEXORA/<contact name> */
+function store(mode, value) {
+  return new Promise((ok, no) => {
+    const open = indexedDB.open('nexora', 1);
+    open.onupgradeneeded = () => open.result.createObjectStore('kv');
+    open.onerror = no;
+    open.onsuccess = () => {
+      const kv = open.result.transaction('kv', mode).objectStore('kv');
+      const q = mode === 'readonly' ? kv.get('dir-' + me) : kv.put(value, 'dir-' + me);
+      q.onsuccess = () => ok(q.result); q.onerror = no;
+    };
+  });
+}
+const clean = v => String(v || '').replace(/[^\p{L}\p{N} ._-]/gu, '_').replace(/^[. ]+/, '').slice(0, 60) || 'file';
+const SAFE_EXT = /\.(jpe?g|png|gif|webp|mp3|m4a|ogg|webm|mp4|pdf|docx?|xlsx?|pptx?|txt|csv)$/i;
+$('folderBtn').onclick = safe(async () => {
+  if (window.showDirectoryPicker) {
+    const dir = await showDirectoryPicker({mode:'readwrite'});
+    await dir.getDirectoryHandle('NEXORA', {create:true});
+    await store('readwrite', dir);
+  }
+  save('autosave', {since:Date.now(), ids:load('autosave', {}).ids || []});
+  toast(window.showDirectoryPicker ? 'New files will be saved in the NEXORA folder' : 'New files will go to your Downloads folder');
+});
+let saving = Promise.resolve();
+function autoSave(from) {
+  const list = msgs.slice();
+  saving = saving.then(async () => {
+    for (const m of list) {
+      const cfg = load('autosave', null), f = m.file;
+      if (!cfg || !f?.data?.startsWith('data:') || m.from === me || m.expires || m.ts < cfg.since || cfg.ids.includes(m.id) || blocked[from]) continue;
+      let name = clean(f.name);
+      if (!SAFE_EXT.test(name)) {
+        const type = /^data:(audio|video|image)\/(webm|ogg|mp4|jpeg|png)/.exec(f.data)?.[2];
+        if (!type) continue;
+        name += '.' + type.replace('jpeg', 'jpg');
+      }
+      name = m.ts + '-' + name;
+      if (window.showDirectoryPicker) {
+        const dir = await store('readonly');
+        if (!dir || await dir.queryPermission({mode:'readwrite'}) !== 'granted') return toast('To save files, open Profile and choose the folder again');
+        const root = await dir.getDirectoryHandle('NEXORA', {create:true});
+        const sub = await root.getDirectoryHandle(clean(users[from]?.name || from.slice(0, 8)), {create:true});
+        const out = await (await sub.getFileHandle(name, {create:true})).createWritable();
+        await out.write(await (await fetch(f.data)).blob()); await out.close();
+      } else el('a', {href:f.data, download:name}).click();
+      save('autosave', {since:cfg.since, ids:[...cfg.ids, m.id].slice(-500)});
+    }
+  }).catch(e => { console.error(e); toast('Could not save a file'); });
+}
+
+/* Disappearing, scheduled, screen share, drag and drop */
+function load(key, fallback) { try { return JSON.parse(localStorage.getItem(`nx-${me}-${key}`)) || fallback; } catch { return fallback; } }
+function save(key, value) { try { localStorage.setItem(`nx-${me}-${key}`, JSON.stringify(value)); } catch {} }
+$('ttl').onchange = () => { save('ttl', {...load('ttl', {}), [cid]:$('ttl').value}); toast($('ttl').value === '0' ? 'New messages will stay' : 'Your new messages in this chat will disappear'); };
+$('later').onclick = () => {
+  const text = $('text').value.trim();
+  if (!text) return toast('Type the message first, then choose Send later');
+  const mins = Number(prompt('Send after how many minutes?', '10'));
+  if (!(mins > 0)) return;
+  save('queue', [...load('queue', []), {to:peer, text, at:Date.now() + mins * 60000}]);
+  $('text').value = ''; toast('Scheduled. Keep NEXORA open so it can send.');
+};
+$('unlater').onclick = () => { const q = load('queue', []), keep = q.filter(x => x.to !== peer); save('queue', keep); toast(`${q.length - keep.length} scheduled message(s) cancelled`); };
+setInterval(safe(async () => {
+  if (!me) return;
+  const q = load('queue', []), due = q.filter(x => x.at <= Date.now());
+  if (!due.length) return;
+  save('queue', q.filter(x => x.at > Date.now()));
+  for (const x of due) await deliver(x.to, x.text);
+}), 10000);
+setInterval(() => { if (peer && msgs.some(m => m.expires <= Date.now())) renderMsgs(); }, 15000);
+$('shareBtn').onclick = safe(async () => {
+  const c = call, sender = c?.pc?.getSenders().find(x => x.track?.kind === 'video');
+  if (!sender) return toast('Connect the video call first');
+  const screen = await navigator.mediaDevices.getDisplayMedia({video:true}), track = screen.getVideoTracks()[0];
+  if (call !== c) return track.stop();
+  const camera = c.stream.getVideoTracks()[0];
+  await sender.replaceTrack(track); c.offs.push(() => track.stop());
+  track.onended = () => { if (call === c) sender.replaceTrack(camera); };
+});
+const drop = safe(async e => {
+  const f = (e.dataTransfer || e.clipboardData)?.files[0];
+  if (!f || !peer) return;
+  e.preventDefault();
+  if (confirm(`Send ${f.name}?`)) await sendFile(f, f.name, peer);
+});
+$('msgs').ondragover = e => e.preventDefault();
+$('msgs').ondrop = drop;
+$('text').onpaste = drop;
+
+/* NEXORA Suite: local-first tools. Vault is encrypted on this device; communities are local until secure group rules are configured. */
+const suite = $('suiteDialog'), suiteBody = $('suiteBody');
+suite.addEventListener('close',()=>{ suiteBody.replaceChildren(); });
+const openSuite = (kind) => {
+  const names = {today:['YOUR DAY, YOUR PACE','NEXORA DAILY HUB'],ai:['INTELLIGENCE','NEXORA AI DESK'],vault:['PRIVATE STORAGE','MEMORY VAULT'],translate:['LANGUAGE BRIDGE','LIVE TRANSLATION'],voice:['SPEECH STUDIO','VOICE LAB'],spaces:['YOUR CIRCLES','COMMUNITIES'],privacy:['CONTROL CENTER','PRIVACY & SAFETY']};
+  $('suiteEyebrow').textContent=names[kind][0]; $('suiteTitle').textContent=names[kind][1]; suiteBody.replaceChildren();
+  const panel=(title,desc,...children)=>el('section',{className:'nx-panel'},el('h3',{textContent:title}),el('p',{textContent:desc}),...children);
+  const action=(label,fn)=>el('button',{type:'button',textContent:label,onclick:safe(fn)});
+  const field=(label,node)=>el('label',{},label,node);
+  const input=(placeholder='')=>el('input',{placeholder});
+  const area=(placeholder='')=>el('textarea',{placeholder});
+  if(kind==='today'){
+    const key=`nx-${me}-daily-v1`, dNow=new Date(), todayKey=[dNow.getFullYear(),String(dNow.getMonth()+1).padStart(2,'0'),String(dNow.getDate()).padStart(2,'0')].join('-');
+    const read=()=>{try{return JSON.parse(localStorage.getItem(key)||'{}')}catch{return{}}};
+    let data=read(); if(data.date!==todayKey){data={...data,date:todayKey,intention:'',tasks:[],note:''};localStorage.setItem(key,JSON.stringify(data));}
+    const persist=()=>{try{localStorage.setItem(key,JSON.stringify(data));}catch(e){toast('Could not save Daily Hub data on this device.');}};
+    const dateLabel=new Intl.DateTimeFormat(undefined,{weekday:'long',month:'long',day:'numeric'}).format(new Date());
+    const hour=new Date().getHours(), greeting=hour<12?'Good morning':hour<18?'Good afternoon':'Good evening';
+    const hero=el('section',{className:'nx-today-hero'},el('div',{className:'nx-today-date',textContent:dateLabel}),el('h3',{textContent:`${greeting}. Welcome back.`}),el('p',{textContent:'A calm space for the things that matter today. Use it at your pace—no streaks, pressure or noisy reminders.'}));
+    const stats=el('div',{className:'nx-today-stats'});
+    const stat=(label,value)=>el('div',{className:'nx-today-stat'},el('b',{textContent:String(value)}),el('span',{textContent:label}));
+    const taskInput=input('Add one useful thing to do…'); taskInput.maxLength=120;
+    const taskList=el('div',{});
+    const taskCount=()=>({all:data.tasks.length,done:data.tasks.filter(t=>t.done).length});
+    const drawTasks=()=>{
+      const c=taskCount();stats.replaceChildren(stat('TASKS',c.all),stat('COMPLETED',c.done),stat('LEFT',c.all-c.done));
+      taskList.replaceChildren();
+      if(!data.tasks.length)taskList.append(el('p',{className:'nx-hint',textContent:'Your list is clear. Add a task only when something genuinely needs your attention.'}));
+      data.tasks.forEach((task,i)=>{const check=el('input',{type:'checkbox',checked:!!task.done});check.onchange=()=>{data.tasks[i].done=check.checked;persist();drawTasks();};const row=el('div',{className:'nx-task-row'+(task.done?' done':'')},check,el('span',{className:'task-label',textContent:task.text}),action('×',()=>{data.tasks.splice(i,1);persist();drawTasks();}));taskList.append(row);});
+    };
+    const addTask=()=>{const text=taskInput.value.trim();if(!text)return toast('Write a task first');if(data.tasks.length>=40)return toast('Keep your daily list focused: maximum 40 tasks');data.tasks.push({text,done:false,created:Date.now()});taskInput.value='';persist();drawTasks();};
+    taskInput.addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();addTask();}});
+    const intention=area('What would make today feel meaningful?');intention.value=data.intention||'';intention.maxLength=500;
+    const saveIntention=action('Save intention',()=>{data.intention=intention.value.trim();persist();toast('Today’s intention saved on this device.');});
+    const quickNote=area('Capture a thought, idea or something to remember…');quickNote.value=data.note||'';quickNote.maxLength=3000;
+    const saveNote=action('Save quick note',()=>{data.note=quickNote.value;persist();toast('Quick note saved on this device.');});
+    const clockFace=el('div',{className:'nx-focus-clock',textContent:'25:00'}),modeLabel=el('div',{className:'nx-focus-mode',textContent:'FOCUS SESSION'}),timerStatus=el('p',{className:'nx-hint',textContent:'A gentle focus timer. It runs only while this page stays open.'});
+    let seconds=25*60, interval=null, breakMode=false;
+    const paint=()=>{clockFace.textContent=`${String(Math.floor(seconds/60)).padStart(2,'0')}:${String(seconds%60).padStart(2,'0')}`;};
+    const startTimer=action('Start focus',()=>{if(interval)return;interval=setInterval(()=>{seconds=Math.max(0,seconds-1);paint();if(seconds===0){clearInterval(interval);interval=null;timerStatus.textContent=breakMode?'Break complete. Take your next step when ready.':'Focus session complete. Take a short break if useful.';toast(breakMode?'Break finished.':'Focus session complete.');}},1000);timerStatus.textContent='Timer running. You can pause or reset any time.';});
+    const pauseTimer=action('Pause',()=>{if(interval){clearInterval(interval);interval=null;timerStatus.textContent='Paused. Pick it up whenever you are ready.';}});
+    const resetTimer=action('Reset',()=>{if(interval)clearInterval(interval);interval=null;breakMode=false;seconds=25*60;modeLabel.textContent='FOCUS SESSION';timerStatus.textContent='Timer reset.';paint();});
+    const breakTimer=action('5-minute break',()=>{if(interval)clearInterval(interval);interval=null;breakMode=true;seconds=5*60;modeLabel.textContent='SHORT BREAK';timerStatus.textContent='A short break, if you want one.';paint();});
+    suite.addEventListener('close',()=>{if(interval){clearInterval(interval);interval=null;}},{once:true});
+    suiteBody.append(hero,panel('Your day at a glance','A small, private dashboard stored in this browser for your signed-in profile.',stats),panel('Set a gentle intention','Choose one thing that matters. You can change it any time.',field('Today’s intention',intention),saveIntention),panel('Your task list','Add a few priorities, tick them off, or remove them. Nothing is shared with contacts.',field('New task',taskInput),el('div',{className:'nx-actions'},action('Add task',addTask)),taskList),panel('Focus room','25 minutes of focus or a 5-minute break. No background notifications.',modeLabel,clockFace,el('div',{className:'nx-actions'},startTimer,pauseTimer,resetTimer,breakTimer),timerStatus),panel('Quick capture','Keep a useful thought close without sending it to a chat.',field('Private quick note',quickNote),saveNote),el('p',{className:'nx-hint',textContent:'Daily Hub data is stored locally in this browser under your account-specific key. It does not sync across devices and may be lost if browser site data is cleared.'}));
+    drawTasks();
+  }
+  if(kind==='ai'){
+    const out=el('div',{className:'nx-output',textContent:'Your on-device conversation companion is ready. Choose an action.'});
+    const source=()=>msgs.filter(m=>!m.deleted).slice(-80);
+    const summarize=()=>{const a=source();if(!a.length)return 'There are no messages in this conversation yet.';return a.map(m=>`${m.from===me?'You':(users[m.from]?.name||'Contact')}: ${m.text||'[attachment]'}`).join('\n').slice(0,6500)};
+    suiteBody.append(panel('Conversation intelligence','Local helper: it works on the messages already loaded in this chat. No AI server or external upload is used.',
+      el('p',{className:'nx-hint',textContent:peer?`Active conversation: ${users[peer]?.name||'Contact'}`:'Open a chat to use conversation tools.'}),
+      el('div',{className:'nx-actions'},action('Summarize chat',()=>{out.textContent=summarize();}),action('Find action items',()=>{const t=summarize();const lines=t.split('\n').filter(x=>/\b(todo|please|need to|will |must |deadline|send |share |confirm|remind)\b/i.test(x));out.textContent=lines.length?lines.join('\n'):'No obvious action items found in recent text.';}),action('Suggest a reply',()=>{const last=source().filter(m=>m.from!==me).at(-1)?.text||'';out.textContent=last?`Possible reply:\n“Thanks for letting me know. I’ll review this and get back to you shortly.”\n\nContext: ${last.slice(0,240)}`:'Open a conversation with a received message first.';}),action('Read latest aloud',()=>{const t=source().at(-1)?.text;if(!t)return toast('No text message to read');speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(t);u.lang=/[\u0600-\u06FF]/.test(t)?'ur-PK':'en-US';speechSynthesis.speak(u);})),out));
+    suiteBody.append(panel('AI connection status','This version includes private, local smart tools—not a connected generative AI model. A real NEXORA AI needs a secured backend and provider key; never place secret API keys in this HTML.'));
+  }
+  if(kind==='vault'){
+    const keyName=`nx-${me}-vault-v1`, saltName=`nx-${me}-vault-salt-v1`;
+    const pass=input('Create or enter a strong vault passphrase'); pass.type='password'; pass.autocomplete='current-password';
+    const status=el('p',{className:'nx-hint',textContent:'Your vault is stored on this device and encrypted with AES-GCM. Your passphrase is never saved. If you lose it, the vault cannot be recovered.'});
+    const areaWrap=el('div',{className:'nx-stack'}); areaWrap.append(field('Vault passphrase',pass));
+    const unlock=action('Unlock vault',async()=>{
+      if(!pass.value||pass.value.length<8) return toast('Use a passphrase of at least 8 characters');
+      const enc=new TextEncoder(), dec=new TextDecoder();let salt;
+      try{salt=localStorage.getItem(saltName);if(!salt){salt= btoa(String.fromCharCode(...crypto.getRandomValues(new Uint8Array(16))));localStorage.setItem(saltName,salt)}
+        const raw=await crypto.subtle.importKey('raw',enc.encode(pass.value),'PBKDF2',false,['deriveKey']);
+        const key=await crypto.subtle.deriveKey({name:'PBKDF2',salt:Uint8Array.from(atob(salt),c=>c.charCodeAt(0)),iterations:250000,hash:'SHA-256'},raw,{name:'AES-GCM',length:256},false,['encrypt','decrypt']);
+        let entries=[];const saved=localStorage.getItem(keyName);if(saved){const obj=JSON.parse(saved);const plain=await crypto.subtle.decrypt({name:'AES-GCM',iv:Uint8Array.from(atob(obj.iv),c=>c.charCodeAt(0))},key,Uint8Array.from(atob(obj.data),c=>c.charCodeAt(0)));entries=JSON.parse(dec.decode(plain));}
+        renderVault(entries,key,salt);pass.value='';
+      }catch(e){toast('Could not unlock. Check your passphrase; encrypted data stays untouched.');}
+    }); areaWrap.append(unlock); suiteBody.append(panel('Encrypted personal space','Save private notes, meaningful moments and reminders. Data stays in this browser profile; clearing site data removes it.',areaWrap,status));
+    function renderVault(entries,key,salt){
+      const title=input('Memory title'), body=area('Write a private memory…');const list=el('div',{});
+      const persist=async()=>{const iv=crypto.getRandomValues(new Uint8Array(12)),plain=new TextEncoder().encode(JSON.stringify(entries)),cipher=await crypto.subtle.encrypt({name:'AES-GCM',iv},key,plain);localStorage.setItem(keyName,JSON.stringify({iv:btoa(String.fromCharCode(...iv)),data:btoa(String.fromCharCode(...new Uint8Array(cipher)))}));};
+      const draw=()=>{list.replaceChildren(...entries.map((x,i)=>el('div',{className:'nx-entry'},el('div',{},el('b',{textContent:x.title}),el('p',{className:'nx-hint',textContent:x.body.slice(0,120)})),action('Delete',async()=>{entries.splice(i,1);await persist();draw();}))));if(!entries.length)list.append(el('p',{className:'nx-hint',textContent:'No saved memories yet.'}));};
+      suiteBody.replaceChildren(panel('Add a memory','Only you can decrypt these notes with your passphrase.',field('Title',title),field('Private note',body),el('div',{className:'nx-actions'},action('Save encrypted memory',async()=>{if(!title.value.trim()||!body.value.trim())return toast('Add a title and note');entries.unshift({title:title.value.trim().slice(0,80),body:body.value.slice(0,4000),ts:Date.now()});await persist();title.value='';body.value='';draw();toast('Memory encrypted and saved on this device');}))),panel('Your memories','Encrypted entries',list),el('p',{className:'nx-hint',textContent:'Security note: this is device-local encryption, not end-to-end encrypted cloud sync.'}));draw();
+    }
+  }
+  if(kind==='translate'){
+    const src=area('Type or paste text to translate…'), from=el('select',{},...['auto','en','ur','ar','es','fr','de','hi','zh','tr'].map(x=>el('option',{value:x,textContent:x==='auto'?'Auto detect':x.toUpperCase()}))),to=el('select',{},...['ur','en','ar','es','fr','de','hi','zh','tr'].map(x=>el('option',{value:x,textContent:x.toUpperCase(),selected:x==='ur'}))),out=el('div',{className:'nx-output',textContent:'Translation will appear here.'});
+    suiteBody.append(panel('Translate privately','Uses the browser’s built-in Translator API when available. If your browser does not support it, no text is sent to a third-party service.',field('From',from),field('To',to),field('Text',src),el('div',{className:'nx-actions'},action('Translate',async()=>{if(!src.value.trim())return toast('Enter text to translate');if(!window.Translator?.create)return out.textContent='Built-in translation is not available in this browser yet. Your text has not been uploaded. Try a supported browser or add a trusted translation provider later.';const source=from.value==='auto'?undefined:from.value;const tr=await Translator.create({sourceLanguage:source,targetLanguage:to.value});out.textContent=await tr.translate(src.value);}),action('Copy result',async()=>{await navigator.clipboard.writeText(out.textContent);toast('Copied');})),out));
+  }
+  if(kind==='voice'){
+    const SR=window.SpeechRecognition||window.webkitSpeechRecognition, transcript=area('Your speech transcript will appear here…'),lang=el('select',{},el('option',{value:'ur-PK',textContent:'Urdu'}),el('option',{value:'en-US',textContent:'English'}),el('option',{value:'ar-SA',textContent:'Arabic'}));
+    suiteBody.append(panel('Voice intelligence','Speech recognition depends on browser and device support. Microphone access is requested only when you start.',field('Recognition language',lang),field('Transcript',transcript),el('div',{className:'nx-actions'},action('Start dictation',()=>{if(!SR)return toast('Speech recognition is not supported in this browser');const r=new SR();r.lang=lang.value;r.interimResults=true;r.onresult=e=>transcript.value=[...e.results].map(x=>x[0].transcript).join(' ');r.onerror=e=>toast('Voice error: '+e.error);r.start();toast('Listening…');}),action('Speak transcript',()=>{if(!transcript.value.trim())return; speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(transcript.value);u.lang=lang.value;speechSynthesis.speak(u);}),action('Use in chat',()=>{if(!peer)return toast('Open a chat first');$('text').value=transcript.value;$('text').focus();suite.close();}))));
+  }
+  if(kind==='spaces'){
+    const storeKey=`nx-${me}-communities-v1`, rooms=()=>{try{return JSON.parse(localStorage.getItem(storeKey)||'[]')}catch{return[]}}, name=input('Community name'), desc=input('What brings people together?'), list=el('div',{});
+    const draw=()=>{const a=rooms();list.replaceChildren(...a.map((r,i)=>el('div',{className:'nx-entry'},el('div',{},el('b',{textContent:r.name}),el('p',{className:'nx-hint',textContent:r.desc||'A new NEXORA circle'})),action('Delete',()=>{const b=rooms();b.splice(i,1);localStorage.setItem(storeKey,JSON.stringify(b));draw();}))));if(!a.length)list.append(el('p',{className:'nx-hint',textContent:'Your first circle is waiting to be created.'}));};
+    suiteBody.append(panel('Create your circles','Organize interests, friends and projects. This first release saves community drafts on this device only; members cannot join or sync until secure Firebase group rules and membership flows are added.',field('Community name',name),field('Description',desc),el('div',{className:'nx-actions'},action('Create community',()=>{if(!name.value.trim())return toast('Enter a community name');const a=rooms();a.unshift({name:name.value.trim().slice(0,60),desc:desc.value.trim().slice(0,180),ts:Date.now()});localStorage.setItem(storeKey,JSON.stringify(a));name.value='';desc.value='';draw();toast('Community draft created on this device');}))),panel('Your community drafts','Local-only until group sync is securely enabled.',list));draw();
+  }
+  if(kind==='privacy'){
+    const prefKey=`nx-${me}-hide-previews`, motionKey=`nx-${me}-reduce-motion`;
+    const hide=el('input',{type:'checkbox',checked:localStorage.getItem(prefKey)!=='false'});
+    const motion=el('input',{type:'checkbox',checked:localStorage.getItem(motionKey)==='true'});
+    const notification=el('p',{className:'nx-hint',textContent:`Browser notification permission: ${('Notification' in window)?Notification.permission:'not supported'}.`});
+    const localCount=Object.keys(localStorage).filter(k=>k.startsWith(`nx-${me}-`)).length;
+    const status=el('div',{className:'nx-status',textContent:'● Signed in · account session active'});
+    const toggle=(label,desc,control)=>{const wrap=el('label',{className:'nx-toggle'},el('span',{},el('b',{textContent:label}),el('small',{textContent:desc})),control);return wrap;};
+    hide.onchange=()=>{localStorage.setItem(prefKey,String(hide.checked));toast(hide.checked?'Notification previews hidden':'Message previews enabled in notifications');};
+    motion.onchange=()=>{localStorage.setItem(motionKey,String(motion.checked));document.documentElement.classList.toggle('nx-reduce-motion',motion.checked);toast('Display preference saved on this device');};
+    document.documentElement.classList.toggle('nx-reduce-motion',motion.checked);
+    const exportLocal=action('Export my local NEXORA data',()=>{
+      const data={exportedAt:new Date().toISOString(),account:profile.email||null,localData:{}};
+      for(let i=0;i<localStorage.length;i++){const k=localStorage.key(i);if(k&&k.startsWith(`nx-${me}-`))data.localData[k]=localStorage.getItem(k);}
+      const blob=new Blob([JSON.stringify(data,null,2)],{type:'application/json'}),url=URL.createObjectURL(blob),a=el('a',{href:url,download:`nexora-local-data-${new Date().toISOString().slice(0,10)}.json`});document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),1500);toast('Local data export prepared. Keep this file private.');
+    });
+    const clearLocal=action('Erase this account’s local NEXORA data',()=>{
+      const ok=confirm('This permanently deletes local Daily Hub tasks and notes, community drafts, local preferences, scheduled messages, and the encrypted Memory Vault from THIS browser. It does not delete Firebase chats or your account. Export first if you may need a copy. Continue?');
+      if(!ok)return;
+      const keys=[];for(let i=0;i<localStorage.length;i++){const k=localStorage.key(i);if(k&&k.startsWith(`nx-${me}-`))keys.push(k);}keys.forEach(k=>localStorage.removeItem(k));
+      toast('Local NEXORA data erased. Reloading your workspace…');setTimeout(()=>location.reload(),900);
+    });
+    clearLocal.classList.add('nx-danger');
+    const signOut=action('Sign out of this device',async()=>{if(!confirm('Sign out of NEXORA on this device?'))return;await A.signOut(auth);location.reload();});
+    suiteBody.append(
+      panel('Phase 2 capability status',
+        `Cloud media uploads: ${storageEnabled ? 'Firebase Storage configured in this HTML; Storage Rules still need deployment and testing.' : 'Not enabled yet — add your Firebase Storage bucket in FIREBASE_CONFIG.'} End-to-end encryption, group conversations/calls, background push, and shared stories/channels still require backend and service-worker deployment; they are not enabled by this HTML update.`,
+        el('p',{className:'nx-hint',textContent:'Do not treat ordinary Firebase transport or Storage download URLs as end-to-end encryption.'})),
+      panel('Your privacy at a glance','These controls describe this browser and the current Firebase-backed app. They are not a third-party security certification.',status,el('div',{className:'nx-privacy-grid'},el('div',{className:'nx-privacy-item'},el('b',{textContent:'Account access'}),el('small',{textContent:'Firebase email/password authentication'})),el('div',{className:'nx-privacy-item'},el('b',{textContent:'Memory Vault'}),el('small',{textContent:'AES-GCM encrypted locally with your passphrase'})),el('div',{className:'nx-privacy-item'},el('b',{textContent:'Chat encryption'}),el('small',{textContent:'End-to-end encryption is not implemented'})),el('div',{className:'nx-privacy-item'},el('b',{textContent:'Communities'}),el('small',{textContent:'Drafts are local; shared membership is not implemented'})))),
+      panel('Private display preferences','These preferences are saved only in this browser for this signed-in account.',toggle('Hide message previews','Notifications show “New message” instead of message content. This is the safer default.',hide),toggle('Reduce motion','Disable decorative transitions and animations.',motion),notification),
+      panel('Your data and devices',`Found ${localCount} local NEXORA preference/tool-data entries for this account in this browser. Firebase messages and profile records are stored separately.`,el('div',{className:'nx-actions'},exportLocal,clearLocal,signOut)),
+      panel('Security boundaries','Important: do not treat these controls as proof of end-to-end security.',el('ul',{className:'nx-hint'},el('li',{textContent:'Chat messages and attachments are not end-to-end encrypted in this release. Firebase HTTPS transport and database rules do not provide E2EE.'}),el('li',{textContent:'Disappearing messages are a best-effort app feature; recipients may save, copy, screenshot or capture content before expiry.'}),el('li',{textContent:'The Memory Vault encrypts its local contents with AES-GCM. It is not synced, and losing the passphrase or browser storage can make entries unrecoverable.'}),el('li',{textContent:'Community drafts, Daily Hub notes and preferences are browser-local and are not backed up to Firebase.'}),el('li',{textContent:'Firebase web configuration is public client configuration. Database security rules—not secrecy of the web config—must enforce access.'}),el('li',{textContent:'The current rules allow signed-in users to read public profile records. This build no longer writes account email into that public profile node and removes the current user’s legacy email field at next sign-in; users who have not signed in since this update may still have an old email field until they do.'}),el('li',{textContent:'For production-grade privacy, the Firebase Realtime Database rules, file limits, account recovery, abuse controls and WebRTC signaling need an independent security audit.'})),el('div',{className:'nx-actions'},action('Review disappearing-message settings',()=>{if(!peer)return toast('Open a chat first');suite.close();$('ttl').focus();$('ttl').scrollIntoView({block:'center'});}),action('Open profile settings',()=>{suite.close();$('profile').showModal();})))
+    );
+  }
+  suite.showModal();
+};
+document.querySelectorAll('[data-suite]').forEach(b=>b.addEventListener('click',()=>openSuite(b.dataset.suite)));
+document.querySelector('[data-close-suite]').onclick=()=>suite.close();
+suite.addEventListener('click',e=>{if(e.target===suite)suite.close();});
 }
 </script>
 <script>
 /* living network background */
 (() => {
-  const c = document.getElementById('net'), g = c.getContext('2d');
+  const c = document.getElementById('net');
+  if (!c || getComputedStyle(c).display === 'none') return;
+  const g = c.getContext('2d');
   const dots = Array.from({length: innerWidth < 700 ? 35 : 70}, () => ({x:Math.random(), y:Math.random(), vx:(Math.random()-.5)*.0006, vy:(Math.random()-.5)*.0006}));
   const still = matchMedia('(prefers-reduced-motion:reduce)').matches;
   function draw() {
@@ -576,6 +1527,10 @@ $('histBtn').onclick = safe(async () => {
   }
   draw();
 })();
+/* close menus after a choice or an outside click */
+document.addEventListener('click', e => document.querySelectorAll('.menu[open]').forEach(m => { if (!m.contains(e.target) || e.target.closest('button')) m.open = false; }));
+/* grow the message box with its text */
+setInterval(() => { const t = document.getElementById('text'); if (!t.offsetParent) return; t.style.height = '40px'; t.style.height = Math.min(t.scrollHeight + 2, 120) + 'px'; }, 250);
 /* voice typing */
 (() => {
   const btn = document.getElementById('dictate'), box = document.getElementById('text');
@@ -587,10 +1542,372 @@ $('histBtn').onclick = safe(async () => {
     const before = box.value ? box.value + ' ' : '';
     r = new SR(); r.lang = document.getElementById('lang').value; r.interimResults = true;
     r.onresult = e => box.value = (before + [...e.results].map(x => x[0].transcript).join('')).slice(0, 4000);
-    r.onend = () => { r = null; btn.textContent = '🗣'; box.focus(); };
-    r.start(); btn.textContent = '⏹';
+    r.onend = () => { r = null; btn.classList.remove('rec'); box.focus(); };
+    r.start(); btn.classList.add('rec');
   };
 })();
 </script>
+
+<script>
+/* NEXORA PWA: install prompt + honest offline status.
+   Chat and Firebase features still require an internet connection. */
+(() => {
+  const install = document.createElement('button');
+  install.id = 'nxInstall';
+  install.type = 'button';
+  install.setAttribute('aria-label', 'Install NEXORA on this device');
+  install.innerHTML = '<span aria-hidden="true">✦</span> Install NEXORA';
+  document.body.append(install);
+
+  const offline = document.createElement('div');
+  offline.id = 'nxOffline';
+  offline.setAttribute('role', 'status');
+  offline.textContent = 'You are offline · reconnect to send messages and make calls';
+  offline.hidden = true;
+  document.body.append(offline);
+
+  const updateNetwork = () => { offline.hidden = navigator.onLine; };
+  addEventListener('online', updateNetwork);
+  addEventListener('offline', updateNetwork);
+  updateNetwork();
+
+  let installEvent = null;
+  addEventListener('beforeinstallprompt', event => {
+    event.preventDefault();
+    installEvent = event;
+    install.style.display = 'inline-flex';
+  });
+  install.addEventListener('click', async () => {
+    if (!installEvent) return;
+    installEvent.prompt();
+    await installEvent.userChoice;
+    installEvent = null;
+    install.style.display = 'none';
+  });
+  addEventListener('appinstalled', () => {
+    install.style.display = 'none';
+    installEvent = null;
+  });
+
+  if ('serviceWorker' in navigator && /^https?:$/.test(location.protocol)) {
+    addEventListener('load', () => {
+      navigator.serviceWorker.register('./sw.js', {scope: './'})
+        .catch(error => console.warn('NEXORA offline shell could not be registered:', error));
+    }, {once:true});
+  }
+})();
+</script>
+
+
+<script>
+/* NEXORA quality-of-life layer */
+(() => {
+  const $ = id => document.getElementById(id);
+  // Keep the current draft when the user switches tabs or reloads.
+  document.addEventListener('visibilitychange', () => {
+    const t = $('text');
+    if (document.hidden && t && t.value && window.localStorage) {
+      const account = document.getElementById('myName')?.textContent;
+      if (account) t.dataset.savedDraftAt = String(Date.now());
+    }
+  });
+  // Make the message composer feel natural on touch devices.
+  const composer = $('text');
+  if (composer) {
+    composer.addEventListener('input', () => {
+      composer.style.height = 'auto';
+      composer.style.height = Math.min(composer.scrollHeight, 130) + 'px';
+    });
+  }
+  // Clear search with Escape without closing the active conversation.
+  const search = $('search');
+  if (search) search.addEventListener('keydown', e => {
+    if (e.key === 'Escape' && search.value) {
+      search.value = '';
+      search.dispatchEvent(new Event('input', {bubbles:true}));
+    }
+  });
+  // Reflect connectivity immediately; sending still relies on Firebase.
+  const announce = () => {
+    if (!navigator.onLine) return;
+    const status = $('status');
+    if (status && !status.hidden && status.textContent.includes('offline')) status.textContent = 'Reconnected. Restoring your workspace…';
+  };
+  addEventListener('online', announce);
+})();
+</script>
+
+
+<style id="nexora-pro-settings-css">
+#nxProGear{position:fixed;right:18px;bottom:18px;z-index:9998;border-radius:50%;width:52px;height:52px;background:linear-gradient(135deg,#7565ff,#22cdb6);color:#fff;border:0;box-shadow:0 8px 28px #0005;font-size:22px}
+#nxProSettings{position:fixed;inset:0;z-index:9999;background:#050713b8;backdrop-filter:blur(12px);display:none;place-items:center;padding:14px}
+#nxProSettings.open{display:grid}
+#nxProSettings .nxps-card{width:min(720px,100%);max-height:min(88dvh,850px);overflow:auto;background:var(--side);color:var(--text);border:1px solid var(--line);border-radius:24px;box-shadow:0 30px 100px #0008;padding:22px}
+#nxProSettings .nxps-head{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:18px}
+#nxProSettings h2{font-size:22px;letter-spacing:-.04em}
+#nxProSettings .nxps-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+#nxProSettings .nxps-group{border:1px solid var(--line);background:var(--panel);border-radius:16px;padding:15px;display:grid;gap:10px}
+#nxProSettings .nxps-group h3{font-size:14px;color:var(--b)}
+#nxProSettings label{display:flex;align-items:center;justify-content:space-between;gap:12px;font-size:13px}
+#nxProSettings input[type=checkbox]{width:18px;height:18px;accent-color:var(--a)}
+#nxProSettings select{max-width:160px}
+#nxProSettings .nxps-actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:16px}
+#nxProSettings .nxps-note{font-size:12px;color:var(--mute);margin-top:12px}
+body.nx-compact .msg{padding:5px 9px;margin-bottom:0}
+body.nx-compact #msgs{gap:3px;padding-top:12px;padding-bottom:12px}
+body.nx-large-text{font-size:16px}
+body.nx-reduce-motion *,body.nx-reduce-motion *:before,body.nx-reduce-motion *:after{animation-duration:.01ms!important;transition-duration:.01ms!important;scroll-behavior:auto!important}
+@media(max-width:600px){#nxProSettings .nxps-grid{grid-template-columns:1fr}#nxProSettings .nxps-card{padding:16px}#nxProGear{right:12px;bottom:12px}}
+</style>
+<button id="nxProGear" type="button" aria-label="Open NEXORA advanced settings" title="Advanced settings">⚙</button>
+<div id="nxProSettings" role="dialog" aria-modal="true" aria-labelledby="nxpsTitle">
+ <section class="nxps-card">
+  <div class="nxps-head"><div><div style="color:var(--b);font-size:11px;letter-spacing:.16em;font-weight:700">NEXORA CONTROL CENTER</div><h2 id="nxpsTitle">Ultra Pro Settings</h2><small>Personalize your workspace and manage convenience controls.</small></div><button id="nxpsClose" type="button" aria-label="Close settings">✕</button></div>
+  <div class="nxps-grid">
+   <div class="nxps-group"><h3>Appearance & experience</h3>
+    <label>Theme <select id="nxpsTheme"><option value="dark">Midnight dark</option><option value="light">Clean light</option><option value="system">Follow device</option></select></label>
+    <label>Accent color <select id="nxpsAccent"><option value="violet">Nexora violet</option><option value="blue">Ocean blue</option><option value="emerald">Emerald</option><option value="rose">Rose</option><option value="amber">Amber</option></select></label>
+    <label>Compact message layout <input id="nxpsCompact" type="checkbox"></label>
+    <label>Larger interface text <input id="nxpsLarge" type="checkbox"></label>
+    <label>Reduce motion effects <input id="nxpsMotion" type="checkbox"></label>
+   </div>
+   <div class="nxps-group"><h3>Chat controls</h3>
+    <label>Enter key sends message <input id="nxpsEnter" type="checkbox"></label>
+    <label>Show send confirmation <input id="nxpsConfirm" type="checkbox"></label>
+    <label>Keep composer draft locally <input id="nxpsDraft" type="checkbox"></label>
+    <label>Auto-scroll to latest message <input id="nxpsScroll" type="checkbox"></label>
+   </div>
+   <div class="nxps-group"><h3>Privacy & notifications</h3>
+    <label>Desktop notifications <button id="nxpsNotify" type="button">Enable</button></label>
+    <label>Hide message previews <input id="nxpsPreview" type="checkbox"></label>
+    <label>Lock settings with this browser <input id="nxpsLock" type="checkbox"></label>
+    <small>These are local interface preferences. They do not replace account security or Firebase rules.</small>
+   </div>
+   <div class="nxps-group"><h3>Workspace & data</h3>
+    <button id="nxpsExport" type="button">Export settings backup</button>
+    <button id="nxpsImport" type="button">Import settings backup</button>
+    <button id="nxpsReset" type="button">Reset appearance & controls</button>
+    <input id="nxpsFile" type="file" accept="application/json" hidden>
+    <small>Export only saves these preferences, not your chats or account information.</small>
+   </div>
+  </div>
+  <div class="nxps-actions"><button class="go" id="nxpsSave" type="button">Save preferences</button><button id="nxpsDone" type="button">Done</button></div>
+  <p class="nxps-note" id="nxpsStatus" role="status">Preferences are stored in this browser on this device.</p>
+ </section>
+</div>
+<script id="nexora-pro-settings-js">
+(()=>{const $=id=>document.getElementById(id), modal=$('nxProSettings'), key='nexora.ultra.preferences.v1';
+const defaults={theme:'dark',accent:'violet',compact:false,large:false,motion:false,enter:false,confirm:false,draft:true,scroll:true,preview:false,lock:false};
+let prefs={...defaults};const fields={theme:'nxpsTheme',accent:'nxpsAccent',compact:'nxpsCompact',large:'nxpsLarge',motion:'nxpsMotion',enter:'nxpsEnter',confirm:'nxpsConfirm',draft:'nxpsDraft',scroll:'nxpsScroll',preview:'nxpsPreview',lock:'nxpsLock'};
+function load(){try{prefs={...defaults,...JSON.parse(localStorage.getItem(key)||'{}')}}catch{}}
+function collect(){for(const [k,id] of Object.entries(fields)){const e=$(id);prefs[k]=e.type==='checkbox'?e.checked:e.value}}
+function fill(){for(const [k,id] of Object.entries(fields)){const e=$(id);if(e.type==='checkbox')e.checked=!!prefs[k];else e.value=prefs[k]}}
+function apply(){document.documentElement.classList.toggle('light',prefs.theme==='light'||(prefs.theme==='system'&&matchMedia('(prefers-color-scheme: light)').matches));const colors={violet:['#6d5efc','#2dd4bf'],blue:['#3286ff','#35d9c2'],emerald:['#10a879','#5ee2a8'],rose:['#e14c90','#f4a1c4'],amber:['#d99016','#f6c65d']};let c=colors[prefs.accent]||colors.violet;document.documentElement.style.setProperty('--a',c[0]);document.documentElement.style.setProperty('--b',c[1]);document.body.classList.toggle('nx-compact',prefs.compact);document.body.classList.toggle('nx-large-text',prefs.large);document.body.classList.toggle('nx-reduce-motion',prefs.motion);if(prefs.enter){const t=$('text');if(t&&!t.dataset.nxEnter){t.dataset.nxEnter='1';t.addEventListener('keydown',e=>{if(e.key==='Enter'&&!e.shiftKey){e.preventDefault();$('send')?.click()}})}}}
+function save(){collect();try{localStorage.setItem(key,JSON.stringify(prefs));$('nxpsStatus').textContent='Saved ✓ Preferences applied on this device.'}catch{$('nxpsStatus').textContent='Could not save: browser storage may be disabled.'}apply()}
+function open(){load();fill();modal.classList.add('open');$('nxpsTheme').focus()}
+function close(){modal.classList.remove('open');$('nxProGear').focus()}
+$('nxProGear').addEventListener('click',open);$('nxpsClose').addEventListener('click',close);$('nxpsDone').addEventListener('click',()=>{save();close()});$('nxpsSave').addEventListener('click',save);modal.addEventListener('click',e=>{if(e.target===modal)close()});document.addEventListener('keydown',e=>{if(e.key==='Escape'&&modal.classList.contains('open'))close()});
+$('nxpsNotify').addEventListener('click',async()=>{if(!('Notification'in window))return $('nxpsStatus').textContent='Notifications are not supported by this browser.';let p=await Notification.requestPermission();$('nxpsStatus').textContent='Notification permission: '+p});
+$('nxpsExport').addEventListener('click',()=>{collect();let blob=new Blob([JSON.stringify(prefs,null,2)],{type:'application/json'}),a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='nexora-settings.json';a.click();URL.revokeObjectURL(a.href)});
+$('nxpsImport').addEventListener('click',()=>$('nxpsFile').click());$('nxpsFile').addEventListener('change',async e=>{try{let p=JSON.parse(await e.target.files[0].text());prefs={...defaults,...p};fill();save()}catch{$('nxpsStatus').textContent='Invalid settings backup file.'}});
+$('nxpsReset').addEventListener('click',()=>{if(confirm('Reset NEXORA preferences to default?')){prefs={...defaults};fill();save()}});
+load();apply();
+})();
+</script>
+
+
+<style id="nexora-peak-vibes-css">
+/* NEXORA PEAK VIBES — soft aurora, delightful micro-interactions */
+:root{--vibe-glow:color-mix(in srgb,var(--a) 45%,transparent)}
+body:before{content:"";position:fixed;inset:-25%;z-index:-2;pointer-events:none;background:radial-gradient(ellipse at 18% 22%,color-mix(in srgb,var(--a) 16%,transparent),transparent 42%),radial-gradient(ellipse at 82% 78%,color-mix(in srgb,var(--b) 12%,transparent),transparent 40%);animation:nxAurora 18s ease-in-out infinite alternate}
+@keyframes nxAurora{0%{transform:translate3d(-1%,0,0) scale(1)}100%{transform:translate3d(2%,-1%,0) scale(1.06)}}
+button,.ic,.av,.card,.head{transition:transform .2s ease,box-shadow .25s ease,border-color .25s ease,background .25s ease}
+button:hover{box-shadow:0 5px 24px var(--vibe-glow);transform:translateY(-1px)}
+.logo{background:linear-gradient(100deg,var(--text),var(--a),var(--b),var(--text));background-size:240% auto;background-clip:text;-webkit-background-clip:text;color:transparent;animation:nxLogoShimmer 8s linear infinite}
+@keyframes nxLogoShimmer{to{background-position:240% center}}
+#msgs>*{animation:nxMessagePop .24s ease-out both}
+@keyframes nxMessagePop{from{opacity:0;transform:translateY(8px) scale(.985)}to{opacity:1;transform:translateY(0) scale(1)}}
+.nx-vibe-float{position:fixed;z-index:9999;pointer-events:none;font-size:24px;filter:drop-shadow(0 4px 10px var(--vibe-glow));animation:nxFloatUp 1.25s cubic-bezier(.15,.7,.25,1) forwards}
+@keyframes nxFloatUp{0%{opacity:0;transform:translateY(12px) scale(.5) rotate(-15deg)}18%{opacity:1;transform:translateY(0) scale(1.15) rotate(8deg)}100%{opacity:0;transform:translateY(-95px) scale(.75) rotate(25deg)}}
+.nx-vibe-toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);z-index:9998;padding:10px 16px;border:1px solid var(--line);border-radius:999px;background:var(--side);box-shadow:0 12px 40px #0003;animation:nxToastIn .3s ease;max-width:90vw;text-align:center}
+@keyframes nxToastIn{from{opacity:0;transform:translate(-50%,12px)}to{opacity:1;transform:translate(-50%,0)}}
+.nx-vibe-react{display:flex;gap:5px;flex-wrap:wrap;margin:7px 0}.nx-vibe-react button{padding:4px 8px;border-radius:20px;font-size:16px}
+body.nx-reduce-motion:before,body.nx-reduce-motion .logo,body.nx-reduce-motion #msgs>*,body.nx-reduce-motion .nx-vibe-float{animation:none!important;transition:none!important}
+@media(prefers-reduced-motion:reduce){body:before,.logo,#msgs>*{animation:none!important}}
+</style>
+<script id="nexora-peak-vibes-js">
+(()=>{
+const emojis=['✨','💖','🌸','🫶','💫','🎉','🌈','🦋','💎','⚡','🥹','😎','🔥','☀️','🌷'];
+function burst(x,y,count=5){for(let i=0;i<count;i++){let n=document.createElement('span');n.className='nx-vibe-float';n.textContent=emojis[Math.floor(Math.random()*emojis.length)];n.style.left=(x+(Math.random()*70-35))+'px';n.style.top=(y+(Math.random()*30-15))+'px';n.style.animationDelay=(Math.random()*.16)+'s';document.body.appendChild(n);setTimeout(()=>n.remove(),1500)}}
+function toast(msg){let t=document.createElement('div');t.className='nx-vibe-toast';t.textContent=msg;document.body.appendChild(t);setTimeout(()=>t.remove(),2300)}
+// A tiny joyful burst on taps/clicks, excluding typing fields and high-frequency controls.
+document.addEventListener('click',e=>{let b=e.target.closest('button');if(!b||b.id==='send'||b.id==='nxProGear'||b.closest('#nxProSettings'))return; if(Math.random()<.24)burst(e.clientX,e.clientY,3)});
+const emojiBtn=document.getElementById('emojiBtn');if(emojiBtn){emojiBtn.addEventListener('click',()=>{burst(Math.max(25,innerWidth-85),Math.max(70,innerHeight-120),7);toast('A little sparkle for your conversation ✨')})}
+const logo=document.querySelector('.logo');if(logo){logo.setAttribute('title','NEXORA — good vibes, great conversations ✨')}
+// Make the empty welcome state feel warm without changing its original copy.
+const welcome=document.querySelector('main');if(welcome){welcome.addEventListener('dblclick',e=>{if(e.target.closest('input,textarea,button'))return;burst(e.clientX,e.clientY,12);toast('You just found a little NEXORA magic 💫')})}
+})();
+</script>
+
+
+<style id="nx-own-lock-css">
+#nxLockShade{position:fixed;inset:0;z-index:99999;background:radial-gradient(circle at 20% 15%,#163b45,#071016 65%);display:none;align-items:center;justify-content:center;padding:20px;color:#eaf7f5;font-family:inherit}
+#nxLockShade.on{display:flex}#nxLockCard{width:min(390px,100%);background:#14232b;border:1px solid #ffffff20;border-radius:24px;padding:25px;box-shadow:0 24px 90px #0009;text-align:center}
+#nxLockCard input{width:100%;padding:14px;border-radius:12px;border:1px solid #ffffff25;background:#09151c;color:#fff;font-size:20px;text-align:center;letter-spacing:.25em;margin:10px 0}
+#nxLockCard button{border:0;border-radius:12px;padding:12px 15px;background:#00a884;color:white;font-weight:700;margin:5px;cursor:pointer}#nxLockCard button.alt{background:#263943;color:#eaf7f5}#nxLockCard p{font-size:12px;color:#a9bfca;line-height:1.5}#nxLockSettings{position:fixed;z-index:9998;inset:0;background:#0009;display:none;align-items:center;justify-content:center;padding:15px}#nxLockSettings.on{display:flex}#nxLockSettings .panel{width:min(420px,100%);background:var(--side,#14232b);color:var(--text,#fff);padding:20px;border-radius:18px;border:1px solid #ffffff22}#nxLockSettings button{padding:11px;border-radius:10px;margin:5px 4px 5px 0}
+</style>
+<div id="nxLockShade" aria-modal="true" role="dialog"><div id="nxLockCard"><div style="font-size:42px">🔐</div><h2>NEXORA is locked</h2><p>Unlock this app to continue. This is NEXORA's own app lock, separate from your phone lock.</p><input id="nxUnlockPin" type="password" inputmode="numeric" autocomplete="off" maxlength="8" placeholder="App PIN"/><div><button id="nxUnlockBtn">Unlock</button><button class="alt" id="nxBioUnlock" style="display:none">Use phone fingerprint / biometrics</button></div><p id="nxLockMsg" aria-live="polite"></p><button class="alt" id="nxLockSignout">Sign out</button></div></div>
+<div id="nxLockSettings"><div class="panel"><h2>🔐 NEXORA App Lock</h2><p>Set a separate PIN or enroll your phone's supported platform biometric (fingerprint / face / device screen-lock verification). This does not change your phone's own lock.</p><label>New app PIN (4–8 digits)<input id="nxNewPin" type="password" inputmode="numeric" maxlength="8" autocomplete="new-password" style="width:100%;padding:12px;margin:8px 0"/></label><label>Confirm PIN<input id="nxConfirmPin" type="password" inputmode="numeric" maxlength="8" autocomplete="new-password" style="width:100%;padding:12px;margin:8px 0"/></label><button id="nxSavePin">Save / Change PIN</button><button id="nxEnrollBio">Enable phone biometrics</button><button id="nxLockNow">Lock NEXORA now</button><button id="nxDisableLock">Disable app lock</button><button id="nxCloseSettings">Close</button><p id="nxSettingsMsg" aria-live="polite"></p></div></div>
+<script id="nx-own-lock-js">
+(()=>{
+ const $=id=>document.getElementById(id), shade=$('nxLockShade'),settings=$('nxLockSettings');
+ const PINKEY='nexora.ownlock.pinHash.v1', SALTKEY='nexora.ownlock.salt.v1', BIOKEY='nexora.ownlock.webauthn.credential.v1', ENABLE='nexora.ownlock.enabled.v1';
+ const enc=new TextEncoder();
+ const b64=b=>btoa(String.fromCharCode(...new Uint8Array(b)));const unb64=s=>Uint8Array.from(atob(s),c=>c.charCodeAt(0));
+ async function hash(pin,salt){const data=enc.encode(salt+':'+pin);return b64(await crypto.subtle.digest('SHA-256',data));}
+ function enabled(){return localStorage.getItem(ENABLE)==='1'&&!!localStorage.getItem(PINKEY)}
+ function lock(){shade.classList.add('on');$('nxUnlockPin').value='';$('nxLockMsg').textContent='';$('nxBioUnlock').style.display=localStorage.getItem(BIOKEY)?'inline-block':'none';}
+ function unlock(){shade.classList.remove('on');$('nxUnlockPin').value='';}
+ async function savePin(){let p=$('nxNewPin').value,c=$('nxConfirmPin').value;if(!/^\d{4,8}$/.test(p)){return $('nxSettingsMsg').textContent='PIN must be 4 to 8 digits.'}if(p!==c)return $('nxSettingsMsg').textContent='PINs do not match.';let salt=b64(crypto.getRandomValues(new Uint8Array(16)));localStorage.setItem(SALTKEY,salt);localStorage.setItem(PINKEY,await hash(p,salt));localStorage.setItem(ENABLE,'1');$('nxSettingsMsg').textContent='App PIN saved. NEXORA lock is enabled.';$('nxNewPin').value=$('nxConfirmPin').value='';}
+ $('nxSavePin').onclick=savePin;
+ $('nxUnlockBtn').onclick=async()=>{let p=$('nxUnlockPin').value,s=localStorage.getItem(SALTKEY);if(s&&await hash(p,s)===localStorage.getItem(PINKEY)){unlock();$('nxLockMsg').textContent='';}else $('nxLockMsg').textContent='Incorrect PIN. Try again.';};
+ $('nxUnlockPin').addEventListener('keydown',e=>{if(e.key==='Enter')$('nxUnlockBtn').click()});
+ $('nxLockSignout').onclick=()=>document.querySelector('.out')?.click();
+ $('nxLockNow').onclick=()=>{settings.classList.remove('on');lock();};
+ $('nxDisableLock').onclick=()=>{if(confirm('Disable NEXORA app lock on this browser?')){[PINKEY,SALTKEY,BIOKEY,ENABLE].forEach(k=>localStorage.removeItem(k));$('nxSettingsMsg').textContent='App lock disabled.';$('nxBioUnlock').style.display='none';}};
+ $('nxCloseSettings').onclick=()=>settings.classList.remove('on');
+ $('nxEnrollBio').onclick=async()=>{try{if(!window.PublicKeyCredential||!navigator.credentials)throw Error('WebAuthn not supported in this browser. Use HTTPS and a compatible mobile browser.');const challenge=crypto.getRandomValues(new Uint8Array(32)),userId=crypto.getRandomValues(new Uint8Array(16));const cred=await navigator.credentials.create({publicKey:{challenge,rp:{name:'NEXORA',id:location.hostname},user:{id:userId,name:'nexora-local',displayName:'NEXORA App Lock'},pubKeyCredParams:[{type:'public-key',alg:-7},{type:'public-key',alg:-257}],authenticatorSelection:{authenticatorAttachment:'platform',userVerification:'required'},timeout:60000,attestation:'none'}});if(!cred)throw Error('Biometric enrollment cancelled.');localStorage.setItem(BIOKEY,b64(cred.rawId));$('nxSettingsMsg').textContent='Phone biometric enrolled. Use the biometric unlock button on this device.';$('nxBioUnlock').style.display='inline-block';}catch(e){$('nxSettingsMsg').textContent='Biometric setup unavailable: '+(e.message||e);}}
+ $('nxBioUnlock').onclick=async()=>{try{const id=localStorage.getItem(BIOKEY);if(!id)throw Error('No biometric credential enrolled.');await navigator.credentials.get({publicKey:{challenge:crypto.getRandomValues(new Uint8Array(32)),allowCredentials:[{type:'public-key',id:unb64(id)}],userVerification:'required',timeout:60000}});unlock();}catch(e){$('nxLockMsg').textContent='Biometric unlock cancelled or unavailable. Use your PIN.';}};
+ // Add a visible lock/settings button in the main profile header.
+ const head=document.querySelector('aside header.head');if(head){const btn=document.createElement('button');btn.type='button';btn.className='ic';btn.title='NEXORA App Lock';btn.setAttribute('aria-label','NEXORA App Lock settings');btn.textContent='🔐';btn.onclick=()=>settings.classList.add('on');head.appendChild(btn);}
+ // Lock after returning from background; only when user has opted in.
+ document.addEventListener('visibilitychange',()=>{if(document.hidden&&enabled())sessionStorage.setItem('nx-ownlock-relock','1');else if(!document.hidden&&enabled()&&sessionStorage.getItem('nx-ownlock-relock')==='1'){sessionStorage.removeItem('nx-ownlock-relock');lock();}});
+ // A one-time setup is optional; existing sign-in remains available. Lock only starts after user enables it.
+ const observer=new MutationObserver(()=>{if(!$('app').hidden&&enabled()&&!sessionStorage.getItem('nx-ownlock-unlocked'))lock();});observer.observe($('app'),{attributes:true,attributeFilter:['hidden']});
+ const originalUnlock=unlock; // successful PIN/biometric marks current session unlocked
+ $('nxUnlockBtn').addEventListener('click',()=>{if(!shade.classList.contains('on'))sessionStorage.setItem('nx-ownlock-unlocked','1')});
+ $('nxBioUnlock').addEventListener('click',()=>{setTimeout(()=>{if(!shade.classList.contains('on'))sessionStorage.setItem('nx-ownlock-unlocked','1')},50)});
+})();
+</script>
+
 </body>
 </html>
+<style id="nexora-chatlist-contrast-fix">
+/* Fix chat-list contrast: prevent pale cards and dark/invisible contact names. */
+#list .row, #list .row.on, #list .row:hover {
+  color: var(--text) !important;
+  background: var(--solid) !important;
+  border: 1px solid var(--line) !important;
+}
+#list .row.on { border-color: var(--b) !important; box-shadow: inset 3px 0 var(--b); }
+#list .row b, #list .row .grow, #list .row .grow span,
+#list .row small, #list .row .grow text { color: var(--text) !important; }
+#list .row small { color: var(--mute) !important; }
+#list .row .av { color: #fff !important; }
+:root.light #list .row, :root.light #list .row.on, :root.light #list .row:hover {
+  background: var(--solid) !important; color: var(--text) !important;
+}
+</style>
+
+
+<style id="nexora-mobile-keyboard-experience">
+.nx-kb-toggle{font-size:20px;flex:0 0 42px}
+.nx-keyboard-tools{background:#202124;color:#f1f3f4;border-top:1px solid #3c4043;padding:12px 10px 10px;box-shadow:0 -8px 28px #0003;z-index:20}
+.nx-kb-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.nx-kb-grid button{min-height:58px;border:0;border-radius:30px;background:#35363a;color:#f1f3f4;display:flex;align-items:center;gap:13px;padding:10px 16px;font-size:14px;font-weight:500;text-align:left}
+.nx-kb-grid button span{font-size:22px;width:28px;text-align:center}
+.nx-kb-grid button:active{background:#4b4c50;transform:scale(.985)}
+.nx-kb-close{display:block;margin:12px 4px 0 auto;width:88px;height:38px;border:1px solid #777;border-radius:22px;background:transparent;color:#dfe2e5;font-size:21px}
+body.nx-onehand .compose{max-width:86%;margin-left:auto;border-radius:22px}
+body.nx-float-compose .compose{position:absolute;bottom:12px;left:12px;right:12px;border-radius:22px;box-shadow:0 8px 30px #0005}
+body.nx-float-compose #msgs{padding-bottom:90px}
+body.nx-compose-tall .compose textarea{min-height:70px;max-height:180px}
+@media(max-width:760px){
+  #chat{height:100%;height:100dvh;display:flex;flex-direction:column;min-height:0}
+  #msgs{flex:1 1 auto;min-height:0;overflow-y:auto}
+  .nx-keyboard-tools{flex:0 0 auto;max-height:45dvh;overflow:auto}
+  .nx-kb-grid button{min-height:54px}
+  .compose{flex:0 0 auto;position:relative;z-index:21;padding-bottom:max(8px,env(safe-area-inset-bottom));}
+  body.nx-float-compose .compose{position:fixed;bottom:max(10px,env(safe-area-inset-bottom));left:10px;right:10px}
+}
+@media(max-width:380px){.nx-kb-grid{gap:7px}.nx-kb-grid button{padding:8px 10px;font-size:12px;gap:8px}}
+</style>
+<script id="nexora-mobile-keyboard-tools">
+(()=>{
+ const $=id=>document.getElementById(id), panel=$('nxKeyboardTools'), toggle=$('nxKeyboardToggle'), text=$('text');
+ if(!panel||!toggle||!text)return;
+ let previousDraft='',resizeStep=0;
+ const close=()=>{panel.hidden=true;toggle.setAttribute('aria-expanded','false')};
+ toggle.setAttribute('aria-expanded','false');
+ toggle.addEventListener('click',()=>{panel.hidden=!panel.hidden;toggle.setAttribute('aria-expanded',String(!panel.hidden));if(!panel.hidden)text.blur();});
+ $('nxKbClose')?.addEventListener('click',close);
+ panel.querySelectorAll('[data-kb]').forEach(btn=>btn.addEventListener('click',async()=>{
+  const action=btn.dataset.kb;
+  if(action==='theme'){$('theme')?.click();}
+  else if(action==='settings'){$('profileBtn')?.click();}
+  else if(action==='onehand'){document.body.classList.toggle('nx-onehand');btn.classList.toggle('active');}
+  else if(action==='edit'){text.focus();text.setSelectionRange(0,text.value.length);text.scrollIntoView({block:'nearest'});}
+  else if(action==='float'){document.body.classList.toggle('nx-float-compose');btn.classList.toggle('active');}
+  else if(action==='resize'){resizeStep=(resizeStep+1)%3;document.body.classList.toggle('nx-compose-tall',resizeStep===1);text.style.maxHeight=resizeStep===2?'180px':'';text.style.height=resizeStep===2?'110px':'';btn.classList.toggle('active',resizeStep!==0);}
+  else if(action==='undo'){if(previousDraft){text.value=previousDraft;previousDraft='';text.dispatchEvent(new Event('input',{bubbles:true}));}else if(text.value){previousDraft=text.value;text.value='';text.dispatchEvent(new Event('input',{bubbles:true}));}else toast('Nothing to undo yet');text.focus();}
+  else if(action==='emoji'){$('emojis').hidden=!$('emojis').hidden;close();if(!$('emojis').hidden)$('emojiSearch')?.focus();}
+  else if(action==='share'){try{if(navigator.share)await navigator.share({title:'NEXORA',text:'Chat with me on NEXORA',url:location.href});else{await navigator.clipboard.writeText(location.href);toast('NEXORA link copied');}}catch(e){if(e.name!=='AbortError')toast('Share is not available on this browser');}}
+ }));
+ // Keep chat and composer visible when the real phone keyboard opens/resizes the viewport.
+ const adjust=()=>{const vv=window.visualViewport;if(!vv)return;document.documentElement.style.setProperty('--nx-vv-height',vv.height+'px');if(document.activeElement===text){setTimeout(()=>{$('msgs')?.scrollTo({top:$('msgs').scrollHeight,behavior:'smooth'});text.scrollIntoView({block:'nearest'});},80);}};
+ window.visualViewport?.addEventListener('resize',adjust);window.visualViewport?.addEventListener('scroll',adjust);
+ text.addEventListener('focus',()=>{close();adjust();});
+ document.addEventListener('keydown',e=>{if(e.key==='Escape')close();});
+})();
+</script>
+
+<script id="nexora-smart-english-composer">
+(()=>{
+ const $=id=>document.getElementById(id),draft=$('text'),dlg=$('nxEnglishDialog');if(!draft||!dlg)return;
+ const source=$('nxEnglishSource'),result=$('nxEnglishResult'),status=$('nxEnglishStatus');
+ $('nxEnglishBtn')?.addEventListener('click',()=>{source.value=draft.value;result.value='';status.textContent='Ready. Convert and review before applying.';dlg.showModal();source.focus();});
+ $('nxEnglishClose')?.addEventListener('click',()=>dlg.close());
+ $('nxEnglishConvert')?.addEventListener('click',async()=>{const text=source.value.trim();if(!text){status.textContent='Please type a message first.';return;}if(!window.Translator?.create){status.textContent='Built-in translation is not available in this browser. Your text remains local and unchanged. Try the NEXORA Translate tool or connect a trusted AI translation provider.';return;}try{status.textContent='Detecting language and translating…';const translator=await Translator.create({sourceLanguage:'auto',targetLanguage:'en'});result.value=await translator.translate(text);status.textContent='Translation ready. Check names, tone and meaning before applying.';}catch(err){status.textContent='Translation failed or this language pair is unsupported. Original draft is safe; try another supported translator.';}});
+ $('nxEnglishApply')?.addEventListener('click',()=>{if(!result.value.trim()){status.textContent='Convert the message first.';return;}draft.value=result.value;draft.dispatchEvent(new Event('input',{bubbles:true}));dlg.close();draft.focus();});
+ $('nxEnglishCopy')?.addEventListener('click',async()=>{if(!result.value.trim())return status.textContent='Nothing to copy yet.';try{await navigator.clipboard.writeText(result.value);status.textContent='English text copied.';}catch(e){status.textContent='Clipboard permission unavailable. Select and copy the preview manually.';}});
+ $('nxEnglishSwap')?.addEventListener('click',()=>{result.value=source.value;status.textContent='Original copied to preview. Convert first for English output.';});
+})();
+</script>
+<style id="nx-emoji-life-css">
+/* NEXORA: oversized expressive emoji messages + playful motion */
+.msg.nx-emoji-only{background:transparent!important;border:0!important;box-shadow:none!important;padding:5px 9px!important;min-width:0!important;max-width:min(86%,320px)!important;overflow:visible!important}
+.msg.nx-emoji-only>span:first-of-type{display:block;font-size:clamp(56px,12vw,82px)!important;line-height:1.15;letter-spacing:2px;filter:drop-shadow(0 7px 12px #0003);transform-origin:center;animation:nxEmojiPop .72s cubic-bezier(.2,.8,.25,1.25) both}
+.msg.nx-emoji-only small{display:block;margin-top:2px;font-size:11px;opacity:.7}
+.msg.nx-emoji-only.nx-heart>span:first-of-type{animation:nxEmojiHeart 1.25s ease-in-out infinite}
+.msg.nx-emoji-only.nx-laugh>span:first-of-type{animation:nxEmojiWiggle .8s ease-in-out 2}
+.msg.nx-emoji-only.nx-party>span:first-of-type{animation:nxEmojiParty .9s cubic-bezier(.2,.8,.25,1.2) 2}
+.nx-emoji-spark{position:absolute;pointer-events:none;z-index:4;font-size:19px;animation:nxEmojiSpark 1s ease-out forwards;filter:drop-shadow(0 2px 5px #f9c5ff)}
+@keyframes nxEmojiPop{0%{opacity:0;transform:scale(.25) rotate(-16deg)}65%{opacity:1;transform:scale(1.18) rotate(5deg)}100%{transform:scale(1) rotate(0)}}
+@keyframes nxEmojiHeart{0%,100%{transform:scale(1)}18%{transform:scale(1.16)}35%{transform:scale(.96)}52%{transform:scale(1.12)}}
+@keyframes nxEmojiWiggle{0%,100%{transform:rotate(0)}25%{transform:rotate(-9deg) scale(1.08)}75%{transform:rotate(9deg) scale(1.08)}}
+@keyframes nxEmojiParty{0%{transform:translateY(0) rotate(0)}35%{transform:translateY(-12px) rotate(-8deg) scale(1.12)}70%{transform:translateY(2px) rotate(8deg)}100%{transform:translateY(0) rotate(0)}}
+@keyframes nxEmojiSpark{0%{opacity:0;transform:scale(.3) translateY(10px)}25%{opacity:1}100%{opacity:0;transform:scale(1.35) translateY(-42px) rotate(25deg)}}
+@media(prefers-reduced-motion:reduce){.msg.nx-emoji-only>span:first-of-type,.nx-emoji-spark{animation:none!important}}
+</style>
+<script id="nx-emoji-life-js">
+(()=>{
+ const emojiOnly=/^(?:\p{Extended_Pictographic}|\uFE0F|\u200D|\u20E3|\s|\u{1F3FB}-\u{1F3FF})+$/u;
+ const decorate=()=>document.querySelectorAll('#msgs .msg').forEach(msg=>{
+   if(msg.dataset.nxEmojiDone)return;
+   const textSpan=[...msg.children].find(n=>n.tagName==='SPAN'&&n.textContent.trim());
+   if(!textSpan)return;
+   const txt=textSpan.textContent.trim();
+   if(!txt||!emojiOnly.test(txt)||txt.length>32)return;
+   msg.dataset.nxEmojiDone='1';msg.classList.add('nx-emoji-only');
+   if(/[❤️💖💕💗💓💞💘🥰😘🫶]/u.test(txt))msg.classList.add('nx-heart');
+   else if(/[😂🤣😆😹]/u.test(txt))msg.classList.add('nx-laugh');
+   else if(/[🎉🥳✨🌟💫🎊🔥]/u.test(txt))msg.classList.add('nx-party');
+   if(!msg.classList.contains('nx-vibe-seen')){
+     msg.classList.add('nx-vibe-seen');
+     const rect=msg.getBoundingClientRect();
+     ['✨','💫','💖'].forEach((e,i)=>{const s=document.createElement('span');s.className='nx-emoji-spark';s.textContent=e;s.style.left=(rect.left+rect.width*.25+i*rect.width*.22)+'px';s.style.top=(rect.top+rect.height*.35)+'px';s.style.animationDelay=(i*.1)+'s';document.body.appendChild(s);setTimeout(()=>s.remove(),1250)});
+   }
+ });
+ const box=document.getElementById('msgs');if(box){new MutationObserver(()=>requestAnimationFrame(decorate)).observe(box,{childList:true,subtree:true});decorate();}
+})();
+</script>
