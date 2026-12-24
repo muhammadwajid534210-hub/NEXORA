@@ -5,6 +5,10 @@
 <meta charset="utf-8"/>
 <meta content="width=device-width,initial-scale=1,viewport-fit=cover" name="viewport"/>
 <title>NEXORA | WhatsApp-style Messaging Experience</title>
+<link rel="modulepreload" href="https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js"/>
+<link rel="modulepreload" href="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js"/>
+<link rel="modulepreload" href="https://www.gstatic.com/firebasejs/10.12.2/firebase-database.js"/>
+<link rel="modulepreload" href="https://www.gstatic.com/firebasejs/10.12.2/firebase-storage.js"/>
 <meta name="description" content="NEXORA — your private space for conversations, calls and connected tools."/>
 <meta name="theme-color" content="#090b14"/>
 <meta name="color-scheme" content="dark light"/>
@@ -640,7 +644,6 @@ button:hover{border-color:#00a884}
 </style>
 </head>
 <body>
-<canvas aria-hidden="true" id="net"></canvas>
 <div class="center" id="gate"><div class="card">
 <div class="logo"><svg fill="none" stroke="#7c5cff" stroke-linecap="round" stroke-width="4" viewbox="0 0 40 40"><path d="M9 32V8l22 24V8"></path><circle cx="9" cy="8" r="3" stroke="#20d5d2"></circle><circle cx="31" cy="32" r="3" stroke="#20d5d2"></circle></svg>NEXORA</div>
 <p class="mute" id="status">Loading…</p>
@@ -703,7 +706,7 @@ button:hover{border-color:#00a884}
 </div>
 </main>
 </div>
-<dialog id="profile"><form method="dialog" style="display:grid;gap:10px"><b>Your profile</b><input id="pName" maxlength="40" placeholder="Display name"/><input id="pPhone" placeholder="My mobile number (03001234567)" type="tel"/><label>Profile photo <input accept="image/*" id="pPhoto" type="file"/></label><label><input id="pNotify" style="width:auto" type="checkbox"/> Desktop notifications while this tab is open</label><button id="testNotify" type="button">Test notification</button><button id="folderBtn" type="button">Auto-save received files</button><button class="go" value="save">Save profile</button><button value="x">Close</button><button class="out" type="button">Log out</button></form></dialog>
+<dialog id="profile"><form method="dialog" style="display:grid;gap:10px"><b>Your profile</b><input id="pName" maxlength="40" placeholder="Display name"/><input id="pPhone" placeholder="My mobile number (03001234567)" type="tel"/><label>Profile photo <input accept="image/*" id="pPhoto" type="file"/></label><label><input id="pNotify" style="width:auto" type="checkbox"/> Desktop notifications while this tab is open</label><button id="testNotify" type="button">Test notification</button><button id="folderBtn" type="button">Auto-save received files</button><button id="nxProGear" type="button">⚙ Advanced settings</button><button class="go" value="save">Save profile</button><button value="x">Close</button><button class="out" type="button">Log out</button></form></dialog>
 <dialog id="forward"><b>Forward to</b><div id="forwardList"></div><form method="dialog"><button>Cancel</button></form></dialog>
 <dialog id="callBox"><b id="callInfo"></b><video autoplay="" id="remote" playsinline=""></video><video autoplay="" id="local" muted="" playsinline=""></video><div class="bar"><button class="go" id="accept">Accept</button><button id="micBtn">Mute</button><button id="camBtn">Camera off</button><button id="shareBtn">Share screen</button><button id="end">End</button></div></dialog>
 <dialog id="history"><b>Call history</b><div id="histList"></div><form method="dialog"><button>Close</button></form></dialog>
@@ -788,7 +791,9 @@ const storageEnabled = !!FIREBASE_CONFIG.storageBucket;
 const storage = storageEnabled ? S.getStorage(app) : null;
 const R = p => D.ref(db, p), now = D.serverTimestamp;
 let me, profile = {}, inbox = {}, users = {}, prefs = {}, peer, cid, msgs = [], peerRead = 0, peerTyping = false, myConnectionRef = null;
-let clockOffset = 0;
+let clockOffset = 0, msgLimit = 100, cacheTimer;
+const watched = new Set();
+const saveCache = () => { clearTimeout(cacheTimer); cacheTimer = setTimeout(() => me && save('cache', {name:profile.name, inbox, users:Object.fromEntries(Object.entries(users).filter(([, u]) => u).map(([k, u]) => [k, {name:u.name, photo:u.photo}]))}), 500); };
 let subs = [], mode = null, selected = null, showArchived = false, typingTimer, lastSeenTs = {}, notify = localStorage.getItem('nx-notifications') === 'true', activeFilter = 'all';
 const starred = () => load('starred', []);
 const isStarred = id => starred().includes(id);
@@ -824,6 +829,12 @@ A.onAuthStateChanged(auth, safe(async user => {
   if (!user.emailVerified) { $('status').hidden = false; $('status').textContent = 'Verify ' + user.email + ' using the link we emailed.'; $('verify').hidden = false; return; }
   if (me) return;
   me = user.uid;
+  prefs = loadPrefsLocal();
+  const cached = load('cache', null);
+  if (cached) {
+    inbox = cached.inbox || {}; Object.assign(users, cached.users || {}); $('myName').textContent = cached.name || '';
+    $('gate').hidden = true; $('app').hidden = false; renderList(); Object.keys(inbox).forEach(watch);
+  }
   const storedProfile = (await D.get(R('users/'+me))).val() || {};
   for (const [k, c] of Object.entries(storedProfile.connections || {})) if (c?.online !== true) D.remove(R(`users/${me}/connections/${k}`)).catch(() => {});
   D.onValue(R('.info/serverTimeOffset'), s => clockOffset = s.val() || 0);
@@ -853,7 +864,9 @@ A.onAuthStateChanged(auth, safe(async user => {
       if (notify && document.hidden && c.unread && c.ts > (lastSeenTs[id] || 0) && !prefs[id]?.muted && !prefs[id]?.hidden) showNote(users[id]?.name || 'NEXORA', {body:prefs[id]?.locked || localStorage.getItem(`nx-${me}-hide-previews`) !== 'false' || uiPref().preview ? 'New message · Open NEXORA to view' : (c.last || 'New message')});
       lastSeenTs[id] = c.ts;
     }
-    renderList(); markRead();
+    renderList(); markRead(); saveCache();
+    const unread = Object.entries(inbox).reduce((n, [id, c]) => n + (prefs[id]?.hidden ? 0 : Number(c.unread || 0)), 0);
+    document.title = (unread ? `(${unread}) ` : '') + 'NEXORA';
   }, e => toast(e.message));
 }));
 
@@ -862,9 +875,9 @@ function showNote(title, opts) {
   catch { navigator.serviceWorker?.getRegistration().then(r => r?.showNotification(title, opts)).catch(console.warn); }
 }
 function watch(id) {
-  if (id in users) return;
-  users[id] = null;
-  D.onValue(R('users/'+id), s => { users[id] = s.val(); renderList(); renderHead(); });
+  if (watched.has(id)) return;
+  watched.add(id); users[id] ??= null;
+  D.onValue(R('users/'+id), s => { users[id] = s.val(); renderList(); renderHead(); saveCache(); });
 }
 function renderList() {
   const q = $('filter').value.toLowerCase();
@@ -1040,7 +1053,7 @@ function openChat(id) {
   if (unlockedId !== id) unlockedId = null;
   if (cid) D.remove(R(`chats/${cid}/typing/${me}`));
   subs.forEach(off => off());
-  peer = id; cid = [me, id].sort().join('_'); msgs = []; peerRead = 0; peerTyping = false; selected = null;
+  peer = id; cid = [me, id].sort().join('_'); msgs = []; peerRead = 0; peerTyping = false; selected = null; msgLimit = 100;
   watch(id); clearMode(); $('msgs').replaceChildren(); $('text').value = localStorage.getItem(`nx-${me}-draft-${id}`) || ''; $('search').value = '';
   $('app').classList.add('open'); $('none').hidden = true; $('chat').hidden = false;
   const fail = e => toast(e.message);
@@ -1051,6 +1064,7 @@ function openChat(id) {
   ];
   D.onDisconnect(R(`chats/${cid}/typing/${me}`)).remove();
   renderHead(); renderList();
+  sync({forEach() {}}, cid, id);
 }
 const markRead = safe(async () => {
   if (!peer || document.hidden || !msgs.length) return;
@@ -1067,11 +1081,12 @@ function renderMsgs(scroll) {
   const hiddenMessages = prefs[peer]?.hiddenMessages?.[cid] || {};
   const shown = msgs.filter(m => Number(m.ts || 0) > hiddenBefore && !hiddenMessages[m.id] && !(m.expires <= Date.now()) && (m.text || '').toLowerCase().includes(q));
   let lastDay = '';
-  box.replaceChildren(...shown.flatMap(m => {
+  box.replaceChildren(...shown.slice(-msgLimit).flatMap(m => {
     const day = dayName(m.ts), head = day !== lastDay && el('div', {className:'day', textContent:day});
     lastDay = day;
     return head ? [head, bubble(m)] : [bubble(m)];
   }));
+  if (shown.length > msgLimit) box.prepend(el('button', {type:'button', textContent:'⬆ Purane messages', onclick:() => { const h = box.scrollHeight; msgLimit += 100; renderMsgs(); box.scrollTop += box.scrollHeight - h; }}));
   if (!shown.length) box.append(el('p', {className:'empty', textContent:q ? 'No matching messages.' : 'Say hello to start the conversation.'}));
   const pins = msgs.filter(m => m.pinned && !m.deleted && Number(m.ts || 0) > hiddenBefore && !hiddenMessages[m.id] && !(m.expires <= Date.now()));
   $('pins').hidden = !pins.length;
@@ -1085,6 +1100,14 @@ function dayName(t) {
   return d.toLocaleDateString([], {day:'numeric', month:'long', year:'numeric'});
 }
 const translated = new Map();
+function rich(text) {
+  const parts = String(text || '').split(/(https?:\/\/[^\s<>"]+|\*[^*\n]+\*|(?<![\p{L}\p{N}])_[^_\n]+_(?![\p{L}\p{N}]))/u);
+  return el('span', {}, ...parts.map((t, i) => {
+    if (!(i % 2)) return t;
+    if (t.startsWith('http')) return el('a', {href:t, target:'_blank', rel:'noopener noreferrer', textContent:t, onclick:e => e.stopPropagation()});
+    return el(t[0] === '*' ? 'b' : 'i', {textContent:t.slice(1, -1)});
+  }));
+}
 function bubble(m) {
   const mine = m.from === me, path = `chats/${cid}/messages/${m.id}`;
   const act = (label, fn) => el('button', {textContent:label, onclick:safe(async e => { e.stopPropagation(); selected = null; await fn(); renderMsgs(); })});
@@ -1103,7 +1126,7 @@ function bubble(m) {
     m.fwd && el('i', {textContent:'Forwarded\n'}),
     m.reply && el('div', {className:'quote', textContent:m.reply}),
     media(m),
-    el('span', {textContent:m.deleted ? '🚫 Message deleted' : m.text}),
+    m.deleted ? el('span', {textContent:'🚫 Message deleted'}) : rich(m.text),
     !m.deleted && translated.has(m.id) && el('div', {className:'quote', textContent:'🌐 ' + translated.get(m.id)}),
     reactions && el('div', {textContent:reactions}),
     el('small', {textContent:(m.expires ? '⏳ ' : '') + (m.pinned ? '📌 ' : '') + (m.edited ? 'edited ' : '') + new Date(m.ts || Date.now()).toLocaleTimeString([], {hour:'2-digit', minute:'2-digit'})},
@@ -1341,7 +1364,8 @@ function media(m) {
   const view = kind && el(kind === 'image' ? 'img' : kind, {
     src, controls:true, loading:'lazy', onclick:e => e.stopPropagation()
   });
-  return el('div', {}, view, el('a', {
+  const speed = kind === 'audio' && el('button', {type:'button', textContent:'1×', onclick:e => { e.stopPropagation(); view.playbackRate = view.playbackRate >= 2 ? 1 : view.playbackRate + .5; speed.textContent = view.playbackRate + '×'; }});
+  return el('div', {}, view, speed, el('a', {
     href:src, download:f.name || 'nexora-file', target:'_blank', rel:'noopener',
     textContent:'⬇ Download', onclick:e => e.stopPropagation()
   }));
@@ -1749,48 +1773,6 @@ document.querySelector('[data-close-suite]').onclick=()=>suite.close();
 suite.addEventListener('click',e=>{if(e.target===suite)suite.close();});
 }
 </script>
-<script>
-/* living network background */
-(() => {
-  const c = document.getElementById('net');
-  if (!c || getComputedStyle(c).display === 'none') return;
-  const g = c.getContext('2d');
-  const dots = Array.from({length: innerWidth < 700 ? 35 : 70}, () => ({x:Math.random(), y:Math.random(), vx:(Math.random()-.5)*.0006, vy:(Math.random()-.5)*.0006}));
-  const still = matchMedia('(prefers-reduced-motion:reduce)').matches;
-  function draw() {
-    const w = c.width = innerWidth, h = c.height = innerHeight;
-    dots.forEach((d, i) => {
-      d.x = (d.x + d.vx + 1) % 1; d.y = (d.y + d.vy + 1) % 1;
-      g.fillStyle = '#22f0ffaa'; g.fillRect(d.x*w, d.y*h, 2, 2);
-      for (const e of dots.slice(i+1)) {
-        const gap = Math.hypot((d.x-e.x)*w, (d.y-e.y)*h);
-        if (gap < 130) { g.strokeStyle = `rgba(139,92,255,${(1-gap/130)*.45})`; g.beginPath(); g.moveTo(d.x*w, d.y*h); g.lineTo(e.x*w, e.y*h); g.stroke(); }
-      }
-    });
-    if (!still) requestAnimationFrame(draw);
-  }
-  draw();
-})();
-/* close menus after a choice or an outside click */
-document.addEventListener('click', e => document.querySelectorAll('.menu[open]').forEach(m => { if (!m.contains(e.target) || e.target.closest('button')) m.open = false; }));
-/* grow the message box with its text */
-setInterval(() => { const t = document.getElementById('text'); if (!t.offsetParent) return; t.style.height = '40px'; t.style.height = Math.min(t.scrollHeight + 2, 120) + 'px'; }, 250);
-/* voice typing */
-(() => {
-  const btn = document.getElementById('dictate'), box = document.getElementById('text');
-  const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
-  if (!SR) { btn.hidden = document.getElementById('lang').hidden = true; return; }
-  let r;
-  btn.onclick = () => {
-    if (r) return r.stop();
-    const before = box.value ? box.value + ' ' : '';
-    r = new SR(); r.lang = document.getElementById('lang').value; r.interimResults = true;
-    r.onresult = e => box.value = (before + [...e.results].map(x => x[0].transcript).join('')).slice(0, 4000);
-    r.onend = () => { r = null; btn.classList.remove('rec'); box.dispatchEvent(new Event('input', {bubbles:true})); box.focus(); };
-    r.start(); btn.classList.add('rec');
-  };
-})();
-</script>
 
 <script>
 /* NEXORA PWA: install prompt + honest offline status.
@@ -1903,7 +1885,6 @@ body.nx-large-text{font-size:16px}
 body.nx-reduce-motion *,body.nx-reduce-motion *:before,body.nx-reduce-motion *:after{animation-duration:.01ms!important;transition-duration:.01ms!important;scroll-behavior:auto!important}
 @media(max-width:600px){#nxProSettings .nxps-grid{grid-template-columns:1fr}#nxProSettings .nxps-card{padding:16px}#nxProGear{right:12px;bottom:12px}}
 </style>
-<button id="nxProGear" type="button" aria-label="Open NEXORA advanced settings" title="Advanced settings">⚙</button>
 <div id="nxProSettings" role="dialog" aria-modal="true" aria-labelledby="nxpsTitle">
  <section class="nxps-card">
   <div class="nxps-head"><div><div style="color:var(--b);font-size:11px;letter-spacing:.16em;font-weight:700">NEXORA CONTROL CENTER</div><h2 id="nxpsTitle">Ultra Pro Settings</h2><small>Personalize your workspace and manage convenience controls.</small></div><button id="nxpsClose" type="button" aria-label="Close settings">✕</button></div>
@@ -1950,7 +1931,7 @@ function apply(){document.documentElement.classList.toggle('light',prefs.theme==
 function save(){collect();try{localStorage.setItem(key,JSON.stringify(prefs));$('nxpsStatus').textContent='Saved ✓ Preferences applied on this device.'}catch{$('nxpsStatus').textContent='Could not save: browser storage may be disabled.'}apply()}
 function open(){load();fill();modal.classList.add('open');$('nxpsTheme').focus()}
 function close(){modal.classList.remove('open');$('nxProGear').focus()}
-$('nxProGear').addEventListener('click',open);$('nxpsClose').addEventListener('click',close);$('nxpsDone').addEventListener('click',()=>{save();close()});$('nxpsSave').addEventListener('click',save);modal.addEventListener('click',e=>{if(e.target===modal)close()});document.addEventListener('keydown',e=>{if(e.key==='Escape'&&modal.classList.contains('open'))close()});
+$('nxProGear').addEventListener('click',()=>{$('profile').close();open()});$('nxpsClose').addEventListener('click',close);$('nxpsDone').addEventListener('click',()=>{save();close()});$('nxpsSave').addEventListener('click',save);modal.addEventListener('click',e=>{if(e.target===modal)close()});document.addEventListener('keydown',e=>{if(e.key==='Escape'&&modal.classList.contains('open'))close()});
 $('nxpsNotify').addEventListener('click',async()=>{if(!('Notification'in window))return $('nxpsStatus').textContent='Notifications are not supported by this browser.';let p=await Notification.requestPermission();$('nxpsStatus').textContent='Notification permission: '+p});
 $('nxpsExport').addEventListener('click',()=>{collect();let blob=new Blob([JSON.stringify(prefs,null,2)],{type:'application/json'}),a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='nexora-settings.json';a.click();URL.revokeObjectURL(a.href)});
 $('nxpsImport').addEventListener('click',()=>$('nxpsFile').click());$('nxpsFile').addEventListener('change',async e=>{try{let p=JSON.parse(await e.target.files[0].text());prefs={...defaults,...p};fill();save()}catch{$('nxpsStatus').textContent='Invalid settings backup file.'}});
@@ -2092,44 +2073,6 @@ const welcome=document.querySelector('main');if(welcome){welcome.addEventListene
  setInterval(()=>{if(source&&draft.value!==source)hide();},400);
 })();
 </script>
-<script>
-(()=>{
-
- const c=document.createElement('canvas'),x=c.getContext('2d');
- if(!x)return;
- c.setAttribute('aria-hidden','true');
- c.style.cssText='position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:9999;opacity:.35';
- document.body.appendChild(c);
- let W,H,dots=[],last=0;
- const rnd=(a,b)=>a+Math.random()*(b-a);
- const size=()=>{
-  W=c.width=innerWidth;H=c.height=innerHeight;
-  const n=Math.min(60,Math.floor(W*H/18000));
-  dots=Array.from({length:n},()=>({x:rnd(0,W),y:rnd(0,H),vx:rnd(-.35,.35),vy:rnd(-.35,.35),r:rnd(1,2.6),h:rnd(170,290)}));
- };
- const orb=(t,i,h)=>{
-  const ox=W*(.5+.4*Math.sin(t/7000+i*2.1)),oy=H*(.5+.4*Math.cos(t/9000+i*1.7)),R=Math.max(W,H)*.35;
-  const g=x.createRadialGradient(ox,oy,0,ox,oy,R);
-  g.addColorStop(0,`hsla(${h},90%,62%,.16)`);g.addColorStop(1,`hsla(${h},90%,62%,0)`);
-  x.fillStyle=g;x.fillRect(0,0,W,H);
- };
- const draw=t=>{
-  requestAnimationFrame(draw);
-  if(document.hidden||t-last<33)return; // 30fps: battery aur speed ke liye
-  last=t;x.clearRect(0,0,W,H);
-  [255,170,300].forEach((h,i)=>orb(t,i,h));
-  dots.forEach((d,i)=>{
-   d.x=(d.x+d.vx+W)%W;d.y=(d.y+d.vy+H)%H;
-   x.fillStyle=`hsl(${d.h},90%,65%)`;x.beginPath();x.arc(d.x,d.y,d.r,0,7);x.fill();
-   for(let j=i+1;j<dots.length;j++){
-    const e=dots[j],q=Math.hypot(d.x-e.x,d.y-e.y);
-    if(q<110){x.strokeStyle=`hsla(${d.h},90%,65%,${.5*(1-q/110)})`;x.beginPath();x.moveTo(d.x,d.y);x.lineTo(e.x,e.y);x.stroke();}
-   }
-  });
- };
- addEventListener('resize',size);size();requestAnimationFrame(draw);
-})();
-</script>
 <style id="nx-premium-look">
 :root{--nxg:linear-gradient(135deg,#7c5cff,#d65bd8 55%,#22c7b8);font-family:Inter,system-ui,-apple-system,"Segoe UI",sans-serif}
 button,input,textarea,select{font-family:inherit}
@@ -2169,6 +2112,23 @@ input:focus,textarea:focus,select:focus{outline:none;border-color:#8b6cff!import
  }
 })();
 </script>
+<style id="nx-gear-fix">
+#nxProGear{position:static!important;width:100%!important;height:auto!important;padding:8px 13px!important;border-radius:10px!important;background:var(--panel)!important;color:inherit!important;font-size:14px!important;box-shadow:none!important;animation:none!important;transform:none!important}
+#nxInstall{bottom:96px!important;right:72px!important}
+</style>
+<style id="nx-aurora">
+#msgs .msg a{color:inherit;text-decoration:underline;word-break:break-all}
+*{backdrop-filter:none!important;-webkit-backdrop-filter:none!important}
+main,#gate{position:relative;isolation:isolate;overflow:hidden}
+main{background-color:var(--bg)!important}
+#msgs{background-color:transparent!important}
+main::before,main::after,#gate::before{content:"";position:absolute;inset:-30%;z-index:-1;pointer-events:none;will-change:transform}
+main::before,#gate::before{background:radial-gradient(circle at 30% 30%,#6d5efc55,transparent 32%),radial-gradient(circle at 72% 40%,#2dd4bf4d,transparent 30%),radial-gradient(circle at 50% 75%,#ec489940,transparent 32%);animation:nxAurora 18s ease-in-out infinite alternate}
+main::after{background:radial-gradient(circle at 68% 72%,#3b82f64d,transparent 28%),radial-gradient(circle at 25% 65%,#f59e0b30,transparent 24%);animation:nxAurora 26s ease-in-out infinite alternate-reverse}
+@keyframes nxAurora{0%{transform:translate3d(-8%,-5%,0) rotate(0) scale(1)}50%{transform:translate3d(7%,4%,0) rotate(14deg) scale(1.12)}100%{transform:translate3d(-3%,8%,0) rotate(-10deg) scale(1.04)}}
+@media (prefers-reduced-motion:reduce){main::before,main::after,#gate::before{animation:none}}
+.nx-reduce-motion main::before,.nx-reduce-motion main::after{animation:none!important}
+</style>
 </body>
 </html>
 <style id="nexora-chatlist-contrast-fix">
