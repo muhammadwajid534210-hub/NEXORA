@@ -1864,11 +1864,39 @@ const sync=()=>{
 const mo=new MutationObserver(()=>{sync();mo.takeRecords();}); /* apni tabdeeli se dobara na chale */
 mo.observe(box,{attributes:true,childList:true,subtree:true,characterData:true});
 }
+/* WhatsApp jaisi call history */
+const saveHist = h => { try { localStorage.setItem(histKey(), JSON.stringify(h)); } catch { toast('History save nahi hui'); } };
+function renderHist() {
+  const all = loadHistLocal().slice().reverse().filter(r => showHidden || !prefs[r.peer]?.hidden);
+  const groups = [];
+  for (const r of all) {
+    const g = groups[groups.length-1];
+    if (g && g[0].peer === r.peer && new Date(g[0].ts).toDateString() === new Date(r.ts).toDateString()) g.push(r); else groups.push([r]);
+  }
+  const rows = groups.map(g => {
+    const r = g[0], name = users[r.peer]?.name || 'User', missed = !r.out && !r.secs;
+    const when = new Date(r.ts).toLocaleString([], {day:'numeric', month:'short', hour:'numeric', minute:'2-digit'});
+    const length = r.secs ? ` · ${Math.floor(r.secs/60)}:${String(r.secs%60).padStart(2,'0')}` : '';
+    return el('div', {className:'nx-log'},
+      el('span', {className:'av', textContent:name[0].toUpperCase()}),
+      el('div', {className:'who'},
+        el('b', {textContent:name + (g.length > 1 ? ` (${g.length})` : ''), style:missed ? 'color:#e5484d' : ''}),
+        el('small', {textContent:`${r.out ? '↗' : '↙'} ${missed ? 'Missed · ' : ''}${when}${length}`})),
+      el('button', {type:'button', title:'Call karein', textContent:r.video ? '🎥' : '📞', onclick:() => { $('history').close(); openChat(r.peer); if (peer === r.peer) $(r.video ? 'callV' : 'callA').click(); }}),
+      el('button', {type:'button', title:'Delete', textContent:'🗑️', onclick:() => {
+        if (!confirm('Ye call history se delete karein?')) return;
+        const gone = new Set(g.map(x => x.ts + x.peer));
+        saveHist(loadHistLocal().filter(x => !gone.has(x.ts + x.peer))); renderHist();
+      }}));
+  });
+  const clearAll = el('button', {type:'button', textContent:'Clear call log', onclick:() => {
+    if (confirm('Poori call history saaf karein?')) { saveHist(loadHistLocal().filter(x => !showHidden && prefs[x.peer]?.hidden)); renderHist(); }
+  }});
+  $('histList').replaceChildren(...(rows.length ? [clearAll, ...rows] : [el('p', {textContent:'Abhi koi call nahi'})]));
+}
 $('histBtn').onclick = safe(async () => {
-  const rows = loadHistLocal().slice().reverse().slice(0,50);
-  rows.forEach(r => watch(r.peer));
-  $('histList').replaceChildren(...rows.map(r => el('p', {textContent:`${r.out ? '↗' : '↙'} ${r.video ? '🎥' : '📞'} ${users[r.peer]?.name || 'User'}, ${clock(r.ts)}, ${r.secs ? r.secs+' s' : 'not connected'}`})));
-  $('history').showModal();
+  loadHistLocal().forEach(r => watch(r.peer));
+  renderHist(); $('history').showModal();
 });
 
 /* Auto-save received files into NEXORA/<contact name> */
@@ -2929,6 +2957,12 @@ new MutationObserver(()=>{
 run();
 })();
 </script>
+<style id="nx-log-css">
+#history[open]{width:min(94vw,460px);max-height:85dvh;overflow:auto}
+.nx-log{display:flex;align-items:center;gap:10px;padding:9px 0;border-bottom:1px solid var(--line)}
+.nx-log .av{width:42px;height:42px;flex:none;border-radius:50%;display:grid;place-items:center;background:#7c5cff;color:#fff}
+.nx-log .who{flex:1;min-width:0;display:flex;flex-direction:column;text-align:left}
+</style>
 </body>
 </html>
 <style id="nexora-chatlist-contrast-fix">
