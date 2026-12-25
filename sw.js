@@ -1,10 +1,13 @@
 // NEXORA service worker: network first, saved copy only when offline.
 // Sirf apni app ki files cache hoti hain; Firebase/Google requests ko nahi chheda jata.
-const CACHE = 'nexora-v2';
+const CACHE = 'nexora-v3';
 const SHELL = ['./', './index.html', './manifest.webmanifest', './nexora-192.png', './nexora-512.png'];
 
 self.addEventListener('install', e => {
-  e.waitUntil(caches.open(CACHE).then(c => c.addAll(SHELL)).then(() => self.skipWaiting()));
+  // 'reload' skips the browser cache, and one missing file no longer stops the update
+  e.waitUntil(caches.open(CACHE)
+    .then(c => Promise.allSettled(SHELL.map(u => c.add(new Request(u, {cache: 'reload'})))))
+    .then(() => self.skipWaiting()));
 });
 
 self.addEventListener('activate', e => {
@@ -18,7 +21,8 @@ self.addEventListener('fetch', e => {
   const url = new URL(req.url);
   if (req.method !== 'GET' || url.origin !== location.origin) return;
   e.respondWith(
-    fetch(req).then(res => {
+    // 'no-cache' asks the server whether the file changed, so updates show at once
+    fetch(req, {cache: 'no-cache'}).then(res => {
       if (res.ok && res.status === 200 && !url.search) {
         const copy = res.clone();
         e.waitUntil(caches.open(CACHE).then(c => c.put(req, copy)));
