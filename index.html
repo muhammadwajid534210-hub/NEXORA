@@ -654,6 +654,7 @@ button:hover{border-color:#00a884}
 <button class="go" value="login">Log in</button>
 <button value="register">Create account</button>
 <button formnovalidate="" value="reset">Forgot password</button>
+<button id="googleLogin" type="button">Continue with Google</button>
 </form>
 <div hidden="" id="verify"><button class="go" id="verified">I verified my email</button> <button id="resend">Send again</button> <button class="out">Log out</button></div>
 <div hidden="" id="setup"><p>Firebase is not configured. Edit <b>FIREBASE_CONFIG</b> in index.html, enable Email/Password sign-in, create a Realtime Database and publish these rules:</p><pre id="rulesView"></pre><button class="go" id="copyRules">Copy rules</button></div>
@@ -815,6 +816,11 @@ $('auth').onsubmit = safe(async e => {
   await A.updateProfile(c.user, {displayName:name});
   await A.sendEmailVerification(c.user);
 });
+$('googleLogin').onclick = safe(async () => {
+  const provider = new A.GoogleAuthProvider();
+  provider.setCustomParameters({prompt:'select_account'});
+  await A.signInWithPopup(auth, provider);
+});
 $('resend').onclick = safe(async () => { await A.sendEmailVerification(auth.currentUser); toast('Verification email sent'); });
 $('verified').onclick = safe(async () => { await auth.currentUser.reload(); if (!auth.currentUser.emailVerified) return toast('Not verified yet. Check your inbox and spam folder.'); await auth.currentUser.getIdToken(true); location.reload(); });
 document.querySelectorAll('.out').forEach(b => b.onclick = safe(async () => {
@@ -828,6 +834,8 @@ A.onAuthStateChanged(auth, safe(async user => {
   $('auth').hidden = true;
   if (!user.emailVerified) { $('status').hidden = false; $('status').textContent = 'Verify ' + user.email + ' using the link we emailed.'; $('verify').hidden = false; return; }
   if (me) return;
+  // email verify hone ke baad bhi purana token 'unverified' ho sakta hai, is se Permission denied aata hai
+  if ((await user.getIdTokenResult()).claims.email_verified !== true) await user.getIdToken(true);
   me = user.uid;
   prefs = loadPrefsLocal();
   const cached = load('cache', null);
