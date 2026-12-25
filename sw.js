@@ -1,6 +1,6 @@
 // NEXORA service worker: network first, saved copy only when offline.
 // Sirf apni app ki files cache hoti hain; Firebase/Google requests ko nahi chheda jata.
-const CACHE = 'nexora-v3';
+const CACHE = 'nexora-v4';
 const SHELL = ['./', './index.html', './manifest.webmanifest', './nexora-192.png', './nexora-512.png'];
 
 self.addEventListener('install', e => {

@@ -86,7 +86,7 @@ pre{max-height:220px;overflow:auto;font-size:11px}
 .msg{font-size:14.5px;line-height:1.45;padding:7px 10px 5px;border:0;border-radius:12px;box-shadow:0 1px 2px #0004;position:relative;margin-top:2px}
 .msg:not(.me){border-top-left-radius:2px}.msg.me{border-top-right-radius:2px;background:#4f46c9}
 .msg small{opacity:.65;margin-top:1px;white-space:nowrap}
-.tick{margin-left:4px;letter-spacing:-3px;padding-right:3px}.tick.seen{color:#5eead4;opacity:1}
+.tick{margin-left:4px;letter-spacing:-3px;padding-right:3px}.tick.seen{color:#34b7f1;opacity:1}
 .day{align-self:center;margin:12px 0 6px;padding:3px 12px;font-size:11.5px;color:var(--mute);background:var(--solid);border-radius:8px;box-shadow:0 1px 2px #0003}
 textarea{border-radius:20px;max-height:120px}
 .compose .ic{border-radius:50%}
@@ -838,6 +838,7 @@ input[type=checkbox]{accent-color:var(--a)}
       "pinned": {".write": "auth != null && data.parent().child('from').exists() && ($cid.beginsWith(auth.uid + '_') || $cid.endsWith('_' + auth.uid))"}}},
     "typing": {"$uid": {".write": "auth.uid === $uid && ($cid.beginsWith($uid + '_') || $cid.endsWith('_' + $uid))"}},
     "read": {"$uid": {".write": "auth.uid === $uid && ($cid.beginsWith($uid + '_') || $cid.endsWith('_' + $uid))"}},
+    "delivered": {"$uid": {".write": "auth.uid === $uid && ($cid.beginsWith($uid + '_') || $cid.endsWith('_' + $uid))"}},
     "extra": {".write": "auth != null && auth.token.email_verified === true && ($cid.beginsWith(auth.uid + '_') || $cid.endsWith('_' + auth.uid))"}
   }}
 }}</script>
@@ -896,7 +897,7 @@ try { await A.setPersistence(auth, A.browserLocalPersistence); } catch (e) { con
 const storageEnabled = !!FIREBASE_CONFIG.storageBucket;
 const storage = storageEnabled ? S.getStorage(app) : null;
 const R = p => D.ref(db, p), now = D.serverTimestamp;
-let me, profile = {}, inbox = {}, users = {}, prefs = {}, peer, cid, msgs = [], peerRead = 0, peerTyping = false, myConnectionRef = null;
+let me, profile = {}, inbox = {}, users = {}, prefs = {}, peer, cid, msgs = [], peerRead = 0, peerDelivered = 0, peerTyping = false, myConnectionRef = null;
 let clockOffset = 0, msgLimit = 100, cacheTimer;
 const watched = new Set();
 const saveCache = () => { clearTimeout(cacheTimer); cacheTimer = setTimeout(() => me && save('cache', {name:profile.name, inbox, users:Object.fromEntries(Object.entries(users).filter(([, u]) => u).map(([k, u]) => [k, {name:u.name, photo:u.photo}]))}), 500); };
@@ -1103,12 +1104,15 @@ A.onAuthStateChanged(auth, safe(async user => {
   D.onValue(R('users/'+me), s => { profile = {...(s.val() || {}), email:user.email}; $('myName').textContent = profile.name; $('myAv').replaceChildren(avatar(profile)); });
   // Prefs (chat PIN, mute/archive/hide/lock flags, saved phone number) ab sirf is mobile par save hote hain — Firebase par nahi.
   prefs = loadPrefsLocal(); renderList(); renderHead();
+  const deliveredTs = {};
   D.onValue(R('inbox/'+me), s => {
     inbox = s.val() || {};
     for (const [id, c] of Object.entries(inbox)) {
       watch(id);
+      // App ko message mil gaya: bhejne wale ko double tick
+      if (c.unread > 0 && !blocked?.[id] && c.ts > (deliveredTs[id] || 0)) { deliveredTs[id] = c.ts; D.set(R(`chats/${[me, id].sort().join('_')}/delivered/${me}`), now()).catch(console.warn); }
       if (notify && c.unread && c.ts > (lastSeenTs[id] || 0) && !prefs[id]?.muted && !prefs[id]?.hidden) window.nxChime?.();
-      if (notify && document.hidden && c.unread && c.ts > (lastSeenTs[id] || 0) && !prefs[id]?.muted && !prefs[id]?.hidden) showNote(users[id]?.name || 'NEXORA', {body:prefs[id]?.locked || localStorage.getItem(`nx-${me}-hide-previews`) !== 'false' || uiPref().preview ? 'New message · Open NEXORA to view' : (c.last || 'New message')});
+      if (notify && !pushOn && document.hidden && c.unread && c.ts > (lastSeenTs[id] || 0) && !prefs[id]?.muted && !prefs[id]?.hidden) showNote(users[id]?.name || 'NEXORA', {body:prefs[id]?.locked || localStorage.getItem(`nx-${me}-hide-previews`) !== 'false' || uiPref().preview ? 'New message · Open NEXORA to view' : (c.last || 'New message')});
       lastSeenTs[id] = c.ts;
     }
     renderList(); markRead(); saveCache();
@@ -1327,13 +1331,14 @@ function openChat(id) {
   if (unlockedId !== id) unlockedId = null;
   if (cid) D.remove(R(`chats/${cid}/typing/${me}`));
   subs.forEach(off => off());
-  peer = id; cid = [me, id].sort().join('_'); msgs = []; peerRead = 0; peerTyping = false; selected = null; msgLimit = 100;
+  peer = id; cid = [me, id].sort().join('_'); msgs = []; peerRead = 0; peerDelivered = 0; peerTyping = false; selected = null; msgLimit = 100;
   watch(id); clearMode(); $('msgs').replaceChildren(); $('text').value = localStorage.getItem(`nx-${me}-draft-${id}`) || ''; $('search').value = '';
   $('app').classList.add('open'); $('none').hidden = true; $('chat').hidden = false;
   const fail = e => toast(e.message);
   subs = [
     D.onValue(R(`chats/${cid}/messages`), (chat => s => sync(s, chat, id))(cid), fail),
     D.onValue(R(`chats/${cid}/read/${id}`), s => { peerRead = s.val() || 0; renderMsgs(); }, fail),
+    D.onValue(R(`chats/${cid}/delivered/${id}`), s => { peerDelivered = s.val() || 0; renderMsgs(); }, fail),
     D.onValue(R(`chats/${cid}/typing/${id}`), s => { peerTyping = !!s.val(); renderHead(); }, fail)
   ];
   D.onDisconnect(R(`chats/${cid}/typing/${me}`)).remove();
@@ -1419,7 +1424,7 @@ function bubble(m) {
     !m.deleted && translated.has(m.id) && translationBox(m),
     reactions && el('div', {textContent:reactions}),
     el('small', {textContent:(m.expires ? '⏳ ' : '') + (m.pinned ? '📌 ' : '') + (m.edited ? 'edited ' : '') + new Date(m.ts || Date.now()).toLocaleTimeString([], {hour:'2-digit', minute:'2-digit'})},
-      mine && el('span', {className:'tick' + (peerRead >= m.ts ? ' seen' : ''), title:peerRead >= m.ts ? 'Read' : 'Sent', textContent:peerRead >= m.ts ? '✓✓' : '✓'})),
+      mine && el('span', {className:'tick' + (peerRead >= m.ts ? ' seen' : ''), title:peerRead >= m.ts ? 'Read' : peerDelivered >= m.ts ? 'Delivered' : 'Sent', textContent:Math.max(peerRead, peerDelivered) >= m.ts ? '✓✓' : '✓'})),
     acts);
 }
 
@@ -1819,7 +1824,7 @@ async function dial(video) {
   } catch (e) { if (call === c) { hangup(created); toast('Could not call. User may be busy, or microphone/camera is blocked.'); } }
 }
 /* Push notification (FCM) */
-const VAPID_KEY = 'PASTE_YOUR_VAPID_PUBLIC_KEY';
+const VAPID_KEY = 'BHm4ISwLCT3MK_4oADBKavlLBkzLLe7Fu3Ofynvtj4shsMyoIFaNlpXjkhUX-SAiV7Ld4Vp9-xVQLfhjJIr0sLs';
 let pushOn;
 async function setupPush(uid) {
   if (pushOn === uid || VAPID_KEY.startsWith('PASTE') || !('Notification' in window) || !navigator.serviceWorker) return;
@@ -3205,7 +3210,7 @@ html #app #msgs .msg{border-radius:18px 18px 18px 5px!important;padding:9px 13px
 html #app #msgs .msg.me{border-radius:18px 18px 5px 18px!important;box-shadow:0 4px 14px color-mix(in srgb,var(--a) 28%,transparent)!important}
 #app #msgs .msg small{display:block;text-align:right;font-size:10.5px;color:inherit;opacity:.75}
 #app #msgs .msg .tick{margin-left:4px}
-#app #msgs .msg .tick.seen{color:#5ee7ff}
+#app #msgs .msg .tick.seen{color:#34b7f1}
 #app #msgs .msg .quote{border-left:3px solid var(--b);background:#0000002b;border-radius:10px;padding:6px 9px;margin-bottom:5px;font-size:12.5px}
 #app #msgs .acts{display:flex;flex-wrap:wrap;gap:5px;margin-top:8px}
 #app #msgs .acts button{padding:6px 11px;border-radius:99px;font-size:12px;background:var(--solid)!important;color:var(--text);border:1px solid var(--line);box-shadow:none}

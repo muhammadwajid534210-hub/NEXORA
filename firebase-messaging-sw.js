@@ -1,3 +1,17 @@
+// Ye dono listeners Firebase se PEHLE hone chahiye
+self.addEventListener('push', e => {
+  const ack = e.data?.json()?.data?.ack; // phone tak pohanch gaya: double tick
+  if (ack) e.waitUntil(fetch(ack, {method: 'POST', mode: 'no-cors'}).catch(() => {}));
+});
+self.addEventListener('notificationclick', e => {
+  e.stopImmediatePropagation();
+  e.notification.close();
+  const app = new URL('./', self.location).href;
+  e.waitUntil(clients.matchAll({type: 'window', includeUncontrolled: true}).then(list => {
+    const open = list.find(c => c.url.startsWith(app));
+    return open ? open.focus() : clients.openWindow(app);
+  }));
+});
 importScripts('https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js');
 importScripts('https://www.gstatic.com/firebasejs/10.12.2/firebase-messaging-compat.js');
 firebase.initializeApp({
