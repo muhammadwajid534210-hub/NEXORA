@@ -1861,7 +1861,8 @@ const sync=()=>{
   $('micBtn').classList.toggle('off',$('micBtn').textContent==='Unmute');
   $('camBtn').classList.toggle('off',$('camBtn').textContent==='Camera on');
 };
-new MutationObserver(sync).observe(box,{attributes:true,childList:true,subtree:true,characterData:true});
+const mo=new MutationObserver(()=>{sync();mo.takeRecords();}); /* apni tabdeeli se dobara na chale */
+mo.observe(box,{attributes:true,childList:true,subtree:true,characterData:true});
 }
 $('histBtn').onclick = safe(async () => {
   const rows = loadHistLocal().slice().reverse().slice(0,50);
