@@ -779,7 +779,6 @@ input[type=checkbox]{accent-color:var(--a)}
 </section>
 
 <button type="button" id="nxJump" hidden>Latest messages</button>
-<div id="nxQuick"></div>
 <div class="bar compose">
 <details class="menu up compose-menu"><summary aria-label="Attachments and tools" class="ic" title="Attach, emoji and more"><svg aria-hidden="true" class="i" viewbox="0 0 24 24"><path d="M12 5v14M5 12h14"></path></svg></summary><div class="compose-pop"><div class="pop-title">Write</div><label class="nx-lang">Convert to <select id="nxLang" aria-label="Convert language" title="Language"><option value="en">English</option><option value="ur">Urdu</option><option value="roman">Roman Urdu</option><option value="pa">Punjabi</option><option value="ar">Arabic</option><option value="hi">Hindi</option><option value="zh-CN">Chinese</option><option value="es">Spanish</option><option value="fr">French</option><option value="de">German</option><option value="tr">Turkish</option><option value="fa">Persian</option><option value="ps">Pashto</option><option value="ru">Russian</option></select></label><button aria-label="Convert draft" class="pop-item" id="nxEnglishBtn" title="AI convert" type="button"><span class="pop-ico doc">A✦</span><span>Convert my draft</span></button><button type="button" id="nxKeyboardToggle" class="pop-item" aria-label="Typing tools" title="Typing tools"><span class="pop-ico doc">▦</span><span>Typing tools</span></button><div class="pop-title">Share with your chat</div><button type="button" id="nxDraw" class="pop-item"><span class="pop-ico photo">✎</span><span>Draw a sketch</span></button><button id="attach" class="pop-item"><span class="pop-ico doc">▤</span><span>Document</span></button><button id="attachPhoto" class="pop-item"><span class="pop-ico photo">▧</span><span>Photos & videos</span></button><button id="attachAudio" class="pop-item"><span class="pop-ico audio">♫</span><span>Audio file</span></button><button id="attachCamera" class="pop-item"><span class="pop-ico camera">◉</span><span>Take photo</span></button><button id="shareLocation" class="pop-item"><span class="pop-ico location">⌖</span><span>Location</span></button><button id="shareContact" class="pop-item"><span class="pop-ico contact">♙</span><span>Contact</span></button><div class="pop-divider"></div><button id="emojiBtn" class="pop-item"><span class="pop-ico emoji">☺</span><span>Emoji</span></button><button id="later" class="pop-item"><span class="pop-ico schedule">◷</span><span>Send later</span></button><button id="unlater" class="pop-item"><span class="pop-ico cancel-s">×</span><span>Cancel scheduled messages</span></button><label class="pop-language">Voice typing language<select id="lang"><option value="ur-PK">اردو</option><option value="en-US">English</option><option value="ar-SA">العربية</option><option value="hi-IN">हिन्दी</option></select></label></div></details>
 <input hidden="" id="fileIn" type="file"/><input hidden id="photoIn" type="file" accept="image/*,video/*"/><input hidden id="audioIn" type="file" accept="audio/*"/><input hidden id="cameraIn" type="file" accept="image/*" capture="environment"/><textarea id="text" maxlength="4000" placeholder="Type a message"></textarea>
@@ -791,7 +790,6 @@ input[type=checkbox]{accent-color:var(--a)}
 <dialog id="profile"><form method="dialog" style="display:grid;gap:10px"><b>Your profile</b><input id="pName" maxlength="40" placeholder="Display name"/><input id="pPhone" placeholder="My mobile number (03001234567)" type="tel"/><label>Profile photo <input accept="image/*" id="pPhoto" type="file"/></label><label><input id="pNotify" style="width:auto" type="checkbox"/> Desktop notifications while this tab is open</label><button id="testNotify" type="button">Test notification</button><button id="folderBtn" type="button">Auto-save received files</button><button id="nxProGear" type="button">Advanced settings</button><details id="nxDataWrap"><summary>Chats and backup</summary><div id="nxData"></div></details><div class="nx-colors" role="group" aria-label="App colour"><button type="button" data-color="#6d5efc" aria-label="Violet" style="background:#6d5efc"></button><button type="button" data-color="#2563eb" aria-label="Blue" style="background:#2563eb"></button><button type="button" data-color="#0f766e" aria-label="Teal" style="background:#0f766e"></button><button type="button" data-color="#d6336c" aria-label="Rose" style="background:#d6336c"></button><button type="button" data-color="#c2540a" aria-label="Orange" style="background:#c2540a"></button></div><details id="nxExtras"><summary>Chat extras</summary><div class="nx-acc">
 <label>Chat wallpaper <select id="nxWall"><option value="">Default</option><option value="dots">Dots</option><option value="grid">Grid</option><option value="ocean">Ocean</option><option value="dusk">Dusk</option></select></label>
 <label class="nx-show"><input type="checkbox" id="nxBlur"/> Blur the screen when I switch away</label>
-<label>Quick replies (one per line)<textarea id="nxQuickEdit" rows="4" maxlength="600"></textarea></label>
 <button id="clearAllHistory" type="button">Clear all history (only for me)</button><button type="button" id="nxExportChat">Export open chat as text</button>
 <small id="nxStorage"></small></div></details><details id="nxAccount"><summary>Account and security</summary><div class="nx-acc"><button type="button" id="nxPwBtn">Change password</button><button type="button" data-legal="privacy">Privacy Policy</button><button type="button" data-legal="terms">Terms of Use</button><button type="button" id="nxDelBtn" class="nx-danger">Delete account</button></div></details><button class="go" value="save">Save profile</button><button value="x">Close</button><button class="out" type="button">Log out</button></form></dialog>
 <dialog id="forward"><b>Forward to</b><div id="forwardList"></div><form method="dialog"><button>Cancel</button></form></dialog>
@@ -968,10 +966,6 @@ $('nxBlur').onchange = () => put('blur', $('nxBlur').checked ? '1' : '');
 const veil = on => document.body.classList.toggle('nx-veil', on && $('nxBlur').checked);
 addEventListener('blur', () => veil(true)); addEventListener('focus', () => veil(false));
 document.addEventListener('visibilitychange', () => veil(document.hidden));
-const chips = () => $('nxQuick').replaceChildren(...$('nxQuickEdit').value.split('\n').map(t => t.trim()).filter(Boolean).slice(0, 8).map(t =>
-  el('button', {type:'button', textContent:t, onclick:() => { const box = $('text'); box.value = (box.value ? box.value + ' ' : '') + t; box.dispatchEvent(new Event('input')); box.focus(); }})));
-$('nxQuickEdit').value = get('quick', 'On my way\nOkay, thanks\nI will call you later'); chips();
-$('nxQuickEdit').oninput = () => { put('quick', $('nxQuickEdit').value); chips(); };
 const list = $('msgs');
 list.addEventListener('scroll', () => $('nxJump').hidden = list.scrollHeight - list.scrollTop - list.clientHeight < 200);
 $('nxJump').onclick = () => list.scrollTo({top:list.scrollHeight, behavior:'smooth'});
@@ -2480,7 +2474,7 @@ dialog{border-radius:24px!important;box-shadow:0 24px 70px #0007,0 0 0 1px color
 </style>
 <dialog id="nxSettings"><header><button type="button" data-go="close" aria-label="Back">‹</button><b>Settings</b></header>
 <button type="button" data-go="profile" class="nx-me"><span id="nxMeAv"></span><b id="nxMeName"></b><small>Edit profile</small></button>
-<button type="button" data-go="account"><b>Account</b><small>Change password, delete account</small></button><button type="button" data-go="privacy"><b>Privacy</b><small>App lock and private data</small></button><button type="button" data-go="chats"><b>Chats</b><small>Wallpaper, quick replies, export</small></button><button type="button" data-go="backup"><b>Storage and backup</b><small>Chat backup and restore</small></button><button type="button" data-go="look"><b>Appearance and notifications</b><small>Theme, text size, alerts</small></button><button type="button" data-go="help"><b>Help and policies</b><small>Privacy Policy and Terms</small></button><button type="button" data-go="invite"><b>Invite a friend</b><small>Share the NEXORA link</small></button></dialog>
+<button type="button" data-go="account"><b>Account</b><small>Change password, delete account</small></button><button type="button" data-go="privacy"><b>Privacy</b><small>App lock and private data</small></button><button type="button" data-go="chats"><b>Chats</b><small>Wallpaper and export</small></button><button type="button" data-go="backup"><b>Storage and backup</b><small>Chat backup and restore</small></button><button type="button" data-go="look"><b>Appearance and notifications</b><small>Theme, text size, alerts</small></button><button type="button" data-go="help"><b>Help and policies</b><small>Privacy Policy and Terms</small></button><button type="button" data-go="invite"><b>Invite a friend</b><small>Share the NEXORA link</small></button></dialog>
 <style>
 .nx-title{font-size:20px;letter-spacing:.02em}
 #app .head #theme,#app .head #myAv,#app .head #myName,aside>.head>:not(.nx-title,.nx-more){display:none!important}
@@ -2983,10 +2977,10 @@ async function update(){
   const chat=all.slice(-12).map(x=>(x.classList.contains('me')?'Me: ':'Them: ')+clean(x)).join('\n');
   if(chat===last)return;
   last=chat;const id=++run;
-  show(mix(t,local(t)));
+  show([]);
   if(!get())return;
-  try{const a=await ai(chat);if(id===run&&a.length)show(mix(t,a))}
-  catch(e){if(id===run)show(mix(t,local(t)),'⚠️ AI error '+e.message)}
+  try{const a=await ai(chat);if(id===run&&a.length)show(a)}
+  catch(e){if(id===run)show([],'⚠️ AI error '+e.message)}
 }
 new MutationObserver(()=>{clearTimeout(timer);timer=setTimeout(update,500)}).observe(msgs,{childList:true,subtree:true});
 })();
