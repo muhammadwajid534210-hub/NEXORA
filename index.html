@@ -751,7 +751,7 @@ input[type=checkbox]{accent-color:var(--a)}
 <div class="bar"><input id="filter" placeholder="Search chats"/><button aria-label="Add from phone contacts" class="ic" id="pick" title="Add from phone contacts" type="button"><svg aria-hidden="true" class="i" viewbox="0 0 24 24"><path d="M12 4a4 4 0 1 0 0 8 4 4 0 0 0 0-8M4 21a8 8 0 0 1 16 0"></path></svg></button></div>
 <nav aria-label="Conversation filters" class="nx-filters"><button class="active" data-filter="all" type="button">All chats</button><button data-filter="unread" type="button">Unread</button><button data-filter="starred" type="button">Starred</button></nav>
 <div class="nx-list-label"><span>MESSAGES</span><span id="nxCount">0 conversations</span><button type="button" id="archBtn">Archived</button></div>
-<button type="button" id="nxAutoBtn" aria-pressed="false">Auto reply: Off</button><button type="button" id="nxOrbitBtn" aria-pressed="false">Orbit view</button><div id="nxOrbit" hidden></div><div id="list"></div><details class="nx-tools"><summary>Tools</summary><section class="nx-suite"><div class="nx-suite-grid"><button class="nx-daily" data-suite="today" type="button">☀ <span>Daily Hub</span></button><button data-suite="ai" type="button">✦ <span>AI Desk</span></button><button data-suite="vault" type="button">▣ <span>Memory Vault</span></button><button data-suite="translate" type="button">文 <span>Translate</span></button><button data-suite="voice" type="button">◖ <span>Voice Lab</span></button><button data-suite="spaces" type="button">◈ <span>Communities</span></button><button data-suite="privacy" type="button">⌑ <span>Privacy</span></button></div></section>
+<button type="button" id="nxAutoBtn" aria-pressed="false">Auto reply: Off</button><button type="button" id="nxOrbitBtn" aria-pressed="false">Orbit view</button><div id="nxOrbit" hidden></div><div id="list"></div><details class="nx-tools"><summary>Tools</summary><section class="nx-suite"><div class="nx-suite-grid"><button class="nx-daily" data-suite="today" type="button">☀ <span>Daily Hub</span></button><button data-suite="ai" type="button" hidden>✦ <span>AI Desk</span></button><button data-suite="vault" type="button">▣ <span>Memory Vault</span></button><button data-suite="translate" type="button" hidden>文 <span>Translate</span></button><button data-suite="voice" type="button">◖ <span>Voice Lab</span></button><button data-suite="spaces" type="button" hidden>◈ <span>Communities</span></button><button data-suite="privacy" type="button">⌑ <span>Privacy</span></button></div></section>
 </details><div class="nx-credit">Developed by Wajid</div>
 <nav class="nx-tabs" aria-label="Main"><button type="button" data-tab="chats" aria-current="page">Chats</button><button type="button" data-tab="calls">Calls</button><button type="button" data-tab="tools">Tools</button><button type="button" data-tab="profile">Settings</button></nav>
 </aside>
@@ -784,7 +784,7 @@ input[type=checkbox]{accent-color:var(--a)}
 
 <button type="button" id="nxJump" hidden>Latest messages</button>
 <div class="bar compose">
-<details class="menu up compose-menu"><summary aria-label="Attachments and tools" class="ic" title="Attach, emoji and more"><svg aria-hidden="true" class="i" viewbox="0 0 24 24"><path d="M12 5v14M5 12h14"></path></svg></summary><div class="compose-pop"><div class="pop-title">Write</div><label class="nx-lang">Convert to <select id="nxLang" aria-label="Convert language" title="Language"><option value="en">English</option><option value="ur">Urdu</option><option value="roman">Roman Urdu</option><option value="pa">Punjabi</option><option value="ar">Arabic</option><option value="hi">Hindi</option><option value="zh-CN">Chinese</option><option value="es">Spanish</option><option value="fr">French</option><option value="de">German</option><option value="tr">Turkish</option><option value="fa">Persian</option><option value="ps">Pashto</option><option value="ru">Russian</option></select></label><button aria-label="Convert draft" class="pop-item" id="nxEnglishBtn" title="AI convert" type="button"><span class="pop-ico doc">A✦</span><span>Convert my draft</span></button><button type="button" id="nxKeyboardToggle" class="pop-item" aria-label="Typing tools" title="Typing tools"><span class="pop-ico doc">▦</span><span>Typing tools</span></button><div class="pop-title">Share with your chat</div><button type="button" id="nxDraw" class="pop-item"><span class="pop-ico photo">✎</span><span>Draw a sketch</span></button><button id="attach" class="pop-item"><span class="pop-ico doc">▤</span><span>Document</span></button><button id="attachPhoto" class="pop-item"><span class="pop-ico photo">▧</span><span>Photos & videos</span></button><button id="attachAudio" class="pop-item"><span class="pop-ico audio">♫</span><span>Audio file</span></button><button id="attachCamera" class="pop-item"><span class="pop-ico camera">◉</span><span>Take photo</span></button><button id="shareLocation" class="pop-item"><span class="pop-ico location">⌖</span><span>Location</span></button><button id="shareContact" class="pop-item"><span class="pop-ico contact">♙</span><span>Contact</span></button><div class="pop-divider"></div><button id="emojiBtn" class="pop-item"><span class="pop-ico emoji">☺</span><span>Emoji</span></button><button id="later" class="pop-item"><span class="pop-ico schedule">◷</span><span>Send later</span></button><button id="unlater" class="pop-item"><span class="pop-ico cancel-s">×</span><span>Cancel scheduled messages</span></button><label class="pop-language">Voice typing language<select id="lang"><option value="ur-PK">اردو</option><option value="en-US">English</option><option value="ar-SA">العربية</option><option value="hi-IN">हिन्दी</option></select></label></div></details>
+<details class="menu up compose-menu"><summary aria-label="Attachments and tools" class="ic" title="Attach, emoji and more"><svg aria-hidden="true" class="i" viewbox="0 0 24 24"><path d="M12 5v14M5 12h14"></path></svg></summary><div class="compose-pop"><div class="pop-title">Write</div><label class="nx-lang">Convert to <select id="nxLang" aria-label="Convert language" title="Language"><option value="en">English</option><option value="ur">Urdu</option><option value="roman">Roman Urdu</option><option value="pa">Punjabi</option><option value="ar">Arabic</option><option value="hi">Hindi</option><option value="zh-CN">Chinese</option><option value="es">Spanish</option><option value="fr">French</option><option value="de">German</option><option value="tr">Turkish</option><option value="fa">Persian</option><option value="ps">Pashto</option><option value="ru">Russian</option></select></label><button aria-label="Convert draft" class="pop-item" id="nxEnglishBtn" title="AI convert" type="button"><span class="pop-ico doc">A✦</span><span>Convert my draft</span></button><button type="button" id="nxKeyboardToggle" class="pop-item" aria-label="Typing tools" title="Typing tools"><span class="pop-ico doc">▦</span><span>Typing tools</span></button><div class="pop-title">Share with your chat</div><button type="button" id="nxDraw" class="pop-item"><span class="pop-ico photo">✎</span><span>Draw a sketch</span></button><button id="attach" class="pop-item"><span class="pop-ico doc">▤</span><span>Document</span></button><button id="attachPhoto" class="pop-item"><span class="pop-ico photo">▧</span><span>Photos & videos</span></button><button id="attachAudio" class="pop-item"><span class="pop-ico audio">♫</span><span>Audio file</span></button><button id="attachCamera" class="pop-item"><span class="pop-ico camera">◉</span><span>Take photo</span></button><button id="shareLocation" class="pop-item"><span class="pop-ico location">⌖</span><span>Location</span></button><button type="button" id="nxPoll" class="pop-item"><span class="pop-ico doc">📊</span><span>Poll</span></button><button id="shareContact" class="pop-item"><span class="pop-ico contact">♙</span><span>Contact</span></button><div class="pop-divider"></div><button id="emojiBtn" class="pop-item"><span class="pop-ico emoji">☺</span><span>Emoji</span></button><button id="later" class="pop-item"><span class="pop-ico schedule">◷</span><span>Send later</span></button><button id="unlater" class="pop-item"><span class="pop-ico cancel-s">×</span><span>Cancel scheduled messages</span></button><label class="pop-language">Voice typing language<select id="lang"><option value="ur-PK">اردو</option><option value="en-US">English</option><option value="ar-SA">العربية</option><option value="hi-IN">हिन्दी</option></select></label></div></details>
 <input hidden="" id="fileIn" type="file"/><input hidden id="photoIn" type="file" accept="image/*,video/*"/><input hidden id="audioIn" type="file" accept="audio/*"/><input hidden id="cameraIn" type="file" accept="image/*" capture="environment"/><textarea id="text" maxlength="4000" placeholder="Type a message"></textarea>
 <button aria-label="Voice typing" class="ic" id="dictate" title="Voice typing" type="button"><svg aria-hidden="true" class="i" viewbox="0 0 24 24"><path d="M3 6h18v12H3zM7 10h.01M11 10h.01M15 10h.01M8 14h8"></path></svg></button><button aria-label="Voice message" class="ic" id="voice" title="Voice message" type="button"><svg aria-hidden="true" class="i" viewbox="0 0 24 24"><path d="M9 6a3 3 0 0 1 6 0v5a3 3 0 0 1-6 0zM5 11a7 7 0 0 0 14 0M12 18v3"></path></svg></button><button aria-label="Send" class="ic go" id="send" title="Send" type="button"><svg aria-hidden="true" class="i" viewbox="0 0 24 24"><path d="M4 4l17 8-17 8 3-8zM7 12h14"></path></svg></button>
 </div>
@@ -1151,7 +1151,7 @@ function askPin() {
       } else if (h !== prefs.chatPin) { msg.textContent = 'Incorrect PIN'; a.value = ''; return; }
       close(true);
     };
-    d.append(el('h3', {textContent:fresh ? 'Chat PIN banayen' : '🔒 Chat PIN'}), a, ...(fresh ? [b] : []), msg,
+    d.append(el('h3', {textContent:fresh ? 'Create a chat PIN' : '🔒 Chat PIN'}), a, ...(fresh ? [b] : []), msg,
       el('button', {type:'button', textContent:'OK', onclick:safe(submit)}), el('button', {type:'button', textContent:'Cancel', onclick:() => close(false)}));
     d.oncancel = () => close(false);
     d.onkeydown = e => { e.stopPropagation(); if (e.key === 'Enter' && e.target.tagName === 'INPUT') { e.preventDefault(); safe(submit)(); } };
@@ -1262,6 +1262,17 @@ function sync(snap, chat, id) {
   syncing = syncing.then(async () => {
     const all = new Map((await loadLocal(chat)).map(m => [m.id, m]));
     for (const [ref, m] of incoming) {
+      if (m.target) {
+        if (m.from === me) continue;
+        const t = all.get(m.target);
+        if (t) {
+          if ('emoji' in m) { const rx = {...t.reactions}; if (m.emoji) rx[m.from] = m.emoji; else delete rx[m.from]; t.reactions = rx; }
+          if ('pin' in m) t.pinned = m.pin;
+          if ('vote' in m) t.votes = {...t.votes, [m.from]:m.vote};
+          await saveLocal(chat, t);
+        }
+        D.remove(ref).catch(e => console.warn(e)); continue;
+      }
       const prev = all.get(m.id);
       if (!prev && m.from !== me && m.relay && !m.auto && !m.deleted && !m.edited && m.text && m.ts > Date.now() + clockOffset - 120000) setTimeout(() => autoReply(id, m.text), 1500);
       if (prev?.from && m.from !== prev.from) continue; // doosra user aap ka message overwrite na kar sake
@@ -1288,6 +1299,8 @@ $('pins').onclick = () => {
   d.oncancel = () => d.remove(); document.body.append(d); d.showModal();
 };
 const patchLocal = async (m, patch) => { Object.assign(m, patch); await saveLocal(cid, m); };
+// Reactions, pins and votes travel as small relay events, so both people see them
+const share = (m, ev) => { D.set(D.push(R(`chats/${cid}/messages`)), {from:me, relay:true, text:'', target:m.id, ts:now(), ...ev}).catch(e => toast(e.message)); };
 function openChat(id) {
   if ((prefs[id]?.locked || prefs[id]?.hidden) && unlockedId !== id) { safe(async () => { if (await askPin()) { unlockedId = id; openChat(id); } })(); return; }
   if (unlockedId !== id) unlockedId = null;
@@ -1366,13 +1379,13 @@ function bubble(m) {
   const mine = m.from === me, path = `chats/${cid}/messages/${m.id}`;
   const act = (label, fn) => el('button', {textContent:label, onclick:safe(async e => { e.stopPropagation(); selected = null; await fn(); renderMsgs(); })});
   const acts = selected === m.id && !m.deleted && el('div', {className:'acts'},
-    ...['👍','❤️','😂','😮','😢'].map(r => act(r, () => patchLocal(m, {reactions:m.reactions?.[me] === r ? {} : {[me]:r}}))),
+    ...['👍','❤️','😂','😮','😢'].map(r => act(r, async () => { const rx = {...m.reactions}; if (rx[me] === r) delete rx[me]; else rx[me] = r; await patchLocal(m, {reactions:rx}); share(m, {emoji:rx[me] || ''}); })),
     act('Reply', () => setMode('reply', m)),
     act('Copy', async () => { await navigator.clipboard.writeText(m.text); toast('Copied'); }),
     act('Forward', () => pickForward(m)),
     m.text && act('🌐 Translate', () => translateMsg(m)),
     act('🔊 Listen', () => { speechSynthesis.cancel(); const u = new SpeechSynthesisUtterance(m.text); u.lang = /[\u0600-\u06FF]/.test(m.text) ? 'ur-PK' : 'en-US'; speechSynthesis.speak(u); }),
-    act(m.pinned ? 'Unpin' : 'Pin', () => patchLocal(m, {pinned:!m.pinned})),
+    act(m.pinned ? 'Unpin' : 'Pin', async () => { await patchLocal(m, {pinned:!m.pinned}); share(m, {pin:m.pinned}); }),
     mine && act('Edit', () => setMode('edit', m)),
     mine && act('Delete', () => setMode('delete', m)));
   const reactions = Object.values(m.reactions || {}).join(' ');
@@ -1381,6 +1394,7 @@ function bubble(m) {
     m.reply && el('div', {className:'quote', textContent:m.reply}),
     media(m),
     m.deleted ? el('span', {textContent:'🚫 Message deleted'}) : rich(m.text),
+    !m.deleted && Array.isArray(m.poll) && el('div', {className:'nx-poll'}, ...m.poll.map((o, i) => act(`${m.votes?.[me] === i ? '✅' : '⚪'} ${o}  (${Object.values(m.votes || {}).filter(v => v === i).length})`, async () => { await patchLocal(m, {votes:{...m.votes, [me]:i}}); share(m, {vote:i}); }))),
     !m.deleted && translated.has(m.id) && translationBox(m),
     reactions && el('div', {textContent:reactions}),
     el('small', {textContent:(m.expires ? '⏳ ' : '') + (m.pinned ? '📌 ' : '') + (m.edited ? 'edited ' : '') + new Date(m.ts || Date.now()).toLocaleTimeString([], {hour:'2-digit', minute:'2-digit'})},
@@ -1648,7 +1662,13 @@ async function sendFile(blob, name, to) {
     return;
   }
   // Compatibility mode for projects where Firebase Storage is not configured yet.
-  if (blob.size > 700000) return toast('Configure storageBucket and Firebase Storage Rules to send files over 700 KB.');
+  if (blob.size > 700000 && /^image\/(jpeg|png|webp)$/.test(blob.type)) {
+    const img = await createImageBitmap(blob), k = Math.min(1, 1280 / Math.max(img.width, img.height));
+    const c = el('canvas', {width:Math.round(img.width * k), height:Math.round(img.height * k)}), g = c.getContext('2d');
+    g.fillStyle = '#fff'; g.fillRect(0, 0, c.width, c.height); g.drawImage(img, 0, 0, c.width, c.height);
+    blob = await new Promise(done => c.toBlob(done, 'image/jpeg', .72));
+  }
+  if (blob.size > 700000) return toast('This file is too large. Please choose one under 700 KB.');
   await deliver(to, safeName, {file:{name:safeName, type:blob.type, size:blob.size, data:await readURL(blob)}});
 }
 $('attach').onclick = () => $('fileIn').click();
@@ -1657,6 +1677,21 @@ $('attachAudio').onclick = () => $('audioIn').click();
 $('attachCamera').onclick = () => $('cameraIn').click();
 for (const id of ['photoIn','audioIn','cameraIn']) $(id).onchange = safe(async () => { const f = $(id).files[0]; $(id).value = ''; if (f) await sendFile(f, f.name, peer); });
 $('shareLocation').onclick = () => { if (!navigator.geolocation) return toast('Location sharing is not supported here'); navigator.geolocation.getCurrentPosition(pos => { $('text').value = `📍 My location: https://maps.google.com/?q=${pos.coords.latitude},${pos.coords.longitude}`; $('text').focus(); document.querySelector('.compose-menu').open = false; toast('Location link added. Press Send to share.'); }, () => toast('Location permission denied or unavailable.')); };
+$('dictate').onclick = () => {
+  const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+  if (!SR) return toast('Voice typing is not supported in this browser');
+  const r = new SR(); r.lang = $('lang').value;
+  r.onresult = e => { $('text').value = ($('text').value + ' ' + e.results[0][0].transcript).trim(); $('text').dispatchEvent(new Event('input', {bubbles:true})); };
+  r.onerror = e => toast('Voice error: ' + e.error); r.start(); toast('Listening…');
+};
+$('nxPoll').onclick = safe(async () => {
+  document.querySelector('.compose-menu').open = false;
+  if (!peer || blocked[peer]) return;
+  const q = prompt('Poll question'); if (!q?.trim()) return;
+  const poll = (prompt('Options, separated by commas') || '').split(/[,،]/).map(s => s.trim()).filter(Boolean).slice(0, 6);
+  if (poll.length < 2) return toast('Add at least 2 options');
+  await deliver(peer, '📊 ' + q.trim().slice(0, 300), {poll});
+});
 $('shareContact').onclick = () => { const name = prompt('Contact name'); if (!name) return; const phone = prompt('Phone number or email'); if (!phone) return; $('text').value = `👤 Contact: ${name}\n☎ ${phone}`; $('text').focus(); document.querySelector('.compose-menu').open = false; toast('Contact card added. Press Send to share.'); };
 $('fileIn').onchange = safe(async () => { const f = $('fileIn').files[0]; $('fileIn').value = ''; if (f) await sendFile(f, f.name, peer); });
 let rec, recStarting = false;
@@ -1708,7 +1743,9 @@ $('report').onclick = safe(async () => {
 });
 
 /* WebRTC calls. Add a TURN server here for restrictive networks. */
-const ICE = {iceServers:[{urls:'stun:stun.l.google.com:19302'}]};
+// Add TURN server details here so calls also work on strict mobile networks
+const TURN = {urls:'', username:'', credential:''};
+const ICE = {iceServers:[{urls:'stun:stun.l.google.com:19302'}, ...(TURN.urls ? [TURN] : [])]};
 let call;
 async function setup(c) {
   c.stream = await navigator.mediaDevices.getUserMedia({audio:true, video:c.video});
@@ -2105,7 +2142,7 @@ const openSuite = (kind) => {
     suiteBody.append(panel('Conversation intelligence','Local helper: it works on the messages already loaded in this chat. No AI server or external upload is used.',
       el('p',{className:'nx-hint',textContent:peer?`Active conversation: ${users[peer]?.name||'Contact'}`:'Open a chat to use conversation tools.'}),
       el('div',{className:'nx-actions'},action('Summarize chat',()=>{out.textContent=summarize();}),action('Find action items',()=>{const t=summarize();const lines=t.split('\n').filter(x=>/\b(todo|please|need to|will |must |deadline|send |share |confirm|remind)\b/i.test(x));out.textContent=lines.length?lines.join('\n'):'No obvious action items found in recent text.';}),action('Suggest a reply',()=>{const last=source().filter(m=>m.from!==me).at(-1)?.text||'';out.textContent=last?`Possible reply:\n“Thanks for letting me know. I’ll review this and get back to you shortly.”\n\nContext: ${last.slice(0,240)}`:'Open a conversation with a received message first.';}),action('Read latest aloud',()=>{const t=source().at(-1)?.text;if(!t)return toast('No text message to read');speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(t);u.lang=/[\u0600-\u06FF]/.test(t)?'ur-PK':'en-US';speechSynthesis.speak(u);})),out));
-    suiteBody.append(panel('AI connection status','This version includes private, local smart tools—not a connected generative AI model. A real NEXORA AI needs a secured backend and provider key; never place secret API keys in this HTML.'));
+    suiteBody.append(panel('Want AI answers?','Open NEXORA AI from the chat list and add your AI key.'));
   }
   if(kind==='vault'){
     const keyName=`nx-${me}-vault-v1`, saltName=`nx-${me}-vault-salt-v1`;
@@ -2167,13 +2204,10 @@ const openSuite = (kind) => {
     clearLocal.classList.add('nx-danger');
     const signOut=action('Sign out of this device',async()=>{if(!confirm('Sign out of NEXORA on this device?'))return;await A.signOut(auth);location.reload();});
     suiteBody.append(
-      panel('Phase 2 capability status',
-        `Cloud media uploads: ${storageEnabled ? 'Firebase Storage configured in this HTML; Storage Rules still need deployment and testing.' : 'Not enabled yet — add your Firebase Storage bucket in FIREBASE_CONFIG.'} End-to-end encryption, group conversations/calls, background push, and shared stories/channels still require backend and service-worker deployment; they are not enabled by this HTML update.`,
-        el('p',{className:'nx-hint',textContent:'Do not treat ordinary Firebase transport or Storage download URLs as end-to-end encryption.'})),
       panel('Your privacy at a glance','These controls describe this browser and the current Firebase-backed app. They are not a third-party security certification.',status,el('div',{className:'nx-privacy-grid'},el('div',{className:'nx-privacy-item'},el('b',{textContent:'Account access'}),el('small',{textContent:'Firebase email/password authentication'})),el('div',{className:'nx-privacy-item'},el('b',{textContent:'Memory Vault'}),el('small',{textContent:'AES-GCM encrypted locally with your passphrase'})),el('div',{className:'nx-privacy-item'},el('b',{textContent:'Chat encryption'}),el('small',{textContent:'End-to-end encryption is not implemented'})),el('div',{className:'nx-privacy-item'},el('b',{textContent:'Communities'}),el('small',{textContent:'Drafts are local; shared membership is not implemented'})))),
       panel('Private display preferences','These preferences are saved only in this browser for this signed-in account.',toggle('Hide message previews','Notifications show “New message” instead of message content. This is the safer default.',hide),toggle('Reduce motion','Disable decorative transitions and animations.',motion),notification),
       panel('Your data and devices',`Found ${localCount} local NEXORA preference/tool-data entries for this account in this browser. Firebase messages and profile records are stored separately.`,el('div',{className:'nx-actions'},exportLocal,clearLocal,signOut)),
-      panel('Security boundaries','Important: do not treat these controls as proof of end-to-end security.',el('ul',{className:'nx-hint'},el('li',{textContent:'Chat messages and attachments are not end-to-end encrypted in this release. Firebase HTTPS transport and database rules do not provide E2EE.'}),el('li',{textContent:'Disappearing messages are a best-effort app feature; recipients may save, copy, screenshot or capture content before expiry.'}),el('li',{textContent:'The Memory Vault encrypts its local contents with AES-GCM. It is not synced, and losing the passphrase or browser storage can make entries unrecoverable.'}),el('li',{textContent:'Community drafts, Daily Hub notes and preferences are browser-local and are not backed up to Firebase.'}),el('li',{textContent:'Firebase web configuration is public client configuration. Database security rules—not secrecy of the web config—must enforce access.'}),el('li',{textContent:'The current rules allow signed-in users to read public profile records. This build no longer writes account email into that public profile node and removes the current user’s legacy email field at next sign-in; users who have not signed in since this update may still have an old email field until they do.'}),el('li',{textContent:'For production-grade privacy, the Firebase Realtime Database rules, file limits, account recovery, abuse controls and WebRTC signaling need an independent security audit.'})),el('div',{className:'nx-actions'},action('Review disappearing-message settings',()=>{if(!peer)return toast('Open a chat first');suite.close();$('ttl').focus();$('ttl').scrollIntoView({block:'center'});}),action('Open profile settings',()=>{suite.close();$('profileBtn').click();})))
+      panel('Security boundaries','Important: do not treat these controls as proof of end-to-end security.',el('ul',{className:'nx-hint'},...['Chats and attachments are not end-to-end encrypted.','People can still save or screenshot disappearing messages.','Memory Vault, notes and preferences stay in this browser only.'].map(t=>el('li',{textContent:t}))),el('div',{className:'nx-actions'},action('Review disappearing-message settings',()=>{if(!peer)return toast('Open a chat first');suite.close();$('ttl').focus();$('ttl').scrollIntoView({block:'center'});}),action('Open profile settings',()=>{suite.close();$('profileBtn').click();})))
     );
   }
   suite.showModal();
@@ -2859,7 +2893,7 @@ async function command(cmd){
     else if(o.action==='message'&&o.text)showCard(o.text,btn('Send ➤',()=>{if(who!==peer())return hideCard();put();sendBtn.click();}),btn('✏️ Edit',put));
     else if(o.action==='audio_call')showCard('Audio call '+who+'?',btn('📞 Call',click('callA')));
     else if(o.action==='video_call')showCard('Video call '+who+'?',btn('🎥 Call',click('callV')));
-    else if(o.action==='theme')showCard('Theme badlein?',btn('🌓 Badlein',click('theme')));
+    else if(o.action==='theme')showCard('Change theme?',btn('🌓 Change',click('theme')));
     else showCard(o.text||raw);
   }catch(e){if(id===run)showCard(e.message);}
 }
@@ -3231,16 +3265,17 @@ const menu=document.querySelector('#chat .menu > div');
 const media=make('button',{type:'button',textContent:'Media, links and files'});
 media.onclick=()=>{media.closest('details').open=false;gallery()};menu?.prepend(media);
 /* themes: one menu button, replaces the old emerald on/off toggle */
-const keys=['prism','royal','midnight','oled','rose'],names={prism:'Super Prism',royal:'Emerald gold',midnight:'Midnight',oled:'Black',rose:'Rose'};
+const keys=['promax','prism','royal','midnight','oled','rose'],names={promax:'Pro Max',prism:'Super Prism',royal:'Emerald gold',midnight:'Midnight',oled:'Black',rose:'Rose'};
 const box=document.querySelector('.nx-more > div');
 [...box?.querySelectorAll('button')||[]].find(b=>b.textContent.includes('Emerald gold theme'))?.remove();
 const theme=make('button',{type:'button'});let now;
-const apply=k=>{now=k;root.classList.toggle('nx-royal',k==='royal');if(k==='oled'||k==='rose'||k==='prism')root.dataset.nxt=k;else delete root.dataset.nxt;theme.textContent='Theme: '+names[k]};
+const apply=k=>{now=k;root.classList.toggle('nx-royal',k==='royal');if(k==='oled'||k==='rose'||k==='prism'||k==='promax')root.dataset.nxt=k;else delete root.dataset.nxt;theme.textContent='Theme: '+names[k]};
 let saved;try{saved=localStorage.getItem('nx-theme');if(!localStorage.getItem('nx-super')){saved='prism';root.style.removeProperty('--a');localStorage.removeItem('nx-color');localStorage.setItem('nx-super','1');localStorage.setItem('nx-theme','prism');localStorage.setItem('nxRoyal','0')}}catch{}
-apply(saved==='prism'?'prism':root.classList.contains('nx-royal')?'royal':saved==='oled'||saved==='rose'?saved:'midnight');
+try{if(!localStorage.getItem('nx-pm1')){localStorage.setItem('nx-pm1','1');localStorage.setItem('nx-theme','promax');localStorage.removeItem('nx-color');saved='promax';root.style.removeProperty('--a')}}catch{}
+apply(saved==='promax'||saved==='prism'?saved:root.classList.contains('nx-royal')?'royal':saved==='oled'||saved==='rose'?saved:'midnight');
 theme.onclick=()=>{const k=keys[(keys.indexOf(now)+1)%keys.length],dark=k==='oled'||k==='rose';
 if(dark){if(root.classList.contains('light'))document.getElementById('theme').click();root.style.removeProperty('--a')}
-if(k==='prism')root.style.removeProperty('--a');
+if(k==='prism'||k==='promax')root.style.removeProperty('--a');
 apply(k);
 try{if(dark)localStorage.removeItem('nx-color');localStorage.setItem('nxRoyal',k==='royal'?'1':'0');localStorage.setItem('nx-theme',k)}catch{}};
 box?.append(theme);
@@ -3269,6 +3304,51 @@ if(msgs)new MutationObserver(()=>msgs.querySelectorAll('.msg > span').forEach(n=
 g('nxSettings')?.append(make('small',{textContent:'NEXORA version: Super, 25 Dec 2026',style:'display:block;text-align:center;padding:14px'}));
 })();
 </script>
+<style>
+#nxTour{width:100vw;max-width:100vw;height:100dvh;max-height:100dvh;margin:0;border:0!important;border-radius:0!important;padding:20px 7vw;background:radial-gradient(circle at 90% 0,#7c5cff55,transparent 55%),#0c0a1d;color:#f4f5ff}
+#nxTour[open]{display:flex;flex-direction:column;gap:14px}
+#nxTour .x{align-self:flex-end}
+#nxTour .s{flex:1;overflow:auto;display:flex;flex-direction:column;justify-content:safe center;gap:16px}
+#nxTour svg{width:clamp(80px,13vw,140px);flex:none}
+#nxTour h2{font-size:clamp(40px,8vw,100px);line-height:1.1}
+#nxTour h3{font-size:clamp(20px,3vw,34px);font-weight:500;color:#20d5d2}
+#nxTour ul{font-size:clamp(17px,2.3vw,28px);line-height:1.9;padding-left:1.1em}
+#nxTour nav{display:flex;justify-content:space-between;align-items:center}
+#nxTour .dots{display:flex}
+#nxTour .dots i{width:11px;height:11px;border-radius:50%;border:2px solid #20d5d2;position:relative;margin-left:14px}
+#nxTour .dots i+i::before{content:"";position:absolute;right:calc(100% + 2px);top:2.5px;width:14px;height:2px;background:#7c5cff}
+#nxTour .dots i.on{background:#20d5d2}
+</style>
+<script>
+(()=>{
+const S=[
+['NEXORA','Chat, call and stay organised in one app.',['Developed by Wajid']],
+['Chat','Messages arrive in real time.',['Live polls, reactions, replies and pins','Photos, voice messages, location and sketches','Online status, typing and read ticks']],
+['Calls','Talk face to face.',['Audio and video calls','Face filters and screen sharing','Call history']],
+['AI and languages','Write your own way.',['NEXORA AI and auto reply (with an AI key)','Translation with Urdu and Roman Urdu','Voice typing']],
+['Privacy','You stay in control.',['App lock with PIN or fingerprint','Locked, hidden and disappearing chats','Privacy blur and block']],
+['Daily life','More than a chat app.',['Daily Hub: tasks and focus timer','Memory Vault: encrypted private notes','Scheduled messages and Time Capsule']],
+['You are ready','Start your first chat.',['Add a friend with their email or number']]];
+const d=document.createElement('dialog');d.id='nxTour';
+d.innerHTML='<button type="button" class="x">Close</button><div class="s" aria-live="polite"></div><nav><button type="button">Back</button><span class="dots"></span><button type="button" class="go">Next</button></nav>';
+document.body.append(d);
+const [x,back,next]=d.querySelectorAll('button'),s=d.querySelector('.s'),logo=document.querySelector('#gate .logo svg')?.cloneNode(true);
+let n=0;
+const draw=()=>{const [t,l,p]=S[n];s.innerHTML=`<h2>${t}</h2><h3>${l}</h3><ul>${p.map(v=>`<li>${v}</li>`).join('')}</ul>`;
+if(!n&&logo)s.prepend(logo);
+d.querySelector('.dots').innerHTML=S.map((_,i)=>`<i class="${i<=n?'on':''}"></i>`).join('');
+back.disabled=!n;next.textContent=n===S.length-1?'Finish':'Next'};
+const move=k=>{if(n+k>=S.length)return d.close();n=Math.max(0,n+k);draw()};
+x.onclick=()=>d.close();back.onclick=()=>move(-1);next.onclick=()=>move(1);
+d.onkeydown=e=>{e.stopPropagation();if(e.key==='ArrowRight'||e.key==='PageDown')move(1);if(e.key==='ArrowLeft'||e.key==='PageUp')move(-1)};
+const button=text=>Object.assign(document.createElement('button'),{type:'button',textContent:text,onclick:()=>{n=0;draw();d.showModal();next.focus()}});
+document.querySelector('#gate .card')?.append(button('✨ See what NEXORA can do'));
+const menu=document.querySelector('.nx-more > div'),item=button('✨ App tour');
+item.addEventListener('click',()=>menu.parentElement.open=false);menu?.prepend(item);
+})();
+</script>
+<style>.nx-poll{display:grid;gap:6px;margin-top:8px;min-width:200px}#app .nx-poll button{text-align:left;background:#0000002b;color:inherit;border:1px solid #ffffff40}</style>
+<style>html body #app button[data-suite][hidden]{display:none!important}</style>
 </body>
 </html>
 <style id="nexora-chatlist-contrast-fix">
@@ -3770,3 +3850,138 @@ aside>.nx-toggles:not(:has(#nxAutoBtn[aria-pressed=true])){display:none!importan
 #app#app aside .nx-tools .nx-suite-grid button>:first-child{font-size:24px}
 #app#app .compose-pop #nxLang{display:block!important;width:100%!important;min-height:40px}
 </style>
+
+<style id="nx-desk-mobile">
+#nxPal{width:min(560px,92vw);margin:12vh auto auto;padding:0;border:1px solid var(--line);border-radius:16px;background:var(--solid);color:var(--text);box-shadow:0 30px 80px #0008;overflow:hidden}
+#nxPal::backdrop{background:#0008;backdrop-filter:blur(4px)}
+#nxPal input{width:100%;box-sizing:border-box;margin:0;padding:16px 18px;border:0;border-bottom:1px solid var(--line);border-radius:0;background:none;color:inherit;font-size:16px}
+#nxPal ul{list-style:none;margin:0;padding:6px;max-height:50vh;overflow:auto}
+#nxPal li{display:flex;justify-content:space-between;gap:12px;padding:10px 12px;border-radius:10px;cursor:pointer}
+#nxPal li[aria-selected=true]{background:var(--a);color:#fff}
+#nxPal small{opacity:.65}
+#nxGrip{display:none}
+#nxIos{position:fixed;left:12px;right:12px;bottom:calc(12px + env(safe-area-inset-bottom));z-index:60;display:flex;gap:12px;align-items:center;justify-content:space-between;padding:12px 14px;border:1px solid var(--line);border-radius:14px;background:var(--solid);color:var(--text);font-size:14px}
+@media(min-width:761px){
+html.nx-sized #app#app{grid-template-columns:min(var(--nx-side),45vw) minmax(0,1fr)!important}
+#app>aside{position:relative}
+#nxGrip{display:block;position:absolute;top:0;bottom:0;right:0;width:7px;z-index:20;cursor:col-resize;touch-action:none}
+#nxGrip:hover{background:var(--a);opacity:.5}
+}
+@media(max-width:760px){input,textarea,select{font-size:16px!important}.nx-qs{display:none}}
+</style>
+<script>
+(()=>{
+const d=document,$=s=>d.querySelector(s),$$=s=>[...d.querySelectorAll(s)],root=d.documentElement;
+const ready=()=>!$('#app').hidden&&!$('#nxLockShade')?.classList.contains('on');
+const pal=d.createElement('dialog');pal.id='nxPal';pal.setAttribute('aria-label','Quick switcher');
+pal.innerHTML='<input placeholder="Search chats and actions" aria-label="Search chats and actions" autocomplete="off"><ul role="listbox"></ul>';
+d.body.append(pal);
+const q=pal.firstChild,ul=pal.lastChild;let items=[],hit=[],i=0;
+const collect=()=>{const seen=new Set();items=[
+ ...$$('#list .row').map(el=>({el,t:el.querySelector('b')?.textContent.trim(),k:'Chat'})),
+ ...$$('#app button[title],#app button[aria-label]').filter(el=>el.offsetParent&&!el.disabled&&!el.closest('#msgs,#list,#emojis,#nxKeyboardTools')).map(el=>({el,t:el.title||el.getAttribute('aria-label'),k:'Action'})).filter(x=>!seen.has(x.t)&&seen.add(x.t))
+].filter(x=>x.t)};
+const run=n=>{const x=hit[n];if(!x)return;pal.close();x.el.click()};
+const draw=()=>{const s=q.value.toLowerCase();hit=items.filter(x=>x.t.toLowerCase().includes(s)).slice(0,40);
+ ul.replaceChildren(...hit.map((x,n)=>{const li=d.createElement('li'),a=d.createElement('span'),b=d.createElement('small');
+  li.setAttribute('role','option');li.setAttribute('aria-selected',n===i);a.textContent=x.t;b.textContent=x.k;li.append(a,b);li.onclick=()=>run(n);return li}));
+ if(!hit.length)ul.textContent='No chat or action matches';
+ ul.children[i]?.scrollIntoView({block:'nearest'})};
+const open=()=>{if(!ready()||$('dialog[open]'))return;collect();q.value='';i=0;pal.showModal();draw();q.focus()};
+q.oninput=()=>{i=0;draw()};
+q.onkeydown=e=>{const n=hit.length||1;
+ if(e.key==='ArrowDown'||e.key==='ArrowUp'){e.preventDefault();i=(i+(e.key==='ArrowDown'?1:n-1))%n;draw()}
+ else if(e.key==='Enter'){e.preventDefault();run(i)}};
+pal.onclick=e=>{if(e.target===pal)pal.close()};
+addEventListener('keydown',e=>{
+ if((e.ctrlKey||e.metaKey)&&(e.key==='/'||(e.key.toLowerCase()==='k'&&$('#chat').hidden))){e.preventDefault();open()}
+ else if(e.altKey&&(e.key==='ArrowUp'||e.key==='ArrowDown')&&ready()&&!$('dialog[open]')){
+  const r=$$('#list .row');if(!r.length)return;e.preventDefault();
+  const at=r.findIndex(x=>x.classList.contains('on'));
+  r[at<0?0:(at+(e.key==='ArrowDown'?1:r.length-1))%r.length].click()}});
+const hint=$('#none .nx-shortcuts');
+if(hint){const b=d.createElement('button');b.type='button';b.className='nx-qs';b.textContent='Quick switcher (Ctrl + /)';b.onclick=open;hint.append(b)}
+const aside=$('#app > aside');
+if(aside){const g=d.createElement('div');g.id='nxGrip';g.title='Drag to resize, double-click to reset';aside.append(g);
+ const set=w=>{root.style.setProperty('--nx-side',w+'px');root.classList.add('nx-sized')};
+ const saved=+localStorage.getItem('nx-side-w');if(saved)set(saved);
+ g.onpointerdown=e=>{e.preventDefault();g.setPointerCapture(e.pointerId);const left=aside.getBoundingClientRect().left;
+  g.onpointermove=m=>{const w=Math.round(Math.max(280,Math.min(520,m.clientX-left)));set(w);localStorage.setItem('nx-side-w',w)};
+  g.onpointerup=g.onpointercancel=()=>g.onpointermove=null};
+ g.ondblclick=()=>{root.classList.remove('nx-sized');localStorage.removeItem('nx-side-w')}}
+const badge=()=>{const n=+(d.title.match(/^\((\d+)\)/)?.[1]||0);(n?navigator.setAppBadge?.(n):navigator.clearAppBadge?.())?.catch(()=>{})};
+new MutationObserver(badge).observe($('title'),{childList:true});
+const ua=navigator.userAgent,ios=/iPhone|iPad|iPod/.test(ua)||(/Mac/.test(ua)&&navigator.maxTouchPoints>1);
+if(ios&&!navigator.standalone&&!localStorage.getItem('nx-ios-hint')){const h=d.createElement('div');h.id='nxIos';
+ h.innerHTML='<span>Install NEXORA: tap Share, then “Add to Home Screen”.</span><button type="button">Got it</button>';
+ h.lastChild.onclick=()=>{localStorage.setItem('nx-ios-hint','1');h.remove()};d.body.append(h)}
+})();
+</script>
+
+<style id="nx-promax">
+html:root[data-nxt=promax]{--bg:#060a14;--side:#0b1120;--solid:#141c31;--panel:#ffffff0a;--line:#8fb0ff22;--text:#eef3ff;--mute:#8b9ac0;--a:#3b6cff;--b:#22d3ee;--pm:linear-gradient(135deg,#2f62ff,#6d3df5);--glow:0 10px 28px -10px #3b6cff;
+& body{background:radial-gradient(60% 50% at 10% 0,#2f62ff40,transparent),radial-gradient(50% 50% at 95% 100%,#22d3ee2e,transparent),var(--bg)!important}
+#app#app#app aside{background:linear-gradient(180deg,#131d3a,var(--side) 38%)!important}
+#app#app#app main{background:radial-gradient(70% 55% at 100% 0,#3b6cff3d,transparent),radial-gradient(60% 50% at 0 100%,#22d3ee29,transparent),var(--bg)!important}
+#app#app#app .head{background:color-mix(in srgb,var(--side) 82%,transparent)!important;border-bottom:1px solid var(--line)!important}
+#app#app .nx-title{font-size:26px;font-weight:700;letter-spacing:-.02em;background:linear-gradient(90deg,var(--a),var(--b));-webkit-background-clip:text;background-clip:text;color:transparent!important}
+#app#app#app #list .row{margin:5px 10px!important;padding:12px!important;border-radius:18px!important;border:1px solid transparent!important;background:transparent!important;transition:background .2s,border-color .2s,transform .2s}
+#app#app#app #list .row:hover{background:var(--panel)!important;border-color:var(--line)!important;transform:translateX(3px)}
+#app#app#app #list .row.on{background:linear-gradient(90deg,#3b6cff40,#6d3df514)!important;border-color:#3b6cff80!important;box-shadow:var(--glow)!important}
+#app#app#app #list .av{box-shadow:0 0 0 2px var(--side),0 0 0 4px var(--a)}
+#app#app#app .badge{background:var(--pm)!important;color:#fff!important;box-shadow:var(--glow)}
+#app#app#app #msgs .msg{background:var(--solid)!important;color:var(--text)!important;border:1px solid var(--line)!important;border-radius:22px 22px 22px 6px!important;box-shadow:0 8px 22px -12px #000!important;line-height:1.5}
+#app#app#app #msgs .msg.me{background:var(--pm)!important;color:#fff!important;border-color:#ffffff26!important;border-radius:22px 22px 6px 22px!important;box-shadow:var(--glow)!important}
+#app#app#app .bar.compose{margin:0 12px 12px!important;border:1px solid var(--line)!important;border-radius:28px!important;background:var(--solid)!important;box-shadow:0 16px 40px -16px #000!important}
+#app#app#app .bar.compose:focus-within{border-color:var(--a)!important;box-shadow:0 0 0 4px #3b6cff33!important}
+#app#app#app .bar.compose #text{background:transparent!important;border-color:transparent!important;box-shadow:none!important}
+#app#app#app :is(#send,#nxFab,.go,.nx-tabs [aria-current],.nx-filters .active,.nx-glyph){background:var(--pm)!important;color:#fff!important;box-shadow:var(--glow)!important}
+#app#app#app :is(#send,#nxFab):active{transform:scale(.9)}
+#app#app#app .nx-tabs{margin:auto 12px 12px!important;border:1px solid var(--line);border-radius:99px;background:var(--solid)}
+#gate#gate{background:radial-gradient(50% 45% at 15% 15%,#2f62ff73,transparent),radial-gradient(45% 45% at 85% 85%,#22d3ee55,transparent),var(--bg)!important}
+#gate#gate .card{background:color-mix(in srgb,var(--side) 78%,transparent)!important;backdrop-filter:blur(24px);border:1px solid var(--line)!important;border-radius:30px!important;box-shadow:0 40px 100px -30px #000!important}
+#gate#gate input{border-radius:14px}
+#gate#gate .go{background:var(--pm)!important;color:#fff!important;border-radius:14px;box-shadow:var(--glow)}
+#gate#gate .logo svg{stroke:#4f8cff}
+@media(min-width:761px){#app#app#app{gap:14px;padding:14px}#app#app#app :is(aside,main){border:1px solid var(--line)!important;border-radius:26px!important;box-shadow:0 30px 70px -30px #000}}
+@media(max-width:760px){#app#app#app #list .row{margin:4px 8px!important}#app#app#app .bar.compose{margin:0 8px 8px!important}}
+}
+html:root.light[data-nxt=promax]{--bg:#edf2fd;--side:#fff;--solid:#fff;--panel:#1b2f6b0a;--line:#1b2f6b1f;--text:#0f1830;--mute:#5c6888;
+#app#app#app aside{background:#fff!important}}
+@media(prefers-reduced-motion:reduce){html:root[data-nxt=promax] #list .row{transition:none!important;transform:none!important}}
+</style>
+
+<style>#nxSmart{display:flex;flex:none;gap:8px;overflow-x:auto;padding:4px 14px 8px}#nxSmart[hidden]{display:none}#nxSmart button{flex:none;padding:8px 14px;border:1px solid var(--line);border-radius:99px;background:var(--solid);color:var(--text);font:inherit;font-size:14px;cursor:pointer}#nxSmart button:hover{border-color:var(--a)}</style>
+<script>
+(()=>{
+const d=document,box=d.getElementById('msgs'),comp=d.querySelector('#chat .bar.compose'),input=d.getElementById('text');
+if(!box||!comp||!input)return;
+const bar=d.createElement('div');bar.id='nxSmart';bar.hidden=true;comp.before(bar);
+const R=[
+[/thank|shukri|jazak|شکریہ/i,['You’re welcome 😊','Koi baat nahi','👍']],
+[/mubarak|congrat|مبارک/i,['Thank you! 🎉','Khair mubarak','Aap ko bhi ✨']],
+[/how are you|kaise|kese|k[iy]a haal/i,['Alhamdulillah, theek 😊','I’m good, and you?','Aap sunao?']],
+[/\b(hi|hello|hey|salam|assalam)/i,['Wa alaikum assalam','Hello! 👋','Kaise ho?']],
+[/\?|؟|\b(kab|kahan|kya|kia)\b/i,['Yes, sure 👍','Let me check','Sorry, not now']],
+[/./,['Okay 👍','Great! 😄','Talk soon']]];
+const F=[[/\beid\b/i,'🌙✨⭐'],[/new year/i,'🎆🎇✨'],[/birthday|salgirah/i,'🎂🎈🎁'],[/mubarak|congrat|مبارک/i,'🎉🎊✨'],[/best of luck|all the best|good luck/i,'🍀⭐💪'],[/love you|❤/i,'❤️💖💕']];
+const burst=icons=>{
+ if(matchMedia('(prefers-reduced-motion:reduce)').matches||d.documentElement.classList.contains('nx-reduce-motion'))return;
+ const a=icons.match(/\p{Extended_Pictographic}\uFE0F?/gu);
+ for(let n=0;n<45;n++){const s=d.createElement('span');s.textContent=a[n%a.length];
+  s.style.cssText=`position:fixed;top:-48px;left:${Math.random()*94}vw;font-size:${18+Math.random()*24}px;z-index:99999;pointer-events:none`;
+  d.body.append(s);
+  s.animate([{transform:'translateY(0)'},{transform:`translateY(115vh) rotate(${Math.random()*720-360}deg)`}],{duration:2200+Math.random()*1800,delay:Math.random()*600,easing:'ease-in',fill:'backwards'}).onfinish=()=>s.remove()}};
+const words=m=>{const c=m.cloneNode(true);c.querySelectorAll('.quote,small,button').forEach(n=>n.remove());return c.textContent};
+let seen=new Set();
+new MutationObserver(()=>{
+ const all=[...box.querySelectorAll('.msg[id^="nxm-"]')],last=all[all.length-1],text=last?words(last):'';
+ if(last&&!seen.has(last.id)&&all.some(m=>seen.has(m.id))){const f=F.find(x=>x[0].test(text));if(f)burst(f[1])}
+ seen=new Set(all.map(m=>m.id));
+ bar.hidden=!(last&&!last.classList.contains('me')&&!input.value&&!text.includes('Message deleted'));
+ if(!bar.hidden)bar.replaceChildren(...R.find(x=>x[0].test(text)||x[0].source==='.')[1].map(t=>{const b=d.createElement('button');b.type='button';b.textContent=t;
+  b.onclick=()=>{input.value=t;input.dispatchEvent(new Event('input',{bubbles:true}));bar.hidden=true;input.focus()};return b}));
+}).observe(box,{childList:true});
+input.addEventListener('input',()=>{if(input.value)bar.hidden=true});
+})();
+</script>
