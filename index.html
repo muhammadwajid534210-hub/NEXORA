@@ -1955,23 +1955,75 @@ $('nxPoll').onclick = safe(async () => {
 });
 $('shareContact').onclick = () => { const name = prompt('Contact name'); if (!name) return; const phone = prompt('Phone number or email'); if (!phone) return; $('text').value = `👤 Contact: ${name}\n☎ ${phone}`; $('text').focus(); document.querySelector('.compose-menu').open = false; toast('Contact card added. Press Send to share.'); };
 $('fileIn').onchange = safe(async () => { const f = $('fileIn').files[0]; $('fileIn').value = ''; if (f) await sendFile(f, f.name, peer); });
-let rec, recStarting = false;
-$('voice').onclick = safe(async () => {
-  if (rec) return rec.stop();
-  if (recStarting || !peer) return;
+// Voice message: mic daba kar record, chorne par send. Upar slide (ya sirf tap) = lock: pause, resume, delete, send
+let rec, recStarting = false, vm = null;
+const vBar = el('div', {id:'nxRec'}), vTime = el('span'), vDel = el('button', {type:'button', textContent:'🗑'}), vPause = el('button', {type:'button', textContent:'⏸'}), vSend = el('button', {type:'button', textContent:'➤'});
+vBar.hidden = true; vBar.append(vDel, vTime, vPause, vSend); document.body.append(vBar);
+document.head.append(el('style', {textContent:'#nxRec{position:fixed;left:10px;right:10px;bottom:calc(12px + env(safe-area-inset-bottom,0px));z-index:2147482000;display:flex;align-items:center;gap:10px;padding:10px;border-radius:30px;background:var(--solid,#111a2e);color:var(--text,#fff);border:1px solid var(--line,#345);box-shadow:0 10px 30px #0008}#nxRec[hidden]{display:none}#nxRec span{flex:1;text-align:center;font-size:14px}#nxRec button{width:46px;height:46px;border-radius:50%;border:0;background:#ffffff1f;color:inherit;font-size:20px}#voice{touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}#voice.rec{background:#e5484d!important;color:#fff!important}'}));
+function vShow() {
+  if (!vm) return;
+  const s = Math.floor((vm.ms + (vm.since ? Date.now() - vm.since : 0)) / 1000);
+  const hint = vm.locked ? (vm.since ? 'Recording' : 'Paused') : 'Release to send · slide ↑ lock · ← cancel';
+  vTime.textContent = `● ${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}  ${hint}`;
+  vDel.hidden = vPause.hidden = vSend.hidden = !vm.locked;
+  vPause.textContent = vm.since ? '⏸' : '▶';
+  if (s >= 300) vEnd(true);
+}
+function vEnd(send) {
+  if (!vm) return;
+  vm.send = send;
+  if (rec && rec.state !== 'inactive') rec.stop(); else vm.cancelled = true;
+}
+function vReset() { clearInterval(vm?.tick); vm = null; rec = null; vBar.hidden = true; $('voice').classList.remove('rec'); }
+const vStart = safe(async () => {
+  if (recStarting || vm || !peer) return;
   recStarting = true;
-  const to = peer, parts = [];
-  const stream = await navigator.mediaDevices.getUserMedia({audio:true}).finally(() => recStarting = false);
-  rec = new MediaRecorder(stream, {audioBitsPerSecond:24000});
-  rec.ondataavailable = e => parts.push(e.data);
-  rec.onstop = safe(async () => {
-    clearTimeout(limit); stream.getTracks().forEach(t => t.stop());
-    const type = rec.mimeType; rec = null; $('voice').classList.remove('rec');
-    await sendFile(new Blob(parts, {type:type.split(';')[0]}), 'Voice message', to);
+  const cur = vm = {to:peer, parts:[], size:0, ms:0, since:0, locked:false, send:false}; 
+  let stream;
+  try {
+    stream = await navigator.mediaDevices.getUserMedia({audio:true});
+    // mic ki permission aate waqt ungli uth chuki ho to lock mode
+    if (cur.cancelled) { stream.getTracks().forEach(t => t.stop()); return vReset(); }
+    rec = new MediaRecorder(stream, {audioBitsPerSecond:16000});
+  } catch (e) { stream?.getTracks().forEach(t => t.stop()); vReset(); return toast(e.name === 'NotAllowedError' ? 'Allow microphone permission to send voice messages' : 'Microphone error: ' + e.message); }
+  finally { recStarting = false; }
+  const r = rec;
+  r.ondataavailable = e => { cur.parts.push(e.data); cur.size += e.data.size; if (cur.size > 640000 && !storage) vEnd(true); };
+  r.onstop = safe(async () => {
+    stream.getTracks().forEach(t => t.stop()); vReset();
+    if (cur.send && cur.size) await sendFile(new Blob(cur.parts, {type:r.mimeType.split(';')[0]}), 'Voice message', cur.to);
   });
-  const limit = setTimeout(() => rec?.stop(), 120000);
-  rec.start(); $('voice').classList.add('rec');
+  r.start(1000); cur.since = Date.now();
+  $('voice').classList.add('rec'); vBar.hidden = false; cur.tick = setInterval(vShow, 250); vShow();
 });
+vDel.onclick = () => vEnd(false);
+vSend.onclick = () => vEnd(true);
+vPause.onclick = () => {
+  if (!vm || !rec) return;
+  if (vm.since) { rec.pause(); vm.ms += Date.now() - vm.since; vm.since = 0; } else { rec.resume(); vm.since = Date.now(); }
+  vShow();
+};
+let vDown = null;
+$('voice').addEventListener('pointerdown', e => {
+  if (e.button || vm) return;
+  e.preventDefault(); $('voice').setPointerCapture(e.pointerId);
+  vDown = {x:e.clientX, y:e.clientY, t:Date.now()}; vStart();
+});
+$('voice').addEventListener('pointermove', e => {
+  if (!vDown || !vm || vm.locked) return;
+  if (vDown.y - e.clientY > 60) { vm.locked = true; vShow(); }
+  else if (vDown.x - e.clientX > 90) { vDown = null; vEnd(false); }
+});
+$('voice').addEventListener('pointerup', () => {
+  if (!vDown) return;
+  const held = Date.now() - vDown.t; vDown = null;
+  if (!vm || vm.locked) return;
+  if (held < 600 || !vm.since) { vm.locked = true; vShow(); } else vEnd(true);
+});
+$('voice').addEventListener('pointercancel', () => { vDown = null; if (vm) { vm.locked = true; vShow(); } });
+$('voice').addEventListener('contextmenu', e => e.preventDefault());
+// keyboard se: Enter dabane par lock mode
+$('voice').addEventListener('click', e => { if (e.detail === 0 && !vm) { vStart(); if (vm) vm.locked = true; } });
 
 /* Block / unblock and notification status */
 let blocked = {};
