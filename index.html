@@ -2624,6 +2624,14 @@ suite.addEventListener('click',e=>{if(e.target===suite)suite.close();});
   updateNetwork();
 
   let installEvent = null;
+  // Settings ka "Install app" button
+  window.nxInstall = async () => {
+    if (matchMedia('(display-mode: standalone)').matches || navigator.standalone) return alert('NEXORA is already installed. You are using the app now.');
+    if (installEvent) { const ev = installEvent; installEvent = null; ev.prompt(); await ev.userChoice; return; }
+    alert(/iphone|ipad|ipod/i.test(navigator.userAgent)
+      ? 'To install: open this link in Safari, tap Share, then "Add to Home Screen".'
+      : 'To install: open this link in Chrome, tap the ⋮ menu, then "Install app" or "Add to Home screen". If it is already installed, open NEXORA from your home screen.');
+  };
   addEventListener('beforeinstallprompt', event => {
     event.preventDefault();
     installEvent = event;
@@ -3057,7 +3065,7 @@ dialog{border-radius:24px!important;box-shadow:0 24px 70px #0007,0 0 0 1px color
 </style>
 <dialog id="nxSettings"><header><button type="button" data-go="close" aria-label="Back">‹</button><b>Settings</b></header>
 <button type="button" data-go="profile" class="nx-me"><span id="nxMeAv"></span><b id="nxMeName"></b><small>Edit profile</small></button>
-<button type="button" data-go="account"><b>Account</b><small>Change password, delete account</small></button><button type="button" data-go="privacy"><b>Privacy</b><small>App lock and private data</small></button><button type="button" data-go="chats"><b>Chats</b><small>Wallpaper and export</small></button><button type="button" data-go="backup"><b>Storage and backup</b><small>Chat backup and restore</small></button><button type="button" data-go="look"><b>Appearance and notifications</b><small>Theme, text size, alerts</small></button><button type="button" data-go="help"><b>Help and policies</b><small>Privacy Policy and Terms</small></button><button type="button" data-go="invite"><b>Invite a friend</b><small>Share the NEXORA link</small></button></dialog>
+<button type="button" data-go="install"><b>📲 Install app</b><small>Add NEXORA to your home screen</small></button><button type="button" data-go="account"><b>Account</b><small>Change password, delete account</small></button><button type="button" data-go="privacy"><b>Privacy</b><small>App lock and private data</small></button><button type="button" data-go="chats"><b>Chats</b><small>Wallpaper and export</small></button><button type="button" data-go="backup"><b>Storage and backup</b><small>Chat backup and restore</small></button><button type="button" data-go="look"><b>Appearance and notifications</b><small>Theme, text size, alerts</small></button><button type="button" data-go="help"><b>Help and policies</b><small>Privacy Policy and Terms</small></button><button type="button" data-go="invite"><b>Invite a friend</b><small>Share the NEXORA link</small></button></dialog>
 <style>
 .nx-title{font-size:20px;letter-spacing:.02em}
 #app .head #theme,#app .head #myAv,#app .head #myName,aside>.head>:not(.nx-title,.nx-more){display:none!important}
@@ -3094,7 +3102,7 @@ const profile=id=>{g('profileBtn').click();if(id){const d=g(id);d.open=true;d.sc
 set.onclick=e=>{const k=e.target.closest('[data-go]')?.dataset.go;if(!k)return;
 if(k==='invite')return navigator.share?navigator.share({title:'NEXORA',url:location.href}).catch(()=>{}):navigator.clipboard.writeText(location.href);
 set.close();
-({profile:()=>profile(),account:()=>profile('nxAccount'),chats:()=>profile('nxExtras'),backup:()=>profile('nxDataWrap'),privacy:()=>q('[data-suite=privacy]').click(),look:()=>g('nxProGear').click(),help:()=>q('[data-legal=privacy]').click()})[k]?.()};})();
+({profile:()=>profile(),account:()=>profile('nxAccount'),chats:()=>profile('nxExtras'),backup:()=>profile('nxDataWrap'),privacy:()=>q('[data-suite=privacy]').click(),look:()=>g('nxProGear').click(),help:()=>q('[data-legal=privacy]').click(),install:()=>window.nxInstall?.()})[k]?.()};})();
 </script>
 <style>/* keep auto reply visible while it is on */
 aside>.nx-toggles:has(#nxAutoBtn[aria-pressed=true]){display:grid!important;grid-template-columns:1fr}
