@@ -799,7 +799,48 @@ input[type=checkbox]{accent-color:var(--a)}
 <small id="nxStorage"></small></div></details><details id="nxAccount"><summary>Account and security</summary><div class="nx-acc"><button type="button" id="nxPwBtn">Change password</button><button type="button" data-legal="privacy">Privacy Policy</button><button type="button" data-legal="terms">Terms of Use</button><button type="button" id="nxDelBtn" class="nx-danger">Delete account</button></div></details><button class="go" value="save">Save profile</button><button value="x">Close</button><button class="out" type="button">Log out</button></form></dialog>
 <dialog id="forward"><b>Forward to</b><div id="forwardList"></div><form method="dialog"><button>Cancel</button></form></dialog>
 <dialog id="callBox"><b id="callInfo"></b><video autoplay="" id="remote" playsinline=""></video><video autoplay="" id="local" muted="" playsinline=""></video><div class="bar"><button class="go" id="accept">Accept</button><button id="micBtn">Mute</button><button id="camBtn">Camera off</button><button id="shareBtn">Share screen</button><button id="end">End</button></div></dialog>
-<dialog id="history"><b>Call history</b><div id="histList"></div><form method="dialog"><button>Close</button></form></dialog>
+<style>html #history#history{position:fixed;inset:0;width:100%!important;max-width:none!important;height:100%;max-height:none!important;min-height:0;margin:0;padding:0!important;border:0;border-radius:0!important;background:var(--bg,#0b1014)!important;color:var(--text,#e9edef)}
+#history[open]{display:flex!important;flex-direction:column}
+#history button{background:none;border:0;color:inherit;cursor:pointer;font:inherit}
+#history svg{width:26px;height:26px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.nxc-head{display:flex;align-items:center;gap:6px;padding:14px 16px;position:relative}
+.nxc-head h2{flex:1;margin:0;font-size:24px;font-weight:500}.nxc-head button{padding:8px;font-size:22px!important}
+#nxcMenu{position:absolute;right:16px;top:58px;background:var(--panel,#233138);border-radius:12px;box-shadow:0 8px 30px #0008;z-index:3;display:flex;flex-direction:column}
+#nxcMenu[hidden],#nxcSearch[hidden]{display:none}#nxcMenu button{padding:14px 22px;text-align:left}
+#nxcSearch{margin:0 16px 8px;padding:12px 16px;border-radius:99px;border:0;background:var(--panel,#1f2c33);color:inherit}
+.nxc-body{flex:1;overflow:auto;padding-bottom:96px}
+.nxc-quick{display:flex;gap:18px;overflow-x:auto;padding:8px 16px 16px}
+.nxc-quick button{display:flex;flex-direction:column;align-items:center;gap:8px;flex:none;width:64px;padding:0;font-size:12px!important}
+.nxc-quick i,.nxc-quick .av{width:58px!important;height:58px!important;border-radius:50%;display:grid;place-items:center;background:var(--panel,#1f2c33);font-style:normal;font-size:24px;object-fit:cover;flex:none}
+.nxc-quick span:last-child{max-width:64px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;opacity:.75}
+.nxc-body h3{margin:4px 16px 6px;font-size:18px}
+#history .nx-log{display:flex;align-items:center;gap:16px;padding:11px 16px;cursor:pointer;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;border:0;border-radius:0;background:none}
+#history .nx-log.sel{background:#25d36630}
+#history .av{width:50px;height:50px;border-radius:50%;flex:none;object-fit:cover;display:grid;place-items:center}
+#history .who{flex:1;min-width:0;display:flex;flex-direction:column;gap:3px}
+#history .who b{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-weight:500;font-size:17px}
+#history small{display:flex;gap:8px;align-items:center;opacity:.7}
+#history .bad{color:#f15c6d}#history .ok{color:#25d366}#history .arrow{font-weight:700;font-size:16px}
+#history .dial{padding:8px}
+.nx-detail{display:flex;flex-direction:column;gap:8px;padding:2px 16px 12px 82px}
+.nx-histbar{display:flex;align-items:center;gap:8px;padding:4px 16px}.nx-histbar b{flex:1}
+#history .nxc-fab{position:absolute;right:18px;bottom:82px;width:60px;height:60px;border-radius:18px;background:var(--a,#25d366)!important;color:#fff;display:grid;place-items:center}
+.nxc-tabs{display:grid;grid-template-columns:repeat(4,1fr);border-top:1px solid var(--line,#222d34);padding:8px 0}
+.nxc-tabs button{display:flex;flex-direction:column;align-items:center;gap:4px;font-size:13px!important;padding:0}
+.nxc-tabs i{font-style:normal;padding:3px 18px;border-radius:99px}.nxc-tabs [aria-current] i{background:var(--panel,#1f2c33)}.nxc-tabs [aria-current]{font-weight:700!important}
+html #nxPick#nxPick{width:min(94vw,420px);max-height:85dvh;border:0;border-radius:24px;padding:18px;background:var(--side,#111b21);color:var(--text,#e9edef)}
+#nxPick button{border:0;background:var(--panel,#1f2c33);color:inherit;border-radius:12px;padding:12px;cursor:pointer}
+#nxPick .row{display:flex;align-items:center;gap:12px;padding:8px 0}#nxPick .row b{flex:1}#nxPick .av{width:40px;height:40px;border-radius:50%;display:grid;place-items:center;object-fit:cover}
+#nxPick input{width:100%;box-sizing:border-box;font-size:22px;text-align:center;padding:12px;border-radius:12px;border:0;background:var(--panel,#1f2c33);color:inherit}
+#nxPick .pad{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:12px 0}</style>
+<dialog id="history">
+<div class="nxc-head"><h2>Calls</h2><button type="button" id="nxcFind" aria-label="Search">🔍</button><button type="button" id="nxcMore" aria-label="More">⋮</button><div id="nxcMenu" hidden><button type="button" id="nxcSelect">Select all</button><button type="button" id="nxcClear">Clear call log</button></div></div>
+<input id="nxcSearch" placeholder="Search calls" hidden>
+<div class="nxc-body"><div class="nxc-quick" id="nxcQuick"></div><h3>Recent</h3><div id="histList"></div></div>
+<button type="button" class="nxc-fab" id="nxcFab" aria-label="New call"></button>
+<nav class="nxc-tabs"><button type="button" data-go="chats"><i>💬</i>Chats</button><button type="button" data-go="calls" aria-current="page"><i>📞</i>Calls</button><button type="button" data-go="tools"><i>🧰</i>Tools</button><button type="button" data-go="profile"><i>👤</i>Profile</button></nav>
+</dialog>
+<dialog id="nxPick"></dialog>
 <dialog class="nx-dialog" id="nxEnglishDialog" aria-labelledby="nxEnglishTitle"><div class="nx-dialog-head"><div><small></small><h2 id="nxEnglishTitle">Convert to professional English</h2></div><button type="button" id="nxEnglishClose" aria-label="Close">✕</button></div><div class="nx-panel"><p>Write in Roman Urdu, Urdu, English or another supported language. Review the English version before replacing your draft or sending it.</p><label>Original message<textarea id="nxEnglishSource" placeholder="Your message will appear here…"></textarea></label><div class="nx-actions"><button class="nx-primary" type="button" id="nxEnglishConvert">Convert to English</button><button type="button" id="nxEnglishSwap">Use original</button></div><label>English preview<textarea id="nxEnglishResult" placeholder="English conversion will appear here…" readonly></textarea></label><div class="nx-actions"><button class="nx-primary" type="button" id="nxEnglishApply">Apply to composer</button><button type="button" id="nxEnglishCopy">Copy English</button></div><p id="nxEnglishStatus" role="status">Uses an online translation service with automatic language detection. Your text is sent to Google for translation; review the result before sending.</p></div></dialog>
 <dialog aria-describedby="suiteEyebrow" aria-labelledby="suiteTitle" class="nx-dialog" id="suiteDialog"><div class="nx-dialog-head"><div><small id="suiteEyebrow">NEXORA SUITE</small><h2 id="suiteTitle">AI Desk</h2></div><button aria-label="Close" data-close-suite="" type="button">✕</button></div><div id="suiteBody"></div></dialog>
 <div hidden="" id="toast" role="status"></div>
@@ -1969,37 +2010,121 @@ mo.observe(box,{attributes:true,childList:true,subtree:true,characterData:true})
 }
 /* WhatsApp jaisi call history */
 const saveHist = h => { try { localStorage.setItem(histKey(), JSON.stringify(h)); } catch { toast('History was not saved'); } };
+const histSel = new Set(), histOpen = new Set();
+const PHONE_ICON = '<svg viewBox="0 0 24 24"><path d="M5 4h4l2 5-2.500 1.500a11 11 0 0 0 5 5L15 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2z"/></svg>';
+const VIDEO_ICON = '<svg viewBox="0 0 24 24"><rect x="3" y="6" width="12" height="12" rx="2"/><path d="m15 10 6-3v10l-6-3"/></svg>';
+$('nxcFab').innerHTML = PHONE_ICON;
+const favs = () => load('callFav', []);
+function callPeer(id, video) {
+  $('nxPick').close(); $('history').close(); openChat(id);
+  if (peer === id) $(video ? 'callV' : 'callA').click();
+}
+const contacts = () => Object.keys(inbox).filter(id => !blocked?.[id] && (showHidden || !prefs[id]?.hidden))
+  .sort((a, b) => (users[a]?.name || '').localeCompare(users[b]?.name || ''));
+const sheet = (title, ...kids) => {
+  $('nxPick').replaceChildren(el('h3', {textContent:title}), ...kids, el('button', {type:'button', textContent:'Close', style:'width:100%;margin-top:12px', onclick:() => $('nxPick').close()}));
+  if (!$('nxPick').open) $('nxPick').showModal();
+};
+function pickContact(favMode) {
+  const rows = contacts().map(id => {
+    const on = favs().includes(id);
+    return el('div', {className:'row'}, avatar(users[id] || {name:'User'}), el('b', {textContent:users[id]?.name || 'User'}),
+      ...(favMode
+        ? [el('button', {type:'button', textContent:on ? '❤️' : '🤍', onclick:() => { save('callFav', on ? favs().filter(x => x !== id) : [...favs(), id]); pickContact(true); renderQuick(); }})]
+        : [false, true].map(v => el('button', {type:'button', innerHTML:v ? VIDEO_ICON : PHONE_ICON, onclick:() => callPeer(id, v)}))));
+  });
+  sheet(favMode ? 'Favorites' : 'New call', ...(rows.length ? rows : [el('p', {textContent:'Pehle kisi se chat shuru karein'})]));
+}
+function keypad() {
+  const box = el('input', {placeholder:'Number ya email', inputMode:'tel'});
+  const dial = video => safe(async () => {
+    const id = await lookup(box.value);
+    if (!id || id === me) return alert('Is number ya email par koi NEXORA user nahi mila');
+    if (!inbox[id]) await D.update(R(`inbox/${me}/${id}`), {ts:Date.now(), last:'', unread:0});
+    watch(id); callPeer(id, video);
+  });
+  const keys = ['1','2','3','4','5','6','7','8','9','+','0','⌫'].map(k => el('button', {type:'button', textContent:k, onclick:() => { box.value = k === '⌫' ? box.value.slice(0, -1) : box.value + k; }}));
+  sheet('Keypad', box, el('div', {className:'pad'}, ...keys),
+    el('div', {className:'row'}, el('button', {type:'button', textContent:'📞 Voice call', style:'flex:1', onclick:dial(false)}), el('button', {type:'button', textContent:'🎥 Video call', style:'flex:1', onclick:dial(true)})));
+}
+function renderQuick() {
+  const item = (icon, label, onclick) => el('button', {type:'button', onclick}, icon, el('span', {textContent:label}));
+  const glyph = t => el('i', {textContent:t});
+  $('nxcQuick').replaceChildren(
+    item(glyph('📞'), 'Call', () => pickContact(false)),
+    item(glyph('🔢'), 'Keypad', keypad),
+    ...favs().filter(id => contacts().includes(id)).map(id => item(avatar(users[id] || {name:'User'}), users[id]?.name || 'User', () => callPeer(id, false))),
+    item(glyph('🤍'), 'Favorites', () => pickContact(true)));
+}
+$('nxcFab').onclick = () => pickContact(false);
+$('nxcFind').onclick = () => { const b = $('nxcSearch'); b.hidden = !b.hidden; b.value = ''; renderHist(); if (!b.hidden) b.focus(); };
+$('nxcSearch').oninput = () => renderHist();
+$('nxcMore').onclick = () => { $('nxcMenu').hidden = !$('nxcMenu').hidden; };
+$('nxcSelect').onclick = () => { $('nxcMenu').hidden = true; document.querySelectorAll('#histList .nx-log').forEach((row, i) => { if (!row.classList.contains('sel')) histSel.add(row.dataset.id); }); renderHist(); };
+$('nxcClear').onclick = () => {
+  $('nxcMenu').hidden = true;
+  if (confirm('Clear all call history?')) { saveHist(loadHistLocal().filter(x => !showHidden && prefs[x.peer]?.hidden)); histSel.clear(); renderHist(); }
+};
+document.querySelector('.nxc-tabs').onclick = e => {
+  const t = e.target.closest('[data-go]')?.dataset.go;
+  if (!t || t === 'calls') return;
+  $('history').close(); document.querySelector(`.nx-tabs [data-tab="${t}"]`)?.click();
+};
+const histId = g => g[0].ts + g[0].peer;
+function histWhen(ts) {
+  const d = new Date(ts), y = new Date(); y.setDate(y.getDate() - 1);
+  const day = d.toDateString() === new Date().toDateString() ? 'Today' : d.toDateString() === y.toDateString() ? 'Yesterday' : d.toLocaleDateString([], {day:'numeric', month:'long'});
+  return `${day}, ${d.toLocaleTimeString([], {hour:'numeric', minute:'2-digit'})}`;
+}
+const histArrow = r => el('span', {className:'arrow ' + (!r.out && !r.secs ? 'bad' : 'ok'), textContent:r.out ? '↗' : '↙'});
+const histLen = s => s ? `${Math.floor(s/60)}:${String(s%60).padStart(2,'0')}` : '';
 function renderHist() {
-  const all = loadHistLocal().slice().reverse().filter(r => showHidden || !prefs[r.peer]?.hidden);
+  const q = $('nxcSearch').value.trim().toLowerCase();
+  const all = loadHistLocal().slice().reverse().filter(r => (showHidden || !prefs[r.peer]?.hidden) && (users[r.peer]?.name || 'User').toLowerCase().includes(q));
   const groups = [];
   for (const r of all) {
     const g = groups[groups.length-1];
-    if (g && g[0].peer === r.peer && new Date(g[0].ts).toDateString() === new Date(r.ts).toDateString()) g.push(r); else groups.push([r]);
+    if (g && g[0].peer === r.peer && g[0].out === r.out && !g[0].secs === !r.secs && new Date(g[0].ts).toDateString() === new Date(r.ts).toDateString()) g.push(r); else groups.push([r]);
   }
-  const rows = groups.map(g => {
-    const r = g[0], name = users[r.peer]?.name || 'User', missed = !r.out && !r.secs;
-    const when = new Date(r.ts).toLocaleString([], {day:'numeric', month:'short', hour:'numeric', minute:'2-digit'});
-    const length = r.secs ? ` · ${Math.floor(r.secs/60)}:${String(r.secs%60).padStart(2,'0')}` : '';
-    return el('div', {className:'nx-log'},
-      el('span', {className:'av', textContent:name[0].toUpperCase()}),
+  for (const id of histSel) if (!groups.some(g => histId(g) === id)) histSel.delete(id);
+  const remove = gone => { saveHist(loadHistLocal().filter(x => !gone.has(x.ts + x.peer))); histSel.clear(); renderHist(); };
+  const toggle = (set, id) => { set.has(id) ? set.delete(id) : set.add(id); renderHist(); };
+  const rows = groups.flatMap(g => {
+    const r = g[0], id = histId(g), name = users[r.peer]?.name || 'User';
+    let timer, held = false;
+    const stop = () => clearTimeout(timer);
+    const row = el('div', {className:'nx-log' + (histSel.has(id) ? ' sel' : ''),
+      onpointerdown:() => { held = false; timer = setTimeout(() => { held = true; toggle(histSel, id); }, 500); },
+      onpointerup:stop, onpointercancel:stop, onpointerleave:stop,
+      oncontextmenu:e => e.preventDefault(),
+      onclick:() => { if (held) return; toggle(histSel.size ? histSel : histOpen, id); }},
+      avatar(users[r.peer] || {name}),
       el('div', {className:'who'},
-        el('b', {textContent:name + (g.length > 1 ? ` (${g.length})` : ''), style:missed ? 'color:#e5484d' : ''}),
-        el('small', {textContent:`${r.out ? '↗' : '↙'} ${missed ? 'Missed · ' : ''}${when}${length}`})),
-      el('button', {type:'button', title:'Call', textContent:r.video ? '🎥' : '📞', onclick:() => { $('history').close(); openChat(r.peer); if (peer === r.peer) $(r.video ? 'callV' : 'callA').click(); }}),
-      el('button', {type:'button', title:'Delete', textContent:'🗑️', onclick:() => {
-        if (!confirm('Delete this call from history?')) return;
-        const gone = new Set(g.map(x => x.ts + x.peer));
-        saveHist(loadHistLocal().filter(x => !gone.has(x.ts + x.peer))); renderHist();
-      }}));
+        el('b', {className:!r.out && !r.secs ? 'bad' : '', textContent:name + (g.length > 1 ? ` (${g.length})` : '')}),
+        el('small', {}, histArrow(r), el('span', {textContent:histWhen(r.ts)}))),
+      el('button', {type:'button', className:'dial', title:'Call', innerHTML:r.video ? VIDEO_ICON : PHONE_ICON,
+        onpointerdown:e => e.stopPropagation(),
+        onclick:e => { e.stopPropagation(); callPeer(r.peer, r.video); }}));
+    row.dataset.id = id;
+    if (!histOpen.has(id)) return [row];
+    return [row, el('div', {className:'nx-detail'}, ...g.map(x => el('small', {}, histArrow(x),
+      el('span', {textContent:`${x.out ? 'Outgoing' : x.secs ? 'Incoming' : 'Missed'} ${x.video ? 'video' : 'voice'} call · ${histWhen(x.ts)}${x.secs ? ' · ' + histLen(x.secs) : ''}`}))))];
   });
-  const clearAll = el('button', {type:'button', textContent:'Clear call log', onclick:() => {
-    if (confirm('Clear all call history?')) { saveHist(loadHistLocal().filter(x => !showHidden && prefs[x.peer]?.hidden)); renderHist(); }
-  }});
-  $('histList').replaceChildren(...(rows.length ? [clearAll, ...rows] : [el('p', {textContent:'No calls yet'})]));
+  const bar = histSel.size
+    ? el('div', {className:'nx-histbar'},
+        el('button', {type:'button', textContent:'✕', title:'Cancel', onclick:() => { histSel.clear(); renderHist(); }}),
+        el('b', {textContent:`${histSel.size} selected`}),
+        el('button', {type:'button', textContent:'Select all', onclick:() => { groups.forEach(g => histSel.add(histId(g))); renderHist(); }}),
+        el('button', {type:'button', textContent:'🗑️', title:'Delete', onclick:() => {
+          if (confirm('Delete selected calls from history?')) remove(new Set(groups.filter(g => histSel.has(histId(g))).flat().map(x => x.ts + x.peer)));
+        }}))
+    : null;
+  $('histList').replaceChildren(...(rows.length ? [bar, ...rows].filter(Boolean) : [el('p', {textContent:'No calls yet', style:'text-align:center;opacity:.6'})]));
+  renderQuick();
 }
 $('histBtn').onclick = safe(async () => {
   loadHistLocal().forEach(r => watch(r.peer));
-  renderHist(); $('history').showModal();
+  histSel.clear(); histOpen.clear(); $('nxcSearch').value = ''; $('nxcSearch').hidden = $('nxcMenu').hidden = true; renderHist(); $('history').showModal();
 });
 
 /* Auto-save received files into NEXORA/<contact name> */
