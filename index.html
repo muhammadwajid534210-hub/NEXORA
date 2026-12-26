@@ -785,7 +785,7 @@ input[type=checkbox]{accent-color:var(--a)}
 
 <button type="button" id="nxJump" hidden>Latest messages</button>
 <div class="bar compose">
-<details class="menu up compose-menu"><summary aria-label="Attachments and tools" class="ic" title="Attach, emoji and more"><svg aria-hidden="true" class="i" viewbox="0 0 24 24"><path d="M12 5v14M5 12h14"></path></svg></summary><div class="compose-pop"><div class="pop-title">Write</div><label class="nx-lang">Convert to <select id="nxLang" aria-label="Convert language" title="Language"><option value="en">English</option><option value="ur">Urdu</option><option value="roman">Roman Urdu</option><option value="pa">Punjabi</option><option value="ar">Arabic</option><option value="hi">Hindi</option><option value="zh-CN">Chinese</option><option value="es">Spanish</option><option value="fr">French</option><option value="de">German</option><option value="tr">Turkish</option><option value="fa">Persian</option><option value="ps">Pashto</option><option value="ru">Russian</option></select></label><button aria-label="Convert draft" class="pop-item" id="nxEnglishBtn" title="AI convert" type="button"><span class="pop-ico doc">A✦</span><span>Convert my draft</span></button><button type="button" id="nxKeyboardToggle" class="pop-item" aria-label="Typing tools" title="Typing tools"><span class="pop-ico doc">▦</span><span>Typing tools</span></button><div class="pop-title">Share with your chat</div><button type="button" id="nxDraw" class="pop-item"><span class="pop-ico photo">✎</span><span>Draw a sketch</span></button><button id="attach" class="pop-item"><span class="pop-ico doc">▤</span><span>Document</span></button><button id="attachPhoto" class="pop-item"><span class="pop-ico photo">▧</span><span>Photos & videos</span></button><button id="attachAudio" class="pop-item"><span class="pop-ico audio">♫</span><span>Audio file</span></button><button id="attachCamera" class="pop-item"><span class="pop-ico camera">◉</span><span>Take photo</span></button><button id="shareLocation" class="pop-item"><span class="pop-ico location">⌖</span><span>Location</span></button><button type="button" id="nxPoll" class="pop-item"><span class="pop-ico doc">📊</span><span>Poll</span></button><button id="shareContact" class="pop-item"><span class="pop-ico contact">♙</span><span>Contact</span></button><div class="pop-divider"></div><button id="emojiBtn" class="pop-item"><span class="pop-ico emoji">☺</span><span>Emoji</span></button><button id="later" class="pop-item"><span class="pop-ico schedule">◷</span><span>Send later</span></button><button id="unlater" class="pop-item"><span class="pop-ico cancel-s">×</span><span>Cancel scheduled messages</span></button><label class="pop-language">Voice typing language<select id="lang"><option value="ur-PK">اردو</option><option value="en-US">English</option><option value="ar-SA">العربية</option><option value="hi-IN">हिन्दी</option></select></label></div></details>
+<details class="menu up compose-menu"><summary aria-label="Attachments and tools" class="ic" title="Attach, emoji and more"><svg aria-hidden="true" class="i" viewbox="0 0 24 24"><path d="M12 5v14M5 12h14"></path></svg></summary><div class="compose-pop"><div class="pop-title">Write</div><label class="nx-lang">Convert to <select id="nxLang" aria-label="Convert language" title="Language"><option value="en">English</option><option value="ur">Urdu</option><option value="roman">Roman Urdu</option><option value="pa">Punjabi</option><option value="ar">Arabic</option><option value="hi">Hindi</option><option value="zh-CN">Chinese</option><option value="es">Spanish</option><option value="fr">French</option><option value="de">German</option><option value="tr">Turkish</option><option value="fa">Persian</option><option value="ps">Pashto</option><option value="ru">Russian</option></select></label><button aria-label="Convert draft" class="pop-item" id="nxEnglishBtn" title="AI convert" type="button"><span class="pop-ico doc">A✦</span><span>Convert my draft</span></button><button type="button" id="nxKeyboardToggle" class="pop-item" aria-label="Typing tools" title="Typing tools"><span class="pop-ico doc">▦</span><span>Typing tools</span></button><div class="pop-title">Share with your chat</div><button type="button" id="nxDraw" class="pop-item"><span class="pop-ico photo">✎</span><span>Draw a sketch</span></button><button id="attach" class="pop-item"><span class="pop-ico doc">▤</span><span>Document</span></button><button id="attachPhoto" class="pop-item"><span class="pop-ico photo">▧</span><span>Photos & videos</span></button><button id="attachAudio" class="pop-item"><span class="pop-ico audio">♫</span><span>Audio file</span></button><button id="attachCamera" class="pop-item"><span class="pop-ico camera">◉</span><span>Take photo</span></button><button id="shareLocation" class="pop-item"><span class="pop-ico location">⌖</span><span>Location</span></button><button type="button" id="nxPoll" class="pop-item"><span class="pop-ico doc">📊</span><span>Poll</span></button><button id="shareContact" class="pop-item"><span class="pop-ico contact">♙</span><span>Contact</span></button><div class="pop-divider"></div><button id="emojiBtn" class="pop-item"><span class="pop-ico emoji">☺</span><span>Emoji</span></button><button id="later" class="pop-item"><span class="pop-ico schedule">◷</span><span>Send later</span></button><button id="unlater" class="pop-item"><span class="pop-ico cancel-s">×</span><span>Cancel scheduled messages</span></button><label class="pop-language">Voice typing language<select id="lang"><option value="ur-PK">Urdu</option><option value="en-US">English</option><option value="ar-SA">Arabic</option><option value="hi-IN">हिन्दी</option></select></label></div></details>
 <input hidden="" id="fileIn" type="file"/><input hidden id="photoIn" type="file" accept="image/*,video/*"/><input hidden id="audioIn" type="file" accept="audio/*"/><input hidden id="cameraIn" type="file" accept="image/*" capture="environment"/><textarea id="text" maxlength="4000" placeholder="Type a message"></textarea>
 <button aria-label="Voice typing" class="ic" id="dictate" title="Voice typing" type="button"><svg aria-hidden="true" class="i" viewbox="0 0 24 24"><path d="M3 6h18v12H3zM7 10h.01M11 10h.01M15 10h.01M8 14h8"></path></svg></button><button aria-label="Voice message" class="ic" id="voice" title="Voice message" type="button"><svg aria-hidden="true" class="i" viewbox="0 0 24 24"><path d="M9 6a3 3 0 0 1 6 0v5a3 3 0 0 1-6 0zM5 11a7 7 0 0 0 14 0M12 18v3"></path></svg></button><button aria-label="Send" class="ic go" id="send" title="Send" type="button"><svg aria-hidden="true" class="i" viewbox="0 0 24 24"><path d="M4 4l17 8-17 8 3-8zM7 12h14"></path></svg></button>
 </div>
@@ -943,6 +943,7 @@ let me, profile = {}, inbox = {}, users = {}, prefs = {}, peer, cid, msgs = [], 
 let clockOffset = 0, msgLimit = 100, cacheTimer;
 const watched = new Set();
 const saveCache = () => { clearTimeout(cacheTimer); cacheTimer = setTimeout(() => me && save('cache', {name:profile.name, inbox, users:Object.fromEntries(Object.entries(users).filter(([, u]) => u).map(([k, u]) => [k, {name:u.name, photo:u.photo}]))}), 500); };
+const wa = k => localStorage.getItem('nx-wa-' + k) !== 'off';
 let subs = [], mode = null, selected = null, showArchived = false, typingTimer, lastSeenTs = {}, notify = localStorage.getItem('nx-notifications') === 'true', activeFilter = 'all';
 const starred = () => load('starred', []);
 const isStarred = id => starred().includes(id);
@@ -972,7 +973,7 @@ $('googleLogin').onclick = safe(async () => {
 $('resend').onclick = safe(async () => { await A.sendEmailVerification(auth.currentUser); toast('Verification email sent'); });
 $('verified').onclick = safe(async () => { await auth.currentUser.reload(); if (!auth.currentUser.emailVerified) return toast('Not verified yet. Check your inbox and spam folder.'); await auth.currentUser.getIdToken(true); location.reload(); });
 document.querySelectorAll('.out').forEach(b => b.onclick = safe(async () => {
-  if (myConnectionRef) { await D.set(R('users/'+me+'/lastSeen'), now()); await D.remove(myConnectionRef); }
+  if (myConnectionRef) { if (wa('lastSeen')) await D.set(R('users/'+me+'/lastSeen'), now()); await D.remove(myConnectionRef); }
   await A.signOut(auth); location.reload();
 }));
 
@@ -1038,6 +1039,66 @@ $('profileBtn').addEventListener('click', async () => {
   const s = await navigator.storage?.estimate?.();
   if (s) $('nxStorage').textContent = `Storage used on this device: ${(s.usage / 1048576).toFixed(1)} MB`;
 });
+}
+
+/* WhatsApp-style settings */
+{
+const box = $('nxSettings'), ui = () => uiPref();
+const pref = (id, v) => { $('nxProGear').click(); const e = $(id); if (e.type === 'checkbox') e.checked = v; else e.value = v; if (id === 'nxpsTheme') localStorage.theme = v; $('nxpsSave').click(); $('nxProSettings').classList.remove('open'); };
+const flag = k => [() => wa(k), v => localStorage.setItem('nx-wa-' + k, v ? 'on' : 'off')];
+const contrast = () => document.documentElement.classList.toggle('nx-contrast', localStorage.getItem('nx-wa-contrast') === 'on');
+contrast();
+document.head.append(el('style', {textContent:'html.nx-contrast{--mute:var(--text);--line:var(--text)}#nxSettings .wa{display:grid;width:100%;text-align:left;border:0;border-radius:0;background:none;padding:13px 24px;gap:3px;color:inherit}#nxSettings label.wa{display:flex;justify-content:space-between;align-items:center}#nxSettings p{padding:8px 24px;color:var(--mute)}#nxSettings input[type=text],#nxSettings input[type=date]{margin:6px 24px;width:calc(100% - 48px)}'}));
+const row = (t, sub, fn) => el('button', {type:'button', className:'wa', onclick:safe(fn)}, el('b', {textContent:t}), sub && el('small', {textContent:sub}));
+const sw = (t, get, set) => { const i = el('input', {type:'checkbox', checked:get()}); i.onchange = safe(() => set(i.checked)); return el('label', {className:'wa'}, el('span', {textContent:t}), i); };
+const pick = (t, opts, val, set) => { const s = el('select', {}, ...opts.map(([v, n]) => el('option', {value:v, textContent:n}))); s.value = val; s.onchange = () => set(s.value); return el('label', {className:'wa'}, el('span', {textContent:t}), s); };
+const note = t => el('p', {textContent:t});
+const leave = id => { box.close(); $(id).click(); };
+const profileAt = id => { leave('profileBtn'); if (id) { $(id).open = true; $(id).scrollIntoView(); } };
+const page = (title, ...nodes) => { box.replaceChildren(el('header', {}, el('button', {type:'button', textContent:'←', onclick:title ? home : () => box.close()}), el('b', {textContent:title || 'Settings'})), ...nodes.filter(Boolean)); box.scrollTop = 0; };
+
+const pages = {
+Account: () => [note('Email: ' + (auth.currentUser?.email || '')), row('Change password', '', () => leave('nxPwBtn')), row('Change number', 'Edit in your profile', () => profileAt()), row('Delete account', '', () => leave('nxDelBtn'))],
+Privacy: () => [
+  sw('Last seen and online', flag('lastSeen')[0], v => { flag('lastSeen')[1](v); location.reload(); }),
+  sw('Read receipts', ...flag('receipts')), sw('Typing indicator', ...flag('typing')),
+  note('Blocked contacts'),
+  ...Object.keys(blocked).filter(id => blocked[id]).map(id => row(users[id]?.name || 'User', 'Tap to unblock', async () => { await D.remove(R(`blocks/${me}/${id}`)); delete blocked[id]; showBlock(); renderList(); open('Privacy'); })),
+  !Object.values(blocked).some(Boolean) && note('None'),
+  note('Disappearing messages and chat lock are in each chat’s menu.'),
+  row('More privacy tools', '', () => { box.close(); document.querySelector('[data-suite=privacy]').click(); })],
+Lists: () => [['all', 'All chats'], ['unread', 'Unread'], ['starred', 'Starred']].map(([f, t]) => row(t, '', () => { box.close(); document.querySelector(`[data-filter=${f}]`).click(); })),
+Chats: () => [
+  sw('Enter key sends message', () => ui().enter !== false, v => pref('nxpsEnter', v)),
+  pick('Wallpaper', [...$('nxWall').options].map(o => [o.value, o.text]), $('nxWall').value, v => { $('nxWall').value = v; $('nxWall').onchange(); }),
+  row('Export open chat', '', () => leave('nxExportChat')), row('Clear all history', 'Only for me', () => leave('clearAllHistory'))],
+Appearance: () => [
+  pick('Theme', [['dark', 'Dark'], ['light', 'Light'], ['system', 'System']], ui().theme || localStorage.theme || 'dark', v => pref('nxpsTheme', v)),
+  pick('Colour', ['violet', 'blue', 'emerald', 'rose', 'amber'].map(c => [c, c]), ui().accent || 'violet', v => pref('nxpsAccent', v)),
+  sw('Compact layout', () => !!ui().compact, v => pref('nxpsCompact', v))],
+Events: () => {
+  const list = load('events', []), name = el('input', {type:'text', placeholder:'Event name'}), date = el('input', {type:'date'});
+  return [name, date, row('+ Add event', '', () => { if (!name.value.trim() || !date.value) return toast('Enter a name and a date'); save('events', [...list, {n:name.value.trim(), d:date.value}].sort((a, b) => a.d.localeCompare(b.d))); open('Events'); }),
+    ...list.map((e, i) => row(e.n, e.d + ' · tap to delete', () => { save('events', list.filter((_, j) => j !== i)); open('Events'); }))];
+},
+Notifications: () => [
+  sw('Message notifications', () => notify, async v => { if (v && (!('Notification' in window) || await Notification.requestPermission() !== 'granted')) { toast('Notifications are not allowed on this device'); return open('Notifications'); } notify = v; localStorage.setItem('nx-notifications', String(v)); }),
+  sw('Message sound', ...flag('sound')),
+  sw('Hide message preview', () => !!ui().preview, v => pref('nxpsPreview', v))],
+'Storage and data': () => { const n = note('Checking storage…'); navigator.storage?.estimate?.().then(x => n.textContent = `Used on this device: ${(x.usage / 1048576).toFixed(1)} MB`); return [n, row('Backup and restore', '', () => profileAt('nxDataWrap')), row('Clear all history', 'Only for me', () => leave('clearAllHistory'))]; },
+'Linked devices': () => [note('Open NEXORA on another device and sign in with the same account. Some chat history and settings stay only on each device.'), row('Copy app link', '', async () => { await navigator.clipboard.writeText(location.href); toast('Link copied'); })],
+Accessibility: () => [
+  sw('Large text', () => !!ui().large, v => pref('nxpsLarge', v)),
+  sw('Reduce animation', () => !!ui().motion, v => pref('nxpsMotion', v)),
+  sw('Increase contrast', () => localStorage.getItem('nx-wa-contrast') === 'on', v => { flag('contrast')[1](v); contrast(); })],
+'Help and feedback': () => [row('Privacy Policy', '', () => { box.close(); document.querySelector('[data-legal=privacy]').click(); }), row('Terms of Use', '', () => { box.close(); document.querySelector('[data-legal=terms]').click(); })]
+};
+const menu = [['Account','Password, number, delete'],['Privacy','Last seen, receipts, blocked'],['Lists','All, unread, starred'],['Chats','Wallpaper, history'],['Appearance','Theme and colour'],['Events','Your events'],['Notifications','Alerts and sound'],['Storage and data','Usage and backup'],['Linked devices','Use on other devices'],['Accessibility','Text, contrast, animation'],['Help and feedback','Privacy and terms']];
+function open(k) { page(k, ...pages[k]()); }
+function home() { page('', row($('myName').textContent || 'Profile', 'Edit name, photo and number', () => profileAt()), ...menu.map(([k, d]) => row(k, d, () => open(k))), row('Invite a contact', '', async () => { if (navigator.share) await navigator.share({title:'NEXORA', url:location.href}).catch(() => {}); else { await navigator.clipboard.writeText(location.href); toast('Link copied'); } })); }
+box.onclick = null;
+const show = box.showModal.bind(box);
+box.showModal = () => { home(); show(); };
 }
 
 /* Account: change password and delete account */
@@ -1122,14 +1183,14 @@ A.onAuthStateChanged(auth, safe(async user => {
     me: () => me,
     people: async () => {
       let dir = {}, error = '';
-      try { dir = (await D.get(R('directory'))).val() || {}; } catch (e) { error = 'Emails nahi aa sakin. Firebase mein naye Rules publish karein.'; }
+      try { dir = (await D.get(R('directory'))).val() || {}; } catch (e) { error = 'Could not load emails. Publish the new Rules in Firebase.'; }
       const list = [...new Set([...Object.keys(dir), ...Object.keys(inbox)])].filter(id => id !== me && !blocked?.[id] && !prefs[id]?.hidden)
         .map(id => ({id, name:users[id]?.name || dir[id]?.name || 'User', email:dir[id]?.email || ''})).sort((a,b) => a.name.localeCompare(b.name));
       return {list, error};
     },
     open: id => openChat(id),
-    send: async (id, text) => { if (blocked?.[id]) throw Error('Ye contact blocked hai'); if (!inbox[id]) await D.update(R(`inbox/${me}/${id}`), {ts:Date.now(), last:'', unread:0}); watch(id); await deliver(id, text.slice(0,4000)); },
-    call: (id, video) => { openChat(id); if (peer !== id) throw Error('Chat locked hai, pehle PIN daalein'); dial(video); },
+    send: async (id, text) => { if (blocked?.[id]) throw Error('This contact is blocked'); if (!inbox[id]) await D.update(R(`inbox/${me}/${id}`), {ts:Date.now(), last:'', unread:0}); watch(id); await deliver(id, text.slice(0,4000)); },
+    call: (id, video) => { openChat(id); if (peer !== id) throw Error('Chat is locked. Enter the PIN first'); dial(video); },
     unread: () => Object.entries(inbox).filter(([id, c]) => c.unread > 0 && !prefs[id]?.hidden).map(([id, c]) => `${users[id]?.name || 'User'}: ${c.unread}`)
   };
   $('gate').hidden = true; $('app').hidden = false;
@@ -1138,6 +1199,7 @@ A.onAuthStateChanged(auth, safe(async user => {
   myConnectionRef = D.push(R('users/'+me+'/connections'));
   D.onValue(R('.info/connected'), safe(async s => {
     if (s.val() !== true) { renderHead(); renderList(); return; }
+    if (!wa('lastSeen')) { D.remove(R('users/'+me+'/lastSeen')).catch(console.warn); renderHead(); renderList(); return; }
     await D.onDisconnect(myConnectionRef).remove();
     await D.onDisconnect(R('users/'+me+'/lastSeen')).set(now());
     await D.update(myConnectionRef, {online:true, connectedAt:now()});
@@ -1153,7 +1215,7 @@ A.onAuthStateChanged(auth, safe(async user => {
       watch(id);
       // App ko message mil gaya: bhejne wale ko double tick
       if (c.unread > 0 && !blocked?.[id] && c.ts > (deliveredTs[id] || 0)) { deliveredTs[id] = c.ts; D.set(R(`chats/${[me, id].sort().join('_')}/delivered/${me}`), now()).catch(console.warn); }
-      if (notify && c.unread && c.ts > (lastSeenTs[id] || 0) && !prefs[id]?.muted && !prefs[id]?.hidden) window.nxChime?.();
+      if (notify && c.unread && c.ts > (lastSeenTs[id] || 0) && !prefs[id]?.muted && !prefs[id]?.hidden && wa('sound')) window.nxChime?.();
       if (notify && !pushOn && document.hidden && c.unread && c.ts > (lastSeenTs[id] || 0) && !prefs[id]?.muted && !prefs[id]?.hidden) showNote(users[id]?.name || 'NEXORA', {body:prefs[id]?.locked || localStorage.getItem(`nx-${me}-hide-previews`) !== 'false' || uiPref().preview ? 'New message · Open NEXORA to view' : (c.last || 'New message')});
       lastSeenTs[id] = c.ts;
     }
@@ -1391,7 +1453,7 @@ const markRead = safe(async () => {
   if (!peer || document.hidden || !msgs.length) return;
   if (inbox[peer]?.unread > 0) {
     await D.update(R(`inbox/${me}/${peer}`), {unread:0});
-    await D.set(R(`chats/${cid}/read/${me}`), now());
+    if (wa('receipts')) await D.set(R(`chats/${cid}/read/${me}`), now());
   }
 });
 document.addEventListener('visibilitychange', markRead);
@@ -1575,6 +1637,7 @@ $('text').oninput = safe(async () => {
   if (mode?.type !== 'edit' && uiPref().draft !== false) {
     try { const draft = $('text').value; if (draft) localStorage.setItem(`nx-${me}-draft-${peer}`, draft); else localStorage.removeItem(`nx-${me}-draft-${peer}`); } catch {}
   }
+  if (!wa('typing')) return;
   const path = R(`chats/${cid}/typing/${me}`);
   clearTimeout(typingTimer); typingTimer = setTimeout(() => D.remove(path), 2000);
   await D.set(path, true);
@@ -2033,13 +2096,13 @@ function pickContact(favMode) {
         ? [el('button', {type:'button', textContent:on ? '❤️' : '🤍', onclick:() => { save('callFav', on ? favs().filter(x => x !== id) : [...favs(), id]); pickContact(true); renderQuick(); }})]
         : [false, true].map(v => el('button', {type:'button', innerHTML:v ? VIDEO_ICON : PHONE_ICON, onclick:() => callPeer(id, v)}))));
   });
-  sheet(favMode ? 'Favorites' : 'New call', ...(rows.length ? rows : [el('p', {textContent:'Pehle kisi se chat shuru karein'})]));
+  sheet(favMode ? 'Favorites' : 'New call', ...(rows.length ? rows : [el('p', {textContent:'Start a chat with someone first'})]));
 }
 function keypad() {
   const box = el('input', {placeholder:'Number ya email', inputMode:'tel'});
   const dial = video => safe(async () => {
     const id = await lookup(box.value);
-    if (!id || id === me) return alert('Is number ya email par koi NEXORA user nahi mila');
+    if (!id || id === me) return alert('No NEXORA user found with this number or email');
     if (!inbox[id]) await D.update(R(`inbox/${me}/${id}`), {ts:Date.now(), last:'', unread:0});
     watch(id); callPeer(id, video);
   });
@@ -2869,7 +2932,6 @@ document.addEventListener('click',e=>{if(!more.contains(e.target))more.open=fals
 const fab=Object.assign(document.createElement('button'),{type:'button',id:'nxFab',className:'go',textContent:'+'});fab.setAttribute('aria-label','New chat');side.append(fab);
 fab.onclick=()=>{if(g('find').classList.toggle('nx-open'))g('findEmail').focus()};
 g('filter').placeholder='Search';
-new MutationObserver(()=>{if(set.open){g('nxMeName').textContent=g('myName').textContent;g('nxMeAv').replaceChildren(...[...g('myAv').children].map(n=>n.cloneNode(true)))}}).observe(set,{attributes:true});
 const profile=id=>{g('profileBtn').click();if(id){const d=g(id);d.open=true;d.scrollIntoView()}};
 set.onclick=e=>{const k=e.target.closest('[data-go]')?.dataset.go;if(!k)return;
 if(k==='invite')return navigator.share?navigator.share({title:'NEXORA',url:location.href}).catch(()=>{}):navigator.clipboard.writeText(location.href);
@@ -3532,16 +3594,16 @@ const read=k=>{try{return localStorage.getItem(k)||''}catch{return ''}};
 const api=()=>{if(!window.nxApi)throw Error('Pehle login karein aur internet check karein.');return window.nxApi;};
 
 /* Contacts */
-const cBox=make('div',{className:'nxScroll'}),cFind=make('input',{placeholder:'Naam ya email search karein'});
+const cBox=make('div',{className:'nxScroll'}),cFind=make('input',{placeholder:'Search name or email'});
 const contacts=make('dialog',{className:'nxSheet'},make('div',{className:'row2'},make('b',{textContent:'Contacts'}),cFind,btn('✕',()=>contacts.close())),cBox);
 let people=[],problem='';
 const draw=()=>{
   const q=cFind.value.toLowerCase(),rows=people.filter(p=>(p.name+' '+p.email).toLowerCase().includes(q));
   cBox.replaceChildren(...(problem?[make('p',{textContent:problem})]:[]),...rows.map(p=>make('div',{className:'nxPerson'},
-    make('span',{},make('b',{textContent:p.name}),make('br'),make('small',{textContent:p.email||'Email abhi save nahi'})),
+    make('span',{},make('b',{textContent:p.name}),make('br'),make('small',{textContent:p.email||'No email saved yet'})),
     btn('💬',()=>{contacts.close();window.nxApi.open(p.id);}),
     btn('📞',()=>{contacts.close();try{window.nxApi.call(p.id,false);}catch(e){alert(e.message);}}))));
-  if(!rows.length)cBox.append(make('p',{textContent:'Koi contact nahi mila.'}));
+  if(!rows.length)cBox.append(make('p',{textContent:'No contact found.'}));
 };
 cFind.oninput=draw;
 async function openContacts(){try{const r=await api().people();people=r.list;problem=r.error;draw();if(!contacts.open)contacts.showModal();}catch(e){alert(e.message);}}
