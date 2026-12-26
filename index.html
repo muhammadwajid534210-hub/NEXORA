@@ -674,7 +674,7 @@ body.nx-veil>*{filter:blur(14px)}
 .nx-lang{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:4px 8px}
 .nx-lang select{background:var(--side);border:1px solid var(--line);padding:6px}
 #histBtn,#profileBtn,.nx-tools>summary{display:none}
-.nx-tabs{display:grid;grid-template-columns:repeat(4,1fr);flex:none;border-top:1px solid var(--line);margin-top:auto}
+.nx-tabs{display:grid;grid-template-columns:repeat(5,1fr);flex:none;border-top:1px solid var(--line);margin-top:auto}
 .nx-tabs button{border:0;border-radius:0;background:none;min-height:52px;color:var(--mute)}
 .nx-tabs button[aria-current]{color:var(--text);box-shadow:inset 0 3px var(--a);font-weight:700}
 aside .nx-tools:not([open]){display:none}
@@ -721,6 +721,8 @@ input[type=checkbox]{accent-color:var(--a)}
 <style>.nx-ring,.nx-kicker:empty,.nx-dialog-head small:empty{display:none}#nxAutoBtn{flex:none;margin:4px 14px;font-size:12px}
 #nxAutoBtn[aria-pressed=true]{background:var(--a);color:#fff}
 </style>
+<style>#app .wa-side{display:grid;justify-items:end;gap:4px;margin-left:auto;flex:none}#app .wa-side>small{font-size:11px;color:var(--mute)}#app .wa-side>span{display:flex;align-items:center;gap:6px}#app .wa-side.new>small{color:#25d366;font-weight:700}#app .wa-count,#app .nx-tabs [data-unread]:not([data-unread=""])::after{display:inline-grid;place-items:center;min-width:20px;height:20px;padding:0 6px;border-radius:10px;background:#25d366;color:#06210f;font-size:11px;font-weight:700}#app .nx-tabs [data-unread]:not([data-unread=""])::after{content:attr(data-unread);margin-left:4px}</style>
+<style>#nxSettings h4{margin:0;padding:18px 24px 6px;font-size:13px;font-weight:600;color:var(--mute);border-top:1px solid var(--line)}#nxSettings header+h4{border-top:0}#nxSettings .wa .wa-txt{display:grid;gap:3px;min-width:0}#nxSettings .wa b{font-weight:500;font-size:16px}#nxSettings label.wa{gap:16px;cursor:pointer}#nxSettings .wa.danger b{color:#f15c6d}#nxSettings button:is(.wa,.wa-item):active{background:var(--panel)}#nxSettings input[role=switch]{appearance:none;-webkit-appearance:none;flex:none;width:46px;height:26px;margin:0;padding:0;border:0;border-radius:13px;background:#8696a066;position:relative;cursor:pointer;transition:background .2s}#nxSettings input[role=switch]::after{content:"";position:absolute;top:3px;left:3px;width:20px;height:20px;border-radius:50%;background:#fff;transition:transform .2s}#nxSettings input[role=switch]:checked{background:#25d366}#nxSettings input[role=switch]:checked::after{transform:translateX(20px)}#nxSettings input[role=switch]:focus-visible{outline:2px solid var(--a);outline-offset:2px}#nxSettings select{width:auto;max-width:45%;flex:none}</style>
 </head>
 <body>
 <style>#nxSplash{position:fixed;inset:0;z-index:2147483000;display:grid;place-items:center;pointer-events:none;background:#0c0a1d;color:#fff;font:700 clamp(32px,10vw,60px) Sora,system-ui,sans-serif;animation:nxSplash 1.2s ease forwards}
@@ -862,6 +864,13 @@ html #nxPick#nxPick{width:min(94vw,420px);max-height:85dvh;border:0;border-radiu
     "$peer": {".write": "auth != null && auth.token.email_verified === true && (auth.uid === $uid || (auth.uid === $peer && !root.child('blocks').child($uid).child(auth.uid).exists()))"}}},
   "userdata": {"$uid": {".read": "auth.uid === $uid", ".write": "auth.uid === $uid"}},
   "blocks": {"$uid": {".read": "auth.uid === $uid", ".write": "auth.uid === $uid"}},
+  "status": {"$uid": {".read": "auth != null && auth.token.email_verified === true && !root.child('blocks').child($uid).child(auth.uid).exists()",
+    ".write": "auth != null && auth.uid === $uid && (!newData.exists() || auth.token.email_verified === true)",
+    "$id": {".validate": "newData.hasChildren(['ts'])",
+      "ts": {".validate": "newData.isNumber()"},
+      "text": {".validate": "newData.isString() && newData.val().length <= 700"},
+      "img": {".validate": "newData.isString() && newData.val().length < 400000 && newData.val().beginsWith('data:image/')"},
+      "$other": {".validate": false}}}},
   "reports": {"$id": {".write": "auth != null && !data.exists() && newData.child('from').val() === auth.uid"}},
   "calls": {"$uid": {
     ".read": "auth != null && (auth.uid === $uid || data.child('from').val() === auth.uid)",
@@ -1041,6 +1050,49 @@ $('profileBtn').addEventListener('click', async () => {
 });
 }
 
+/* Status: shared through Firebase for 24 hours, a copy is kept in phone storage */
+{
+const dlg = el('dialog', {id:'nxStatus'}), live = o => Object.entries(o || {}).map(([id, v]) => ({id, ...v})).filter(x => Date.now() - x.ts < 86400000).sort((a, b) => a.ts - b.ts);
+document.head.append(el('style', {textContent:'#nxStatus{width:min(460px,100%);max-height:90dvh;padding:16px;border:1px solid var(--line);border-radius:16px;background:var(--solid);color:var(--text);overflow:auto}#nxStatus .st{border-top:1px solid var(--line);padding:12px 0;display:grid;gap:6px;overflow-wrap:anywhere}#nxStatus img{max-width:100%;max-height:50dvh;border-radius:12px}#nxStatus textarea,#nxStatus input{width:100%;margin:6px 0}'}));
+document.body.append(dlg);
+const shrink = file => new Promise((ok, no) => { const i = new Image(), url = URL.createObjectURL(file); i.onload = () => { const k = Math.min(1, 720 / Math.max(i.width, i.height)), c = el('canvas', {width:Math.round(i.width * k), height:Math.round(i.height * k)}); c.getContext('2d').drawImage(i, 0, 0, c.width, c.height); URL.revokeObjectURL(url); ok(c.toDataURL('image/jpeg', 0.7)); }; i.onerror = () => no(Error('This photo cannot be opened')); i.src = url; });
+function draw(all) {
+  const text = el('textarea', {placeholder:'Type a status…', maxLength:700}), photo = el('input', {type:'file', accept:'image/*'});
+  const post = el('button', {type:'button', className:'go', textContent:'Post status'});
+  post.onclick = safe(async () => {
+    const data = {ts:Date.now()};
+    if (text.value.trim()) data.text = text.value.trim();
+    if (photo.files[0]) data.img = await shrink(photo.files[0]);
+    if (!data.text && !data.img) return toast('Write something or choose a photo');
+    if (data.img?.length >= 400000) return toast('This photo is too large');
+    post.disabled = true;
+    try { await D.set(D.push(R('status/' + me)), data); toast('Status posted'); await refresh(); } finally { post.disabled = false; }
+  });
+  const cards = Object.entries(all).flatMap(([uid, u]) => live(u.items).reverse().map(x => el('div', {className:'st'},
+    el('b', {textContent:uid === me ? 'My status' : u.name}), el('small', {textContent:new Date(x.ts).toLocaleString()}),
+    x.img && el('img', {src:x.img, alt:'Status photo'}), x.text && el('span', {textContent:x.text}),
+    uid === me && el('button', {type:'button', textContent:'Delete', onclick:safe(async () => { await D.remove(R(`status/${me}/${x.id}`)); await refresh(); })}))));
+  dlg.replaceChildren(el('button', {type:'button', textContent:'← Status', onclick:() => dlg.close()}), text, photo, post, ...(cards.length ? cards : [el('p', {textContent:'No status updates yet.'})]));
+}
+async function refresh() {
+  const all = load('status', {}), {list} = await window.nxApi.people();
+  const people = [{id:me, name:'My status'}, ...list];
+  for (const k of Object.keys(all)) if (!people.some(p => p.id === k)) delete all[k];
+  await Promise.all(people.map(async p => {
+    try {
+      const items = (await D.get(R('status/' + p.id))).val() || {};
+      if (p.id === me) for (const [k, v] of Object.entries(items)) if (Date.now() - v.ts >= 86400000) D.remove(R(`status/${me}/${k}`)).catch(console.warn);
+      all[p.id] = {name:p.name, items:Object.fromEntries(live(items).map(({id, ...v}) => [id, v]))};
+    } catch (e) { if (/permission/i.test(e.message)) { delete all[p.id]; if (p.id === me) toast('Publish the new Firebase Rules to use Status'); } }
+  }));
+  save('status', all);
+  if (dlg.open) draw(all);
+}
+const tab = el('button', {type:'button', textContent:'Status'});
+tab.onclick = safe(async e => { e.stopPropagation(); if (!window.nxApi) return toast('Please wait, still signing in'); draw(load('status', {})); dlg.showModal(); await refresh(); });
+document.querySelector('.nx-tabs [data-tab=chats]').after(tab);
+}
+
 /* WhatsApp-style settings */
 {
 const box = $('nxSettings'), ui = () => uiPref();
@@ -1049,29 +1101,42 @@ const flag = k => [() => wa(k), v => localStorage.setItem('nx-wa-' + k, v ? 'on'
 const contrast = () => document.documentElement.classList.toggle('nx-contrast', localStorage.getItem('nx-wa-contrast') === 'on');
 contrast();
 document.head.append(el('style', {textContent:'html.nx-contrast{--mute:var(--text);--line:var(--text)}#nxSettings .wa{display:grid;width:100%;text-align:left;border:0;border-radius:0;background:none;padding:13px 24px;gap:3px;color:inherit}#nxSettings label.wa{display:flex;justify-content:space-between;align-items:center}#nxSettings p{padding:8px 24px;color:var(--mute)}#nxSettings input[type=text],#nxSettings input[type=date]{margin:6px 24px;width:calc(100% - 48px)}'}));
-const row = (t, sub, fn) => el('button', {type:'button', className:'wa', onclick:safe(fn)}, el('b', {textContent:t}), sub && el('small', {textContent:sub}));
-const sw = (t, get, set) => { const i = el('input', {type:'checkbox', checked:get()}); i.onchange = safe(() => set(i.checked)); return el('label', {className:'wa'}, el('span', {textContent:t}), i); };
-const pick = (t, opts, val, set) => { const s = el('select', {}, ...opts.map(([v, n]) => el('option', {value:v, textContent:n}))); s.value = val; s.onchange = () => set(s.value); return el('label', {className:'wa'}, el('span', {textContent:t}), s); };
+const info = {
+ 'Change password':'Keep your account secure', 'Delete account':'Permanently remove your account', 'Change number':'Edit the number in your profile',
+ 'Last seen and online':'Show others when you are active', 'Read receipts':'Let others know you read their messages', 'Typing indicator':'Show when you are typing',
+ 'Enter key sends message':'Press Enter to send', 'Wallpaper':'Chat background', 'Export open chat':'Save the open chat as a text file',
+ 'Theme':'Dark, light or system', 'Colour':'App accent colour', 'Compact layout':'Fit more on the screen',
+ 'Message notifications':'Alerts for new messages', 'Message sound':'Play a tone for new messages', 'Hide message preview':'Keep message text private in alerts',
+ 'Large text':'Make text easier to read', 'Reduce animation':'Less movement on screen', 'Increase contrast':'Clearer text and lines',
+ 'Privacy Policy':'How your data is used', 'Terms of Use':'Rules for using NEXORA', 'Backup and restore':'Save or recover your data', 'More privacy tools':'Extra controls'};
+const label = (t, sub) => el('span', {className:'wa-txt'}, el('b', {textContent:t}), (sub || info[t]) && el('small', {textContent:sub || info[t]}));
+const row = (t, sub, fn) => el('button', {type:'button', className:'wa' + (/Delete|Clear/.test(t) ? ' danger' : ''), onclick:safe(fn)}, label(t, sub));
+const head = t => el('h4', {textContent:t});
+const sw = (t, get, set) => { const i = el('input', {type:'checkbox', checked:get()}); i.onchange = safe(() => set(i.checked)); i.setAttribute('role', 'switch'); return el('label', {className:'wa'}, label(t), i); };
+const pick = (t, opts, val, set) => { const s = el('select', {}, ...opts.map(([v, n]) => el('option', {value:v, textContent:n}))); s.value = val; s.onchange = () => set(s.value); return el('label', {className:'wa'}, label(t), s); };
 const note = t => el('p', {textContent:t});
 const leave = id => { box.close(); $(id).click(); };
 const profileAt = id => { leave('profileBtn'); if (id) { $(id).open = true; $(id).scrollIntoView(); } };
 const page = (title, ...nodes) => { box.replaceChildren(el('header', {}, el('button', {type:'button', textContent:'←', onclick:title ? home : () => box.close()}), el('b', {textContent:title || 'Settings'})), ...nodes.filter(Boolean)); box.scrollTop = 0; };
 
 const pages = {
-Account: () => [note('Email: ' + (auth.currentUser?.email || '')), row('Change password', '', () => leave('nxPwBtn')), row('Change number', 'Edit in your profile', () => profileAt()), row('Delete account', '', () => leave('nxDelBtn'))],
+Subscriptions: () => [note('NEXORA is free. There are no premium plans.')],
+'Facebook & Instagram': () => [note('Facebook and Instagram connection is not available in NEXORA yet.')],
+'App language': () => [note('English')],
+Account: () => [head('Account details'), note('Email: ' + (auth.currentUser?.email || '')), head('Security'), row('Change password', '', () => leave('nxPwBtn')), row('Change number', 'Edit in your profile', () => profileAt()), row('Delete account', '', () => leave('nxDelBtn'))],
 Privacy: () => [
-  sw('Last seen and online', flag('lastSeen')[0], v => { flag('lastSeen')[1](v); location.reload(); }),
+  head('Who can see my activity'), sw('Last seen and online', flag('lastSeen')[0], v => { flag('lastSeen')[1](v); location.reload(); }),
   sw('Read receipts', ...flag('receipts')), sw('Typing indicator', ...flag('typing')),
-  note('Blocked contacts'),
+  head('Blocked contacts'),
   ...Object.keys(blocked).filter(id => blocked[id]).map(id => row(users[id]?.name || 'User', 'Tap to unblock', async () => { await D.remove(R(`blocks/${me}/${id}`)); delete blocked[id]; showBlock(); renderList(); open('Privacy'); })),
   !Object.values(blocked).some(Boolean) && note('None'),
   note('Disappearing messages and chat lock are in each chat’s menu.'),
   row('More privacy tools', '', () => { box.close(); document.querySelector('[data-suite=privacy]').click(); })],
 Lists: () => [['all', 'All chats'], ['unread', 'Unread'], ['starred', 'Starred']].map(([f, t]) => row(t, '', () => { box.close(); document.querySelector(`[data-filter=${f}]`).click(); })),
 Chats: () => [
-  sw('Enter key sends message', () => ui().enter !== false, v => pref('nxpsEnter', v)),
+  head('Chat settings'), sw('Enter key sends message', () => ui().enter !== false, v => pref('nxpsEnter', v)),
   pick('Wallpaper', [...$('nxWall').options].map(o => [o.value, o.text]), $('nxWall').value, v => { $('nxWall').value = v; $('nxWall').onchange(); }),
-  row('Export open chat', '', () => leave('nxExportChat')), row('Clear all history', 'Only for me', () => leave('clearAllHistory'))],
+  head('Chat history'), row('Export open chat', '', () => leave('nxExportChat')), row('Clear all history', 'Only for me', () => leave('clearAllHistory'))],
 Appearance: () => [
   pick('Theme', [['dark', 'Dark'], ['light', 'Light'], ['system', 'System']], ui().theme || localStorage.theme || 'dark', v => pref('nxpsTheme', v)),
   pick('Colour', ['violet', 'blue', 'emerald', 'rose', 'amber'].map(c => [c, c]), ui().accent || 'violet', v => pref('nxpsAccent', v)),
@@ -1082,7 +1147,7 @@ Events: () => {
     ...list.map((e, i) => row(e.n, e.d + ' · tap to delete', () => { save('events', list.filter((_, j) => j !== i)); open('Events'); }))];
 },
 Notifications: () => [
-  sw('Message notifications', () => notify, async v => { if (v && (!('Notification' in window) || await Notification.requestPermission() !== 'granted')) { toast('Notifications are not allowed on this device'); return open('Notifications'); } notify = v; localStorage.setItem('nx-notifications', String(v)); }),
+  head('Messages'), sw('Message notifications', () => notify, async v => { if (v && (!('Notification' in window) || await Notification.requestPermission() !== 'granted')) { toast('Notifications are not allowed on this device'); return open('Notifications'); } notify = v; localStorage.setItem('nx-notifications', String(v)); }),
   sw('Message sound', ...flag('sound')),
   sw('Hide message preview', () => !!ui().preview, v => pref('nxpsPreview', v))],
 'Storage and data': () => { const n = note('Checking storage…'); navigator.storage?.estimate?.().then(x => n.textContent = `Used on this device: ${(x.usage / 1048576).toFixed(1)} MB`); return [n, row('Backup and restore', '', () => profileAt('nxDataWrap')), row('Clear all history', 'Only for me', () => leave('clearAllHistory'))]; },
@@ -1093,9 +1158,41 @@ Accessibility: () => [
   sw('Increase contrast', () => localStorage.getItem('nx-wa-contrast') === 'on', v => { flag('contrast')[1](v); contrast(); })],
 'Help and feedback': () => [row('Privacy Policy', '', () => { box.close(); document.querySelector('[data-legal=privacy]').click(); }), row('Terms of Use', '', () => { box.close(); document.querySelector('[data-legal=terms]').click(); })]
 };
-const menu = [['Account','Password, number, delete'],['Privacy','Last seen, receipts, blocked'],['Lists','All, unread, starred'],['Chats','Wallpaper, history'],['Appearance','Theme and colour'],['Events','Your events'],['Notifications','Alerts and sound'],['Storage and data','Usage and backup'],['Linked devices','Use on other devices'],['Accessibility','Text, contrast, animation'],['Help and feedback','Privacy and terms']];
+const menu = [
+ ['Subscriptions','Explore premium benefits','M4 9a8 8 0 0 1 14-3l2 2M20 4v4h-4M20 15a8 8 0 0 1-14 3l-2-2M4 20v-4h4M12 8v8M14 9.5h-3a1.2 1.2 0 0 0 0 2.5h2a1.2 1.2 0 0 1 0 2.500h-3'],
+ ['Linked devices','Use NEXORA on other devices','M4 17V5h14M3 19h9M14 9h7v11h-7z'],
+ ['Account','Security, change number','M11 12a4 4 0 1 1-8 0 4 4 0 0 1 8 0zM11 12h10v4M17 12v3'],
+ ['Privacy','Blocked accounts, disappearing messages','M5 10h14v11H5zM8 10V7a4 4 0 0 1 8 0v3M12 15v2'],
+ ['Lists','Manage people and groups','M8 3h13v13H8zM4 7v14h14M14.500 7a2 2 0 1 0 0 .1M11 14c1-3 6-3 7 0'],
+ ['Chats','Theme, wallpapers, chat history','M3 4h18v16H7l-4-3zM8 9h9M8 13h6'],
+ ['Appearance','Chat theme, app theme','M12 3a9 9 0 1 0 0 18c3 0 0-4 3-5 2-1 6 1 6-4a9 9 0 0 0-9-9zM7 11h.1M10 7h.1M15 7h.1'],
+ ['Events','View and manage events','M4 5h16v16H4zM4 10h16M8 3v4M16 3v4M8 14h.1M12 14h.1M16 14h.1'],
+ ['Notifications','Message and alert tones','M6 17V10a6 6 0 0 1 12 0v7M4 17h16M10 21h4'],
+ ['Storage and data','Storage usage, backup','M12 3a9 9 0 1 0 9 9M15 3.500a9 9 0 0 1 5.500 5.500'],
+ ['Facebook & Instagram','Connect to reach more people','M10 8H7a4 4 0 0 0 0 8h3M14 8h3a4 4 0 0 1 0 8h-3M8 12h8'],
+ ['Accessibility','Increase contrast, animation','M12 4h.1M4 8l8 2 8-2M12 10v5M9 21l3-6 3 6'],
+ ['App language','English','M3 12a9 9 0 1 0 18 0 9 9 0 0 0-18 0zM3 12h18M12 3c-6 6-6 12 0 18M12 3c6 6 6 12 0 18'],
+ ['Help and feedback','Privacy policy, terms','M3 12a9 9 0 1 0 18 0 9 9 0 0 0-18 0zM9.500 9a2.500 2.500 0 1 1 3.500 2.500c-1 .5-1 1-1 2M12 17h.1']];
+const icon = d => { const n = el('span', {className:'wa-ic'}); n.innerHTML = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="${d}"/></svg>`; return n; };
+const item = (t, sub, d, fn) => { const b = el('button', {type:'button', className:'wa-item', onclick:safe(fn)}, icon(d), el('span', {}, el('b', {textContent:t}), sub && el('small', {textContent:sub}))); return b; };
+document.head.append(el('style', {textContent:'#nxSettings header{position:sticky;top:0;z-index:2;background:var(--bg);border-bottom:1px solid var(--line)}#nxSettings header button{border:0;background:none;color:inherit;font-size:22px}#nxSettings .wa-item{display:flex;gap:26px;align-items:center;width:100%;text-align:left;border:0;border-radius:0;background:none;color:inherit;padding:15px 24px}#nxSettings .wa-item>span:last-child{display:grid;gap:3px}#nxSettings .wa-item b{font-weight:500;font-size:16px}#nxSettings .wa-ic{width:24px;flex:none;color:var(--mute)}#nxSettings .wa-top{display:flex;align-items:center;border-bottom:1px solid var(--line)}#nxSettings .wa-top .wa-me{border:0;flex:1;min-width:0}#nxSettings .wa-plus{margin-right:16px;width:36px;height:36px;flex:none;padding:0;border-radius:50%;border:2px solid var(--a);background:none;color:var(--a);font-size:22px}'}));
 function open(k) { page(k, ...pages[k]()); }
-function home() { page('', row($('myName').textContent || 'Profile', 'Edit name, photo and number', () => profileAt()), ...menu.map(([k, d]) => row(k, d, () => open(k))), row('Invite a contact', '', async () => { if (navigator.share) await navigator.share({title:'NEXORA', url:location.href}).catch(() => {}); else { await navigator.clipboard.writeText(location.href); toast('Link copied'); } })); }
+function profileCard() {
+  const av = el('span', {className:'wa-av'}, ...[...$('myAv').childNodes].map(n => n.cloneNode(true)));
+  const name = $('myName').textContent || 'Profile';
+  if (!av.childNodes.length) av.textContent = name[0].toUpperCase();
+  return el('button', {type:'button', className:'wa-me', onclick:() => profileAt()}, av, el('span', {}, el('b', {textContent:name}), el('small', {textContent:auth.currentUser?.email || ''}), el('small', {textContent:'Edit profile photo, name and number'})));
+}
+document.head.append(el('style', {textContent:'#nxSettings .wa-me{display:flex;gap:16px;align-items:center;width:100%;text-align:left;border:0;border-bottom:1px solid var(--line);border-radius:0;background:none;color:inherit;padding:16px 20px}#nxSettings .wa-me>span:last-child{display:grid;gap:3px;min-width:0;overflow-wrap:anywhere}#nxSettings .wa-me b{font-size:20px}#nxSettings .wa-av{width:72px;height:72px;flex:none;border-radius:50%;overflow:hidden;display:grid;place-items:center;font-size:30px;background:var(--panel)}#nxSettings .wa-av *{width:100%;height:100%;object-fit:cover;border-radius:50%;display:grid;place-items:center}'}));
+function home() {
+  const plus = el('button', {type:'button', className:'wa-plus', textContent:'+', title:'Add status', onclick:() => { box.close(); [...document.querySelectorAll('.nx-tabs button')].find(b => b.textContent === 'Status')?.click(); }});
+  const rows = [...menu.map(([k, d, i]) => item(k, d, i, () => open(k))),
+    item('Invite a contact', '', 'M9 11a3.500 3.500 0 1 0 0-7 3.500 3.500 0 0 0 0 7zM2 20c0-7 14-7 14 0M16 4a3.500 3.500 0 0 1 0 7M18 14c3 1 4 3 4 6', async () => { if (navigator.share) await navigator.share({title:'NEXORA', url:location.href}).catch(() => {}); else { await navigator.clipboard.writeText(location.href); toast('Link copied'); } })];
+  const find = el('input', {type:'text', placeholder:'Search settings', hidden:true});
+  find.oninput = () => rows.forEach(r => r.style.display = r.textContent.toLowerCase().includes(find.value.toLowerCase()) ? '' : 'none');
+  page('', el('div', {className:'wa-top'}, profileCard(), plus), find, ...rows);
+  box.querySelector('header').append(el('button', {type:'button', textContent:'⌕', title:'Search', style:'margin-left:auto', onclick:() => { find.hidden = !find.hidden; find.focus(); }}));
+}
 box.onclick = null;
 const show = box.showModal.bind(box);
 box.showModal = () => { home(); show(); };
@@ -1139,7 +1236,7 @@ $('nxSecureGo').onclick = async () => {
     if (prefs.myPhone) await drop('phones/' + prefs.myPhone);
     await drop('emails/' + user.email.toLowerCase().replaceAll('.', ','));
     await drop('directory/' + uid);
-    await Promise.all(['userdata/', 'blocks/', 'calls/'].map(p => drop(p + uid)));
+    await Promise.all(['userdata/', 'blocks/', 'calls/', 'status/'].map(p => drop(p + uid)));
     if (myConnectionRef) await D.onDisconnect(myConnectionRef).cancel();
     await D.onDisconnect(R(`users/${uid}/lastSeen`)).cancel();
     await D.remove(R('users/' + uid));
@@ -1234,6 +1331,12 @@ function watch(id) {
   watched.add(id); users[id] ??= null;
   D.onValue(R('users/'+id), s => { users[id] = s.val(); renderList(); renderHead(); saveCache(); });
 }
+function chatTime(ts) {
+  if (!ts) return '';
+  const d = new Date(ts), now = new Date(), y = new Date(now.getFullYear(), now.getMonth(), now.getDate() - 1);
+  if (d.toDateString() === now.toDateString()) return d.toLocaleTimeString([], {hour:'2-digit', minute:'2-digit'});
+  return d.toDateString() === y.toDateString() ? 'Yesterday' : d.toLocaleDateString();
+}
 function renderList() {
   const q = $('filter').value.toLowerCase();
   const ids = Object.keys(inbox).filter(id => !!prefs[id]?.hidden === showHidden && (showHidden || !!prefs[id]?.archived === showArchived) && (users[id]?.name || '').toLowerCase().includes(q) && (activeFilter === 'all' || (activeFilter === 'unread' ? Number(inbox[id].unread || 0) > 0 : isStarred(id)))).sort((a,b) => Number(isStarred(b))-Number(isStarred(a)) || inbox[b].ts - inbox[a].ts);
@@ -1241,9 +1344,12 @@ function renderList() {
   $('list').replaceChildren(...ids.map(id => {
     const star = el('button', {type:'button', className:'nx-star', title:isStarred(id)?'Remove star':'Star conversation', textContent:isStarred(id)?'★':'☆', onclick:e=>{e.stopPropagation();const a=starred();save('starred',isStarred(id)?a.filter(x=>x!==id):[...a,id]);renderList();}});
     return el('div', {className:'row' + (id === peer ? ' on' : ''), tabIndex:0, onclick:() => openChat(id), onkeydown:e => e.key === 'Enter' && openChat(id)},
-      avatar(users[id]), el('div', {className:'grow'}, el('b', {}, el('span', {className:'presence-dot' + (isUserOnline(users[id]) ? '' : ' offline'), title:isUserOnline(users[id]) ? 'Online' : 'Offline'}), document.createTextNode(' ' + (users[id]?.name || '…'))), el('br'), el('small', {textContent:prefs[id]?.locked ? '🔒 Locked chat' : inbox[id].last || 'Start a conversation'})), star,
-      inbox[id].unread > 0 && el('span', {className:'badge', textContent:inbox[id].unread}));
+      avatar(users[id]), el('div', {className:'grow'}, el('b', {}, el('span', {className:'presence-dot' + (isUserOnline(users[id]) ? '' : ' offline'), title:isUserOnline(users[id]) ? 'Online' : 'Offline'}), document.createTextNode(' ' + (users[id]?.name || '…'))), el('br'), el('small', {textContent:prefs[id]?.locked ? '🔒 Locked chat' : inbox[id].last || 'Start a conversation'})),
+      el('div', {className:'wa-side' + (inbox[id].unread > 0 ? ' new' : '')}, el('small', {textContent:chatTime(inbox[id].ts)}), el('span', {}, star, inbox[id].unread > 0 && el('span', {className:'wa-count', textContent:inbox[id].unread > 999 ? '999+' : inbox[id].unread, title:inbox[id].unread + ' unread'}))));
   }));
+  const total = Object.entries(inbox).reduce((n, [id, c]) => n + (prefs[id]?.hidden || blocked[id] ? 0 : Number(c.unread || 0)), 0);
+  const chatsTab = document.querySelector('.nx-tabs [data-tab=chats]');
+  if (chatsTab) chatsTab.dataset.unread = total > 999 ? '999+' : total || '';
   if (!ids.length) $('list').append(el('p', {className:'empty', textContent:showArchived ? 'No archived chats.' : activeFilter === 'unread' ? 'You are all caught up.' : activeFilter === 'starred' ? 'Star a conversation to keep it close.' : 'No chats yet. Enter an email above.'}));
 }
 function renderHead() {
@@ -1993,11 +2099,11 @@ const box=$('callBox'),bar=box.querySelector('.bar'),local=$('local');
 const dock=el('div',{id:'nxDock'}),strip=el('div',{id:'nxFilters',hidden:true});
 bar.before(dock); dock.append(strip,bar);
 const flip=el('button',{id:'flipBtn',type:'button',textContent:'Flip',hidden:true}); $('end').before(flip);
-const FILTERS={Normal:'none',Beauty:'brightness(1.1) saturate(1.1) blur(0.7px)',Bright:'brightness(1.3)',Warm:'sepia(.3) saturate(1.4)',Cool:'hue-rotate(15deg) saturate(.9) brightness(1.05)',Vivid:'saturate(1.8) contrast(1.1)',Vintage:'sepia(.6) contrast(.9)','B&W':'grayscale(1)',Dramatic:'contrast(1.5) brightness(.9)'};
+const FILTERS={Normal:'none',Beauty:'brightness(1.1) saturate(1.1) blur(0.7px)',Bright:'brightness(1.3)',Warm:'sepia(.3) saturate(1.4)',Cool:'hue-rotate(15deg) saturate(.9) brightness(1.05)',Vivid:'saturate(1.8) contrast(1.1)',Vintage:'sepia(.6) contrast(.9)','B&W':'grayscale(1)',Dramatic:'contrast(1.5) brightness(.9)',Golden:'sepia(.35) saturate(1.7) brightness(1.08) hue-rotate(-10deg)',Cyber:'hue-rotate(260deg) saturate(2) contrast(1.15)',Dreamy:'brightness(1.15) saturate(1.3) contrast(.9) blur(1.2px)',Noir:'grayscale(1) contrast(1.7) brightness(.85)',Candy:'saturate(1.6) hue-rotate(-25deg) brightness(1.1)'};
 let fx=null,facing='user';
 const sender=()=>call?.pc?.getSenders().find(x=>x.track?.kind==='video');
-const mark=(css,lens)=>[...strip.children].forEach(b=>{const t=b.textContent;b.classList.toggle('on',t==='Normal'?!lens&&(!css||css==='none'):t===lens||(css!=='none'&&FILTERS[t]===css));});
-const stopFx=()=>{if(!fx)return;clearInterval(fx.timer);fx.out.stop();fx.video.srcObject=null;fx=null;};
+const mark=(f={})=>[...strip.children].forEach(b=>{const t=b.dataset.fx;if(t)b.classList.toggle('on',t==='Normal'?!f.lens&&!f.scene&&(!f.css||f.css==='none'):t===f.lens||t===f.scene||(!!f.css&&f.css!=='none'&&FILTERS[t]===f.css));});
+const stopFx=()=>{if(!fx)return;clearInterval(fx.timer);fx.out.stop();fx.video.srcObject=null;fx=null;mark();};
 const normal=async()=>{const cam=call?.stream?.getVideoTracks()[0],s=sender();stopFx();mark();if(cam){await s?.replaceTrack(cam);local.srcObject=call.stream;}};
 /* Face lenses: chehra phone/browser ke andar hi detect hota hai */
 let tracker;
@@ -2017,14 +2123,37 @@ const LENSES={
   '👑 King':(g,d)=>emo(g,'👑',0,-d*1.45,d*1.5),
   '🌸 Flowers':(g,d)=>[-1,-.5,0,.5,1].forEach(k=>emo(g,'🌸',k*d,-d*1.15+k*k*d*.3,d*.55)),
   '😍 Hearts':(g,d)=>[-1,1].forEach(k=>emo(g,'❤️',k*d*.5,0,d*.65)),
-  '🥸 Moustache':(g,d,n)=>[-1,1].forEach(k=>oval(g,k*d*.28,n+d*.3,d*.34,d*.11,'#2b1a10',k*.3))
+  '🥸 Moustache':(g,d,n)=>[-1,1].forEach(k=>oval(g,k*d*.28,n+d*.3,d*.34,d*.11,'#2b1a10',k*.3)),
+  '🐰 Bunny':(g,d,n)=>{[-1,1].forEach(k=>{oval(g,k*d*.45,-d*1.9,d*.26,d*.85,'#fff',k*.15);oval(g,k*d*.45,-d*1.9,d*.12,d*.6,'#ffb6c8',k*.15);});oval(g,0,n,d*.13,d*.09,'#ff7a9c');},
+  '😈 Devil':(g,d)=>[-1,1].forEach(k=>tri(g,[k*d*.35,-d*.95,k*d*.85,-d*.85,k*d*1.05,-d*1.75],'#e10600')),
+  '😇 Angel':(g,d,n,m,t)=>{g.strokeStyle='#ffe36e';g.lineWidth=d*.13;g.shadowColor='#ffd400';g.shadowBlur=d*.4;g.beginPath();g.ellipse(0,-d*1.65+Math.sin(t/300)*d*.07,d*.75,d*.2,0,0,7);g.stroke();},
+  '🦋 Butterflies':(g,d,n,m,t)=>[0,1,2,3,4].forEach(i=>{const a=t/700+i*1.26;emo(g,'🦋',Math.cos(a)*d*1.6,-d*.7+Math.sin(a)*d*.8,d*.45);}),
+  '🤩 Star eyes':(g,d,n,m,t)=>[-1,1].forEach(k=>{g.save();g.translate(k*d*.5,0);g.rotate(k*t/300);emo(g,'⭐',0,0,d*.7);g.restore();}),
+  '⚡ Laser':(g,d,n,m,t)=>[-1,1].forEach(k=>{g.shadowColor='#f00';g.shadowBlur=d*.5;g.lineCap='round';g.strokeStyle='#ff2020';g.lineWidth=d*(.13+.04*Math.sin(t/60));g.beginPath();g.moveTo(k*d*.5,0);g.lineTo(k*d*3.5,d*2.5);g.stroke();oval(g,k*d*.5,0,d*.11,d*.11,'#fff');}),
+  '💗 Love glasses':(g,d)=>{g.fillStyle='#8b3fd9';g.fillRect(-d*.15,-d*.04,d*.3,d*.08);[-1,1].forEach(k=>emo(g,'💜',k*d*.52,d*.05,d*.95));},
+  '🌈 Rainbow':(g,d,n,m)=>{if(m>.12)['#f33','#f93','#fe3','#3c6','#39f','#93f'].forEach((c,i)=>{g.fillStyle=c;g.fillRect(-d*.3+i*d*.1,n+d*.5,d*.1+1,d*4);});}
+};
+/* Scene effects: chehre ke baghair bhi chalte hain */
+const rnd=(i,k)=>{const x=Math.sin(i*12.9898+k*78.233)*43758.5453;return x-Math.floor(x);};
+const spot=(i,t,speed,h)=>(t*speed+rnd(i,1)*(h+60))%(h+60)-30, across=(i,w)=>rnd(i,2)*w;
+const many=(n,fn)=>{for(let i=0;i<n;i++)fn(i);};
+const SCENES={
+  '❄️ Snow':(g,w,h,t)=>many(80,i=>oval(g,across(i,w)+Math.sin(t/600+i)*12,spot(i,t,.04+i%4*.012,h),2+i%4,2+i%4,'#fffd')),
+  '💖 Hearts rain':(g,w,h,t)=>many(20,i=>emo(g,['💖','💕','❤️'][i%3],across(i,w)+Math.sin(t/500+i)*15,h-spot(i,t,.07,h),h*(.04+i%3*.012))),
+  '🎉 Confetti':(g,w,h,t)=>many(90,i=>{g.save();g.translate(across(i,w),spot(i,t,.09+i%5*.02,h));g.rotate(t/200+i);g.fillStyle=`hsl(${i*47},90%,60%)`;g.fillRect(-5,-3,10,6);g.restore();}),
+  '✨ Sparkle':(g,w,h,t)=>many(24,i=>{g.globalAlpha=Math.abs(Math.sin(t/400+i));emo(g,'✨',across(i,w),rnd(i,3)*h,h*.05);}),
+  '🫧 Bubbles':(g,w,h,t)=>many(26,i=>{g.strokeStyle='#cff';g.lineWidth=2;g.beginPath();g.arc(across(i,w)+Math.sin(t/500+i)*10,h-spot(i,t,.05,h),6+i%5*4,0,7);g.stroke();}),
+  '🌧️ Rain':(g,w,h,t)=>{g.fillStyle='#14285a40';g.fillRect(0,0,w,h);g.strokeStyle='#cde9';g.lineWidth=1.5;many(110,i=>{const x=across(i,w),y=spot(i,t,.6,h);g.beginPath();g.moveTo(x,y);g.lineTo(x-4,y+18);g.stroke();});},
+  '🪩 Neon':(g,w,h,t)=>{g.lineWidth=12;g.shadowBlur=30;g.strokeStyle=g.shadowColor=`hsl(${t/10%360},100%,60%)`;g.strokeRect(6,6,w-12,h-12);},
+  '📼 VHS':(g,w,h,t)=>{g.fillStyle='#0003';for(let y=0;y<h;y+=4)g.fillRect(0,y,w,1.5);g.fillStyle='#fff2';g.fillRect(0,t/8%h,w,14);g.font=`bold ${h*.045}px monospace`;g.fillStyle='#fff';g.fillText('● REC',w*.06,h*.09);g.fillText(new Date().toLocaleDateString(),w*.06,h*.93);},
+  '🎬 Cinema':(g,w,h)=>{const v=g.createRadialGradient(w/2,h/2,Math.min(w,h)*.3,w/2,h/2,Math.max(w,h)*.7);v.addColorStop(0,'#0000');v.addColorStop(1,'#000a');g.fillStyle=v;g.fillRect(0,0,w,h);g.fillStyle='#000';g.fillRect(0,0,w,h*.1);g.fillRect(0,h*.9,w,h*.1);}
 };
 function drawLens(f,g,video,w,h){
   const lm=f.tracker.detectForVideo(video,performance.now()).faceLandmarks[0]; if(!lm)return;
   const P=i=>[lm[i].x*w,lm[i].y*h],a=P(33),b=P(263),nose=P(1);
   const x=(a[0]+b[0])/2,y=(a[1]+b[1])/2,d=Math.hypot(b[0]-a[0],b[1]-a[1]);
   g.save(); g.filter='none'; g.translate(x,y); g.rotate(Math.atan2(b[1]-a[1],b[0]-a[0]));
-  LENSES[f.lens](g,d,Math.hypot(nose[0]-x,nose[1]-y)); g.restore();
+  LENSES[f.lens](g,d,Math.hypot(nose[0]-x,nose[1]-y),Math.hypot(P(14)[0]-P(13)[0],P(14)[1]-P(13)[1])/d,performance.now()); g.restore();
 }
 let queue=Promise.resolve();
 async function applyNow(name){
@@ -2036,7 +2165,7 @@ async function applyNow(name){
     if(call!==c)return;
     const cv=el('canvas',{width:video.videoWidth||640,height:video.videoHeight||480}),g=cv.getContext('2d');
     const f={video,css:'none'};
-    f.timer=setInterval(()=>{const w=video.videoWidth,h=video.videoHeight;if(!w)return;if(cv.width!==w||cv.height!==h){cv.width=w;cv.height=h;}g.filter=f.css;g.drawImage(video,0,0);if(f.lens)drawLens(f,g,video,w,h);},42);
+    f.timer=setInterval(()=>{const w=video.videoWidth,h=video.videoHeight;if(!w)return;if(cv.width!==w||cv.height!==h){cv.width=w;cv.height=h;}g.filter=f.css;g.drawImage(video,0,0);if(f.lens)drawLens(f,g,video,w,h);if(f.scene){g.save();g.filter='none';SCENES[f.scene](g,w,h,performance.now());g.restore();}},42);
     f.out=cv.captureStream(24).getVideoTracks()[0]; fx=f; c.offs.push(stopFx);
     await s.replaceTrack(f.out); local.srcObject=new MediaStream([f.out]);
   }
@@ -2044,11 +2173,24 @@ async function applyNow(name){
   if(LENSES[name]){
     if(!f.tracker){toast('Loading filter…');try{f.tracker=await loadTracker();}catch(e){return toast('Face filter did not load. Check your internet connection.');}}
     if(fx!==f)return;
-    f.lens=name;
-  }else f.css=FILTERS[name];
-  mark(f.css,f.lens);
+    f.lens=f.lens===name?null:name;
+    if(f.lens==='🌈 Rainbow')toast('Open your mouth to see the rainbow');
+  }else if(SCENES[name])f.scene=f.scene===name?null:name;
+  else f.css=FILTERS[name];
+  mark(f);
 }
-[...Object.keys(FILTERS),...Object.keys(LENSES)].forEach(n=>strip.append(el('button',{type:'button',textContent:n,onclick:safe(()=>queue=queue.catch(()=>{}).then(()=>applyNow(n)))})));
+const ICONS={Normal:'🚫',Beauty:'💄',Bright:'☀️',Warm:'🧡',Cool:'🧊',Vivid:'🎨',Vintage:'📷','B&W':'⚫',Dramatic:'🎭',Golden:'🌅',Cyber:'🤖',Dreamy:'☁️',Noir:'🕵️',Candy:'🍭'};
+['Normal',...Object.keys(LENSES),...Object.keys(SCENES),...Object.keys(FILTERS).slice(1)].forEach(n=>{
+  const [icon,...words]=ICONS[n]?[ICONS[n],n]:n.split(' ');
+  const b=el('button',{type:'button',onclick:safe(()=>queue=queue.catch(()=>{}).then(()=>applyNow(n)))},el('span',{textContent:icon}),el('small',{textContent:words.join(' ')}));
+  b.dataset.fx=n; strip.append(b);
+});
+strip.prepend(el('button',{type:'button',onclick:safe(()=>{
+  if(!local.videoWidth)return toast('Camera is not ready yet');
+  const c=el('canvas',{width:local.videoWidth,height:local.videoHeight}); c.getContext('2d').drawImage(local,0,0);
+  el('a',{href:c.toDataURL('image/jpeg',.92),download:'nexora-'+Date.now()+'.jpg'}).click(); toast('Photo saved');
+})},el('span',{textContent:'📸'}),el('small',{textContent:'Photo'})));
+document.head.append(el('style',{textContent:'#callBox #nxFilters:not([hidden]){display:flex;flex-wrap:nowrap;gap:8px;overflow-x:auto;max-width:100%;padding:8px}#callBox #nxFilters button{flex:0 0 68px;height:70px;padding:4px;display:grid;place-items:center;align-content:center;gap:2px;border-radius:18px;line-height:1.1}#callBox #nxFilters button span{font-size:26px}#callBox #nxFilters button small{font-size:10px}#callBox #nxFilters button.on{outline:3px solid #25d366;outline-offset:-3px}'}));
 $('shareBtn').addEventListener('click',safe(normal));
 flip.onclick=safe(async()=>{
   const c=call; if(!sender())return;
