@@ -10,7 +10,7 @@
 <link rel="modulepreload" href="https://www.gstatic.com/firebasejs/10.12.2/firebase-database.js"/>
 <link rel="modulepreload" href="https://www.gstatic.com/firebasejs/10.12.2/firebase-storage.js"/>
 <meta name="description" content="NEXORA — your private space for conversations, calls and connected tools."/>
-<meta name="theme-color" content="#0c0a1d"/>
+<meta name="theme-color" content="#000000"/>
 <meta name="color-scheme" content="dark light"/>
 <link rel="manifest" href="./manifest.webmanifest"/>
 <link rel="icon" type="image/png" sizes="192x192" href="./nexora-192.png"/>
@@ -3256,6 +3256,12 @@ const save=h=>{try{localStorage.setItem(store(),JSON.stringify(h.slice(-300)))}c
 const SYSTEM='You are NEXORA AI, a friendly helpful assistant inside a chat app. Reply in the same language and script as the user (Roman Urdu stays Roman Urdu). Be clear and honest. If, and only if, the latest user message asks you to send a message to a named person, reply with only this JSON: {"action":"send_to","to":"name","text":"message"}. Otherwise answer normally. You cannot do other things in the app.';
 /* better model first, the old one as backup */
 window.nxFetch=async(url,opt)=>{
+  if(document.getElementById('nxAiCall')?.open){
+    const j=JSON.parse(opt.body),fast=' This is a live voice call: keep "say" to one or two short sentences.';
+    if(j.messages){j.messages[0].content+=fast;if(url.includes('groq.com'))j.reasoning_effort='low';}
+    else if(j.systemInstruction)j.systemInstruction.parts[0].text+=fast;
+    return fetch(url,{...opt,body:JSON.stringify(j)});
+  }
   const up=document.getElementById('nxAiCall')?.open?url:url.replace('gemini-3.5-flash-lite','gemini-3.8-flash'),body=opt.body.replace('"openai/gpt-oss-20b"','"openai/gpt-oss-120b"');
   if(up!==url||body!==opt.body){try{const r=await fetch(up,{...opt,body});if(r.ok)return r;}catch{}}
   return fetch(url,opt);
@@ -4017,8 +4023,8 @@ function sendNow(){const t=fullText();if(t&&!busy){mute();heard(t);}}
 function listen(){
   if(!live||muted||rec||speaking||busy||!SR||document.hidden)return;
   const r=rec=new SR();r.lang=lang.value;r.interimResults=true;
-  r.onresult=e=>{cur=Array.from(e.results,x=>x[0].transcript).join(' ').trim();ui(fullText()+' …','listen');holdFor(3000);};
-  r.onspeechstart=()=>{if(fullText())holdFor(7000);};
+  r.onresult=e=>{cur=Array.from(e.results,x=>x[0].transcript).join(' ').trim();ui(fullText()+' …','listen');holdFor(e.results[e.results.length-1].isFinal?700:1500);};
+  r.onspeechstart=()=>{if(fullText())holdFor(2500);};
   r.onerror=e=>{if(['not-allowed','service-not-allowed','audio-capture'].includes(e.error)){live=false;ui('Mic blocked. Allow it in browser settings, or type.');}};
   r.onend=()=>{if(rec!==r)return;rec=null;buf=fullText();cur='';setTimeout(listen,150);};
   try{r.start();ui(buf?buf+' …':'Listening… tap the circle when you finish','listen');}catch{rec=null;}
@@ -4097,6 +4103,16 @@ html body #nxAiLog .nxCopy{display:block;margin-top:6px;padding:2px 0;border:0;b
 #nxAiLog .typing{animation:nxblink .8s ease-in-out infinite alternate}@keyframes nxblink{to{opacity:.35}}
 #nxChips{display:flex;flex-wrap:wrap;gap:8px}#nxChips button{padding:9px 13px;border-radius:999px;border:1px solid var(--line);background:transparent;color:inherit}
 @media(prefers-reduced-motion:reduce){#nxAiLog .typing{animation:none}}</style>
+<style id="nx-night">
+html:root:not(.light){--bg:#000;--side:#000;--solid:#1e1f20;--panel:#1e1f20;--line:#ffffff14;--text:#e3e3e3;--mute:#9aa0a6;--a:#4c6fff;--b:#8ab4ff}
+html:root:not(.light) body{background:linear-gradient(#000 45%,#0b1433 80%,#16245c) fixed!important}
+html:root:not(.light) :is(#app,#list,#msgs,main,aside){background-color:transparent!important}
+html body .compose{border-radius:32px!important;background:var(--solid)!important;margin:8px 12px!important;padding:6px 8px!important}
+html body #text{background:transparent!important;border:0!important}
+html body #nxAiRow{border-radius:999px;background:var(--solid)}
+html body #nxAiCall{background:linear-gradient(var(--bg) 40%,color-mix(in srgb,var(--a) 30%,var(--bg)))!important;color:var(--text)}
+html body #nxAiCall #nxOrb{background:radial-gradient(circle,#dbe6ff,#4c6fff 45%,transparent 72%);box-shadow:0 0 60px #4c6fff88}
+</style>
 </body>
 </html>
 <style id="nexora-chatlist-contrast-fix">
