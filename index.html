@@ -1748,6 +1748,8 @@ $('pick').onclick = safe(async () => {
   toast(found ? `${found} contact(s) found on NEXORA` : 'None of those contacts are on NEXORA yet');
 });
 $('send').onclick = send;
+// Send dabane par button textarea se focus na le, taake mobile keyboard khula rahe
+for (const ev of ['pointerdown', 'mousedown']) $('send').addEventListener(ev, e => e.preventDefault());
 $('cancel').onclick = clearMode;
 $('text').onkeydown = e => { if (e.key === 'Enter' && !e.shiftKey && !e.isComposing && uiPref().enter !== false) { e.preventDefault(); send(); } };
 $('text').oninput = safe(async () => {
