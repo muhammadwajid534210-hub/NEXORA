@@ -1436,11 +1436,20 @@ function setMode(type, m) {
 }
 function clearMode() { if (mode?.type === 'edit') $('text').value = ''; mode = null; $('context').hidden = true; }
 
+// Cloudflare Worker ka link yahan lagayein
+const PUSH_URL = 'https://long-night-3b66.muhammadwajid534210.workers.dev';
+async function ping(to, type, video) {
+  if (PUSH_URL.startsWith('PASTE')) return;
+  try {
+    await fetch(PUSH_URL, {method:'POST', keepalive:true, headers:{Authorization:'Bearer ' + await auth.currentUser.getIdToken(), 'Content-Type':'application/json'}, body:JSON.stringify({to, type, video})});
+  } catch (e) { console.warn(e); }
+}
 async function deliver(to, text, extra = {}) {
   const chat = [me, to].sort().join('_');
   const ttl = Number(load('ttl', {})[chat] || 0);
   const ref = D.push(R(`chats/${chat}/messages`)), msg = {from:me, text, relay:true, ...extra, ...(ttl && {expires:Date.now() + ttl})};
   await D.set(ref, {...msg, ts:now()});
+  ping(to, 'msg');
   if (!(await loadLocal(chat)).some(m => m.id === ref.key)) await saveLocal(chat, {...msg, id:ref.key, ts:Date.now()});
   const last = ttl ? '⏳ Disappearing message' : '💬 New message';
   await Promise.all([
@@ -1812,6 +1821,7 @@ async function dial(video) {
     const offer = await c.pc.createOffer();
     await D.set(R(c.path), {from:me, video, offer:{type:offer.type, sdp:offer.sdp}});
     created = true;
+    ping(c.other, 'call', video);
     if (call !== c) return D.remove(R(c.path));
     D.onDisconnect(R(c.path)).remove();
     await c.pc.setLocalDescription(offer);
