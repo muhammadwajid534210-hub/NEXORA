@@ -1125,6 +1125,7 @@ Subscriptions: () => [note('NEXORA is free. There are no premium plans.')],
 'App language': () => [note('English')],
 Account: () => [head('Account details'), note('Email: ' + (auth.currentUser?.email || '')), head('Security'), row('Change password', '', () => leave('nxPwBtn')), row('Change number', 'Edit in your profile', () => profileAt()), row('Delete account', '', () => leave('nxDelBtn'))],
 Privacy: () => [
+  row('🔐 App lock', 'PIN or fingerprint', () => { box.close(); $('nxSettingsMsg').textContent = ''; $('nxLockSettings').classList.add('on'); }),
   head('Who can see my activity'), sw('Last seen and online', flag('lastSeen')[0], v => { flag('lastSeen')[1](v); location.reload(); }),
   sw('Read receipts', ...flag('receipts')), sw('Typing indicator', ...flag('typing')),
   head('Blocked contacts'),
@@ -1455,10 +1456,20 @@ const hiddenBtn = el('button', {type:'button', textContent:'🙈 Hidden chats', 
 $('clearAllHistory').after(hiddenBtn);
 const dataRow = $('clearAllHistory').parentElement;
 $('nxData').append(...dataRow.children); dataRow.remove();
+const hiddenBar = el('button', {type:'button', id:'nxHiddenBar', hidden:true, textContent:'🙈 Showing hidden chats · Tap to close', style:'flex:none;margin:6px 12px;padding:11px;border-radius:10px', onclick:() => setHidden(false)});
+$('list').before(hiddenBar);
+function setHidden(on) { showHidden = on; hiddenBar.hidden = !on; hiddenBtn.textContent = on ? '← All chats' : '🙈 Hidden chats'; renderList(); }
+// Search ya New chat box mein chat PIN likhne se hidden chats show hoti hain
+async function hiddenPin(box) {
+  const v = box.value.trim();
+  if (!prefs.chatPin || !/^\d{4,8}$/.test(v) || await pinHash(v) !== prefs.chatPin) return false;
+  box.value = ''; box.blur(); $('find').classList.remove('nx-open'); setHidden(true); return true;
+}
+$('filter').addEventListener('input', () => hiddenPin($('filter')));
 hiddenBtn.onclick = safe(async () => {
   $('profile').close();
   if (!showHidden && !(await askPin())) return;
-  showHidden = !showHidden; hiddenBtn.textContent = showHidden ? '← All chats' : '🙈 Hidden chats'; renderList();
+  setHidden(!showHidden);
 });
 const setFlag = async (id, key, val) => { prefs[id] = {...(prefs[id] || {}), [key]:val}; savePrefsLocal(prefs); renderList(); renderHead(); };
 lockBtn.onclick = safe(async () => {
@@ -1474,7 +1485,7 @@ hideBtn.onclick = safe(async () => {
 });
 document.addEventListener('visibilitychange', () => {
   if (document.hidden) { awayAt = Date.now(); return; }
-  if (Date.now() - awayAt > 30000) { unlockedId = null; if (peer && (prefs[peer]?.locked || prefs[peer]?.hidden)) $('back').click(); }
+  if (Date.now() - awayAt > 30000) { unlockedId = null; if (showHidden) setHidden(false); if (peer && (prefs[peer]?.locked || prefs[peer]?.hidden)) $('back').click(); }
 });
 
 // Phone storage (IndexedDB): Firebase sirf pohanchata hai, chat yahan rehti hai
@@ -1718,6 +1729,7 @@ async function lookup(value) {
 }
 $('find').onsubmit = safe(async e => {
   e.preventDefault();
+  if (await hiddenPin($('findEmail'))) return;
   const id = await lookup($('findEmail').value);
   if (!id) return toast('No NEXORA user found for that email or number');
   if (id === me) return toast('That is your own account');
@@ -2798,6 +2810,7 @@ const welcome=document.querySelector('main');if(welcome){welcome.addEventListene
 (()=>{
  const $=id=>document.getElementById(id), shade=$('nxLockShade'),settings=$('nxLockSettings');
  const PINKEY='nexora.ownlock.pinHash.v1', SALTKEY='nexora.ownlock.salt.v1', BIOKEY='nexora.ownlock.webauthn.credential.v1', ENABLE='nexora.ownlock.enabled.v1';
+ sessionStorage.removeItem('nx-ownlock-unlocked'); // har dafa app khulne par PIN
  const enc=new TextEncoder();
  const b64=b=>btoa(String.fromCharCode(...new Uint8Array(b)));const unb64=s=>Uint8Array.from(atob(s),c=>c.charCodeAt(0));
  async function hash(pin,salt){const data=enc.encode(salt+':'+pin);return b64(await crypto.subtle.digest('SHA-256',data));}
@@ -3069,7 +3082,7 @@ aside.nx-tooling #nxFab{display:none!important}
 (()=>{const g=id=>document.getElementById(id),side=g('list').closest('aside'),head=side.querySelector('.head'),set=g('nxSettings'),q=s=>document.querySelector(s);
 const title=Object.assign(document.createElement('b'),{className:'nx-title',textContent:'NEXORA'});head.prepend(title);
 const more=document.createElement('details');more.className='nx-more';more.innerHTML='<summary aria-label="Menu">⋮</summary><div></div>';head.append(more);
-[['All chats',()=>q('[data-filter=all]').click()],['Unread',()=>q('[data-filter=unread]').click()],['Starred',()=>q('[data-filter=starred]').click()],['Orbit view',()=>g('nxOrbitBtn').click()],['Auto reply on or off',()=>g('nxAutoBtn').click()],['Light or dark',()=>g('theme').click()],['Settings',()=>set.showModal()]].forEach(([t,f])=>{const b=Object.assign(document.createElement('button'),{type:'button',textContent:t});b.onclick=()=>{more.open=false;f()};more.lastChild.append(b)});
+[['All chats',()=>q('[data-filter=all]').click()],['Unread',()=>q('[data-filter=unread]').click()],['Starred',()=>q('[data-filter=starred]').click()],['Orbit view',()=>g('nxOrbitBtn').click()],['Auto reply on or off',()=>g('nxAutoBtn').click()],['Light or dark',()=>g('theme').click()],['🔐 App lock',()=>{g('nxSettingsMsg').textContent='';g('nxLockSettings').classList.add('on')}],['Settings',()=>set.showModal()]].forEach(([t,f])=>{const b=Object.assign(document.createElement('button'),{type:'button',textContent:t});b.onclick=()=>{more.open=false;f()};more.lastChild.append(b)});
 document.addEventListener('click',e=>{if(!more.contains(e.target))more.open=false});
 const fab=Object.assign(document.createElement('button'),{type:'button',id:'nxFab',className:'go',textContent:'+'});fab.setAttribute('aria-label','New chat');side.append(fab);
 fab.onclick=()=>{if(g('find').classList.toggle('nx-open'))g('findEmail').focus()};
@@ -3902,6 +3915,23 @@ new MutationObserver(()=>{if(document.getElementById('callBox').open)endCall();}
 document.addEventListener('visibilitychange',()=>{if(document.hidden)endCall();});
 })();
 </script>
+<style id="nx-settings-bright">
+/* Settings ke dull buttons: saaf, rangeen aur parhne mein asaan */
+html body :is(#profile,#nxLockSettings,#nxProSettings) :is(button,summary):not([data-color]){background:color-mix(in srgb,var(--a) 30%,var(--solid))!important;border:1.5px solid var(--a)!important;color:var(--text)!important;font-weight:700!important;opacity:1!important}
+html body :is(#profile,#nxLockSettings,#nxProSettings) :is(button.go,#nxSavePin){background:var(--a)!important;color:#fff!important}
+html body :is(#profile,#nxLockSettings,#nxProSettings) :is(#clearAllHistory,#nxDisableLock,#nxDelBtn,button.out){background:#e11d48!important;border-color:#fb7185!important;color:#fff!important}
+#nxSettings .wa-item{gap:18px!important}
+#nxSettings .wa-item .wa-ic{display:grid;place-items:center;flex:none;width:42px;height:42px;border-radius:13px;color:#fff!important;opacity:1!important}
+#nxSettings .wa-item .wa-ic svg{width:23px;height:23px}
+#nxSettings .wa-item:nth-of-type(6n+1) .wa-ic{background:#6d5efc}
+#nxSettings .wa-item:nth-of-type(6n+2) .wa-ic{background:#0ea5e9}
+#nxSettings .wa-item:nth-of-type(6n+3) .wa-ic{background:#10b981}
+#nxSettings .wa-item:nth-of-type(6n+4) .wa-ic{background:#f59e0b}
+#nxSettings .wa-item:nth-of-type(6n+5) .wa-ic{background:#ec4899}
+#nxSettings .wa-item:nth-of-type(6n+6) .wa-ic{background:#ef4444}
+#clearAllHistory{text-align:center!important;justify-content:center!important}
+#nxSettings small{color:color-mix(in srgb,var(--text) 78%,transparent)!important}
+</style>
 </body>
 </html>
 <style id="nexora-chatlist-contrast-fix">
