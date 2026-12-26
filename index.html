@@ -1265,6 +1265,7 @@ A.onAuthStateChanged(auth, safe(async user => {
     inbox = cached.inbox || {}; Object.assign(users, cached.users || {}); $('myName').textContent = cached.name || '';
     $('gate').hidden = true; $('app').hidden = false; renderList();
   }
+  if (!navigator.onLine) await new Promise(r => addEventListener('online', r, {once:true}));
   // email verify hone ke baad bhi purana token 'unverified' ho sakta hai, is se Permission denied aata hai
   if ((await user.getIdTokenResult()).claims.email_verified !== true) await user.getIdToken(true);
   Object.keys(inbox).forEach(watch);
@@ -2131,7 +2132,17 @@ async function setupPush(uid) {
   const stop = A.onAuthStateChanged(auth, u => { if (u?.uid !== uid) { stop(); pushOn = null; M.deleteToken(messaging).catch(console.warn); } });
 }
 function listenCalls(uid) {
-  setupPush(uid).catch(console.warn);
+  const push = () => setupPush(uid).catch(console.warn);
+  push(); addEventListener('online', push);
+  if (!document.getElementById('nxPushCheck')) {
+    const b = el('button', {type:'button', id:'nxPushCheck', textContent:'🔔 Check notifications', onclick:async () => {
+      if (!('Notification' in window)) return toast('This browser does not support notifications');
+      if (await Notification.requestPermission() !== 'granted') return toast('Notifications are blocked. Allow them in phone and browser settings.');
+      try { pushOn = null; await setupPush(uid); toast(pushOn ? 'This phone is registered for notifications' : 'Registration failed on this phone'); }
+      catch (e) { toast('Notification error: ' + (e.code || e.message)); }
+    }});
+    document.querySelector('.nx-more > div')?.append(b);
+  }
   D.onValue(R('calls/'+uid), s => {
     const v = s.val();
     if (!v?.offer) { if (call && !call.out) hangup(false); if (v) D.remove(R('calls/'+uid)).catch(() => {}); return; }
@@ -3287,7 +3298,7 @@ const phoneBtn=make('button',{type:'button',textContent:'📱',title:'Phone cont
   const cmds=prompt('Your macro identifiers, separated by commas',read('nxMacroCmds')||'home,settings,whatsapp,camera,torch');if(cmds===null)return;
   try{localStorage.setItem('nxMacroId',id.trim().replace(/^.*macrodroid\.com\//,'').split('/')[0]);localStorage.setItem('nxMacroCmds',cmds.replace(/\s/g,''));}catch{}
 }});
-const panel=make('section',{id:'nxAi',hidden:true},make('header',{},make('b',{},'✨ NEXORA AI',make('small',{textContent:'Your smart assistant'})),phoneBtn,setKey,clear,close),log,make('footer',{},input,send));
+const panel=make('section',{id:'nxAi',hidden:true},make('header',{},make('b',{},'✨ NEXORA AI',make('small',{textContent:'Your smart assistant'})),phoneBtn,make('button',{type:'button',textContent:'🖼️',title:'Image setup',onclick:()=>imgSetup()}),setKey,clear,close),log,make('footer',{},input,send));
 document.body.append(panel);
 function paint(el,t){
   const esc=String(t).replace(/[&<>"]/g,c=>'&#'+c.charCodeAt(0)+';');
@@ -3302,8 +3313,28 @@ const render=()=>{log.replaceChildren();const h=history();h.forEach(m=>{const b=
   const chip=(label,text,now)=>make('button',{type:'button',textContent:label,onclick:()=>{input.value=text;now?go():input.focus();}});
   log.append(make('div',{id:'nxChips'},chip('📬 Unread messages','Show my unread messages',true),chip('✍️ Write a message','Write a polite message about '),chip('⏰ Set a reminder','Remind me in 10 minutes to '),chip('🌐 Translate','Translate into English: ')));}};
 let busy=false;
+const IMG=/^\/image\s|^draw\s|\b(image|picture|photo|pic|tasveer|logo|wallpaper)\b.*\b(bana\w*|bna\w*|generate|create)\b|\b(generate|create|make|bana\w*|bna\w*)\b.*\b(image|picture|photo|pic|tasveer|logo|wallpaper)\b|تصویر/i;
+const imgSetup=()=>{const u=prompt('Image Worker link',read('nxImgUrl'));if(u===null)return;const k=prompt('Image Worker password (APP_KEY)',read('nxImgKey'));if(k===null)return;try{localStorage.setItem('nxImgUrl',u.trim());localStorage.setItem('nxImgKey',k.trim())}catch{}};
+async function picture(t){
+  const url=read('nxImgUrl');
+  if(!url){bubble('First tap 🖼️ and add your image Worker link and password.');return;}
+  busy=true;send.disabled=true;input.value='';save([...history(),{me:true,t}]);bubble(t,true);
+  const wait=bubble('Creating image…');wait.className='typing';
+  try{
+    let p=t.replace(/^\/image\s+/i,'');const key=read('nxGeminiKey')||read('nxGroqKey');
+    if(key)try{p=await ask(key,[{me:true,t:p}],'Rewrite this request as one detailed English image prompt. Return only the prompt.');}catch{}
+    const r=await fetch(url,{method:'POST',headers:{'Content-Type':'application/json',Authorization:'Bearer '+read('nxImgKey')},body:JSON.stringify({prompt:p}),signal:AbortSignal.timeout(60000)});
+    if(!r.ok)throw Error(r.status===401?'The image password is wrong.':'Image error: '+(await r.text()).slice(0,200));
+    const src='data:image/jpeg;base64,'+(await r.json()).image;
+    wait.className='';wait.textContent='';
+    wait.append(make('img',{src,alt:t,style:'max-width:100%;border-radius:14px;display:block'}),make('a',{href:src,download:'nexora-image.jpg',textContent:'⬇ Save image'}));
+    log.scrollTop=log.scrollHeight;
+  }catch(e){wait.className='';wait.textContent=e.message;}
+  finally{busy=false;send.disabled=false;}
+}
 async function go(){
   const t=input.value.trim(); if(!t||busy)return;
+  if(IMG.test(t))return picture(t);
   const key=read('nxGeminiKey')||read('nxGroqKey');
   if(!key)return bubble('First tap 🔑 and add your AI key.');
   const where=store(),h=[...history(),{me:true,t}];

@@ -1,6 +1,8 @@
 // NEXORA service worker: pehle phone ki saved copy (instant open), naya version peeche download hota hai.
-const CACHE = 'nexora-v5';
-const SHELL = ['./', './index.html', './manifest.webmanifest', './nexora-192.png', './nexora-512.png'];
+const CACHE = 'nexora-v6';
+const SDK = ['app', 'auth', 'database', 'storage', 'messaging']
+  .map(n => `https://www.gstatic.com/firebasejs/10.12.2/firebase-${n}.js`);
+const SHELL = ['./', './index.html', './manifest.webmanifest', './nexora-192.png', './nexora-512.png', ...SDK];
 
 self.addEventListener('install', e => {
   // 'reload' skips the browser cache, and one missing file no longer stops the update
