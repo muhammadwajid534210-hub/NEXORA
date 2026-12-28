@@ -1065,7 +1065,7 @@ function draw(all) {
     post.disabled = true;
     try { await D.set(D.push(R('status/' + me)), data); toast('Status posted'); await refresh(); } finally { post.disabled = false; }
   });
-  const cards = Object.entries(all).flatMap(([uid, u]) => live(u.items).reverse().map(x => el('div', {className:'st'},
+  const cards = Object.entries(all).flatMap(([uid, u]) => live(u.items).reverse().map(x => el('div', {className:'st', id:'nxst-' + x.id},
     el('b', {textContent:uid === me ? 'My status' : u.name}), el('small', {textContent:new Date(x.ts).toLocaleString()}),
     x.img && el('img', {src:x.img, alt:'Status photo'}), x.text && el('span', {textContent:x.text}),
     uid === me && el('button', {type:'button', textContent:'Delete', onclick:safe(async () => { await D.remove(R(`status/${me}/${x.id}`)); await refresh(); })}))));
@@ -1086,7 +1086,19 @@ async function refresh() {
   if (dlg.open) draw(all);
 }
 const tab = el('button', {type:'button', textContent:'Status'});
-tab.onclick = safe(async e => { e.stopPropagation(); if (!window.nxApi) return toast('Please wait, still signing in'); draw(load('status', {})); dlg.showModal(); await refresh(); });
+tab.onclick = safe(async e => { e.stopPropagation(); if (!window.nxApi) return toast('Please wait, still signing in'); draw(navigator.onLine ? {} : load('status', {})); dlg.showModal(); await refresh(); await watchDeleted(); });
+let offs = [];
+const stopWatch = () => { offs.forEach(f => f()); offs = []; };
+dlg.addEventListener('close', stopWatch);
+async function watchDeleted() {
+  const {list} = await window.nxApi.people();
+  stopWatch();
+  if (!dlg.open) return;
+  for (const id of [me, ...list.map(p => p.id)]) offs.push(D.onChildRemoved(R('status/' + id), s => {
+    document.getElementById('nxst-' + s.key)?.remove();
+    const all = load('status', {}); delete all[id]?.items?.[s.key]; save('status', all);
+  }, () => {}));
+}
 document.querySelector('.nx-tabs [data-tab=chats]').after(tab);
 }
 
@@ -1345,7 +1357,7 @@ function renderList() {
   $('nxCount').textContent = `${ids.length} ${ids.length === 1 ? 'conversation' : 'conversations'}`;
   $('list').replaceChildren(...ids.map(id => {
     const star = el('button', {type:'button', className:'nx-star', title:isStarred(id)?'Remove star':'Star conversation', textContent:isStarred(id)?'★':'☆', onclick:e=>{e.stopPropagation();const a=starred();save('starred',isStarred(id)?a.filter(x=>x!==id):[...a,id]);renderList();}});
-    return el('div', {className:'row' + (id === peer ? ' on' : ''), tabIndex:0, onclick:() => openChat(id), onkeydown:e => e.key === 'Enter' && openChat(id)},
+    return el('div', {className:'row' + (id === peer ? ' on' : ''), tabIndex:0, onclick:() => openChat(id), oncontextmenu:e => { e.preventDefault(); removeChat(id); }, onkeydown:e => e.key === 'Enter' && openChat(id)},
       avatar(users[id]), el('div', {className:'grow'}, el('b', {}, el('span', {className:'presence-dot' + (isUserOnline(users[id]) ? '' : ' offline'), title:isUserOnline(users[id]) ? 'Online' : 'Offline'}), document.createTextNode(' ' + (users[id]?.name || '…'))), el('br'), el('small', {textContent:prefs[id]?.locked ? '🔒 Locked chat' : inbox[id].last || 'Start a conversation'})),
       el('div', {className:'wa-side' + (inbox[id].unread > 0 ? ' new' : '')}, el('small', {textContent:chatTime(inbox[id].ts)}), el('span', {}, star, inbox[id].unread > 0 && el('span', {className:'wa-count', textContent:inbox[id].unread > 999 ? '999+' : inbox[id].unread, title:inbox[id].unread + ' unread'}))));
   }));
@@ -1820,19 +1832,20 @@ $('clearChat').onclick = safe(async () => {
   msgs = msgs.filter(m => Number(m.ts || 0) > cutoff);
   renderMsgs(); toast('Chat history cleared for your account');
 });
-$('deleteChat').onclick = safe(async () => {
-  if (!peer) return toast('Open a conversation first');
-  const id = peer, chatId = cid;
-  if (!confirm('Remove this conversation from your chat list and hide its history on your account? The other participant keeps their copy.')) return;
-  const cutoff = Date.now() + clockOffset;
-  prefs[id] = {...(prefs[id] || {}), hiddenBefore:cutoff, archived:false};
+const removeChat = safe(async id => {
+  if (prefs[id]?.locked && unlockedId !== id) return toast('Open and unlock this chat first');
+  if (!confirm(`Delete the chat with ${users[id]?.name || 'this contact'}? It is removed only from your account.`)) return;
+  prefs[id] = {...(prefs[id] || {}), hiddenBefore:Date.now() + clockOffset, archived:false};
   savePrefsLocal(prefs);
   await D.remove(R(`inbox/${me}/${id}`));
-  if (chatId) D.remove(R(`chats/${chatId}/typing/${me}`)).catch(() => {});
-  subs.forEach(off => off()); subs = []; peer = null; cid = null; msgs = [];
-  $('chat').hidden = true; $('none').hidden = false; $('app').classList.remove('open');
-  renderList(); toast('Conversation removed from your list');
+  if (id === peer) {
+    if (cid) D.remove(R(`chats/${cid}/typing/${me}`)).catch(() => {});
+    subs.forEach(off => off()); subs = []; peer = null; cid = null; msgs = [];
+    $('chat').hidden = true; $('none').hidden = false; $('app').classList.remove('open');
+  }
+  renderList(); toast('Chat deleted');
 });
+$('deleteChat').onclick = () => peer ? removeChat(peer) : toast('Open a conversation first');
 $('clearAllHistory').onclick = safe(async () => {
   const ids = Object.keys(inbox);
   if (!ids.length) return toast('There is no chat history to clear');
@@ -4146,6 +4159,36 @@ html body #nxAiRow{border-radius:999px;background:var(--solid)}
 html body #nxAiCall{background:linear-gradient(var(--bg) 40%,color-mix(in srgb,var(--a) 30%,var(--bg)))!important;color:var(--text)}
 html body #nxAiCall #nxOrb{background:radial-gradient(circle,#dbe6ff,#4c6fff 45%,transparent 72%);box-shadow:0 0 60px #4c6fff88}
 </style>
+<style id="nx-applook-css">
+.nx-tabs button{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;font-size:12px}
+.nx-tabs svg{width:23px;height:23px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;transition:transform .2s}
+.nx-tabs button[aria-current] svg{transform:scale(1.15)}
+button{transition:transform .1s}button:active{transform:scale(.96)}
+@keyframes nxIn{from{opacity:0;transform:translateX(24px)}}
+@keyframes nxUp{from{opacity:0;transform:translateY(16px)}}
+#chat:not([hidden]){animation:nxIn .2s ease-out}
+dialog[open]{animation:nxUp .2s ease-out}
+@media (prefers-reduced-motion:reduce){#chat,dialog[open]{animation:none!important}}
+</style>
+<script id="nx-applook-js">
+(() => {
+  const icons = {chats:'M4 5h16v11H9l-5 4z', calls:'M6 3l3 5-2 2c1 3 4 6 7 7l2-2 5 3-2 3C10 22 2 12 3 5z', status:'M12 3a9 9 0 1 0 .1 0zM12 8a4 4 0 1 0 .1 0z', tools:'M4 4h6v6H4zM14 4h6v6h-6zM4 14h6v6H4zM14 14h6v6h-6z', profile:'M12 4a4 4 0 1 0 .1 0zM4 21c1-9 15-9 16 0'};
+  const paint = () => document.querySelectorAll('.nx-tabs button').forEach(b => {
+    const d = icons[(b.dataset.tab || b.textContent.trim()).toLowerCase().replace(/[^a-z]/g, '')];
+    if (d && !b.querySelector('svg')) b.insertAdjacentHTML('afterbegin', `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="${d}"/></svg>`);
+  });
+  paint(); setTimeout(paint, 1500); setTimeout(paint, 4000);
+  // Back button: doosre tab se pehle Chats par wapas
+  let pushed = false;
+  document.addEventListener('click', e => {
+    const b = e.target.closest('.nx-tabs button');
+    if (b && b.dataset.tab !== 'chats' && !pushed) { history.pushState({nxTab:1}, ''); pushed = true; }
+  }, true);
+  addEventListener('popstate', e => {
+    if (pushed && !e.state?.nxTab) { pushed = false; document.querySelector('.nx-tabs [data-tab="chats"]')?.click(); }
+  });
+})();
+</script>
 </body>
 </html>
 <style id="nexora-chatlist-contrast-fix">
