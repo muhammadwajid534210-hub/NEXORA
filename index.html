@@ -1296,7 +1296,7 @@ A.onAuthStateChanged(auth, safe(async user => {
       let dir = {}, error = '';
       try { dir = (await D.get(R('directory'))).val() || {}; } catch (e) { error = 'Could not load emails. Publish the new Rules in Firebase.'; }
       const list = [...new Set([...Object.keys(dir), ...Object.keys(inbox)])].filter(id => id !== me && !blocked?.[id] && !prefs[id]?.hidden)
-        .map(id => ({id, name:users[id]?.name || dir[id]?.name || 'User', email:dir[id]?.email || ''})).sort((a,b) => a.name.localeCompare(b.name));
+        .map(id => ({id, name:users[id]?.name || dir[id]?.name || 'User', email:dir[id]?.email || ''})).sort((a,b) => (inbox[b.id]?.ts || 0) - (inbox[a.id]?.ts || 0) || a.name.localeCompare(b.name));
       return {list, error};
     },
     open: id => openChat(id),
@@ -1353,7 +1353,7 @@ function chatTime(ts) {
 }
 function renderList() {
   const q = $('filter').value.toLowerCase();
-  const ids = Object.keys(inbox).filter(id => !!prefs[id]?.hidden === showHidden && (showHidden || !!prefs[id]?.archived === showArchived) && (users[id]?.name || '').toLowerCase().includes(q) && (activeFilter === 'all' || (activeFilter === 'unread' ? Number(inbox[id].unread || 0) > 0 : isStarred(id)))).sort((a,b) => Number(isStarred(b))-Number(isStarred(a)) || inbox[b].ts - inbox[a].ts);
+  const ids = Object.keys(inbox).filter(id => !!prefs[id]?.hidden === showHidden && (showHidden || !!prefs[id]?.archived === showArchived) && (users[id]?.name || '').toLowerCase().includes(q) && (activeFilter === 'all' || (activeFilter === 'unread' ? Number(inbox[id].unread || 0) > 0 : isStarred(id)))).sort((a,b) => (inbox[b].ts || 0) - (inbox[a].ts || 0));
   $('nxCount').textContent = `${ids.length} ${ids.length === 1 ? 'conversation' : 'conversations'}`;
   $('list').replaceChildren(...ids.map(id => {
     const star = el('button', {type:'button', className:'nx-star', title:isStarred(id)?'Remove star':'Star conversation', textContent:isStarred(id)?'★':'☆', onclick:e=>{e.stopPropagation();const a=starred();save('starred',isStarred(id)?a.filter(x=>x!==id):[...a,id]);renderList();}});
