@@ -868,6 +868,12 @@ html #nxPick#nxPick{width:min(94vw,420px);max-height:85dvh;border:0;border-radiu
       "text": {".validate": "newData.isString() && newData.val().length <= 700"},
       "img": {".validate": "newData.isString() && newData.val().length < 400000 && newData.val().beginsWith('data:image/')"},
       "$other": {".validate": false}}}},
+  "groups": {"$gid": {".read": "auth != null && data.child('members').child(auth.uid).exists()",
+    ".write": "auth != null && auth.token.email_verified === true && ((!data.exists() && newData.child('owner').val() === auth.uid) || data.child('owner').val() === auth.uid)",
+    "messages": {"$mid": {".write": "auth != null && auth.token.email_verified === true && root.child('groups').child($gid).child('members').child(auth.uid).exists() && !data.exists() && newData.child('from').val() === auth.uid",
+      "text": {".validate": "newData.isString() && newData.val().length <= 2000"}}}}},
+  "userGroups": {"$uid": {".read": "auth.uid === $uid",
+    "$gid": {".write": "auth != null && ((auth.uid === $uid && !newData.exists()) || (root.child('groups').child($gid).child('owner').val() === auth.uid && !root.child('blocks').child($uid).child(auth.uid).exists()))"}}},
   "reports": {"$id": {".write": "auth != null && !data.exists() && newData.child('from').val() === auth.uid"}},
   "calls": {"$uid": {
     ".read": "auth != null && (auth.uid === $uid || data.child('from').val() === auth.uid)",
@@ -1053,6 +1059,18 @@ const dlg = el('dialog', {id:'nxStatus'}), live = o => Object.entries(o || {}).m
 document.head.append(el('style', {textContent:'#nxStatus{width:min(460px,100%);max-height:90dvh;padding:16px;border:1px solid var(--line);border-radius:16px;background:var(--solid);color:var(--text);overflow:auto}#nxStatus .st{border-top:1px solid var(--line);padding:12px 0;display:grid;gap:6px;overflow-wrap:anywhere}#nxStatus img{max-width:100%;max-height:50dvh;border-radius:12px}#nxStatus textarea,#nxStatus input{width:100%;margin:6px 0}'}));
 document.body.append(dlg);
 const shrink = file => new Promise((ok, no) => { const i = new Image(), url = URL.createObjectURL(file); i.onload = () => { const k = Math.min(1, 720 / Math.max(i.width, i.height)), c = el('canvas', {width:Math.round(i.width * k), height:Math.round(i.height * k)}); c.getContext('2d').drawImage(i, 0, 0, c.width, c.height); URL.revokeObjectURL(url); ok(c.toDataURL('image/jpeg', 0.7)); }; i.onerror = () => no(Error('This photo cannot be opened')); i.src = url; });
+function view(name, items) {
+  let i = 0, timer; const v = el('dialog', {className:'sv'});
+  const end = () => { clearTimeout(timer); v.close(); v.remove(); };
+  const show = () => { clearTimeout(timer); const x = items[i]; if (!x) return end();
+    v.replaceChildren(el('div', {className:'bars'}, ...items.map((_, n) => el('i', {className:n < i ? 'done' : n === i ? 'now' : ''}))),
+      el('b', {textContent:name + ' · ' + new Date(x.ts).toLocaleTimeString([], {hour:'2-digit', minute:'2-digit'})}),
+      el('div', {className:'body', onclick:() => { i++; show(); }}, x.img && el('img', {src:x.img, alt:'Status photo'}), x.text && el('p', {textContent:x.text})),
+      el('button', {type:'button', textContent:'✕ Close', onclick:end}),
+      name === 'My status' && el('button', {type:'button', textContent:'Delete', onclick:safe(async () => { end(); await D.remove(R(`status/${me}/${x.id}`)); await refresh(); })}));
+    timer = setTimeout(() => { i++; show(); }, 5000); };
+  v.oncancel = end; document.body.append(v); v.showModal(); show();
+}
 function draw(all) {
   const text = el('textarea', {placeholder:'Type a status…', maxLength:700}), photo = el('input', {type:'file', accept:'image/*'});
   const post = el('button', {type:'button', className:'go', textContent:'Post status'});
@@ -1065,11 +1083,14 @@ function draw(all) {
     post.disabled = true;
     try { await D.set(D.push(R('status/' + me)), data); toast('Status posted'); await refresh(); } finally { post.disabled = false; }
   });
-  const cards = Object.entries(all).flatMap(([uid, u]) => live(u.items).reverse().map(x => el('div', {className:'st', id:'nxst-' + x.id},
-    el('b', {textContent:uid === me ? 'My status' : u.name}), el('small', {textContent:new Date(x.ts).toLocaleString()}),
-    x.img && el('img', {src:x.img, alt:'Status photo'}), x.text && el('span', {textContent:x.text}),
-    uid === me && el('button', {type:'button', textContent:'Delete', onclick:safe(async () => { await D.remove(R(`status/${me}/${x.id}`)); await refresh(); })}))));
-  dlg.replaceChildren(el('button', {type:'button', textContent:'← Status', onclick:() => dlg.close()}), text, photo, post, ...(cards.length ? cards : [el('p', {textContent:'No status updates yet.'})]));
+  const row = (name, items, sub) => el('button', {type:'button', className:'sr', onclick:() => items.length && view(name, items)},
+    el('span', {className:'ring' + (items.length ? ' on' : ''), textContent:name[0] || '?'}),
+    el('span', {}, el('b', {textContent:name}), el('small', {textContent:items.length ? new Date(items[items.length - 1].ts).toLocaleString() : sub})));
+  const others = Object.entries(all).filter(([uid, u]) => uid !== me && live(u.items).length).map(([, u]) => row(u.name || 'Contact', live(u.items)));
+  dlg.replaceChildren(el('button', {type:'button', textContent:'← Status', onclick:() => dlg.close()}),
+    row('My status', live(all[me]?.items), 'No update yet'),
+    el('details', {}, el('summary', {textContent:'➕ Add status'}), text, photo, post),
+    el('small', {textContent:'Recent updates'}), ...(others.length ? others : [el('p', {textContent:'No updates from your contacts yet.'})]));
 }
 async function refresh() {
   const all = load('status', {}), {list} = await window.nxApi.people();
@@ -1100,6 +1121,63 @@ async function watchDeleted() {
   }, () => {}));
 }
 document.querySelector('.nx-tabs [data-tab=chats]').after(tab);
+}
+
+/* Group chats: text messages between contacts */
+{
+const dlg = el('dialog', {id:'nxGroups'}); document.body.append(dlg);
+let off = null;
+const stop = () => { off?.(); off = null; };
+dlg.addEventListener('close', stop);
+const head = (title, back) => el('button', {type:'button', textContent:'← ' + title, onclick:back});
+const denied = e => toast(/permission/i.test(e.message) ? 'Publish the new Firebase Rules to use Groups' : e.message);
+async function list() {
+  stop();
+  let mine = {};
+  try { mine = (await D.get(R('userGroups/' + me))).val() || {}; } catch (e) { denied(e); }
+  dlg.replaceChildren(head('Groups', () => dlg.close()), el('button', {type:'button', className:'go', textContent:'➕ New group', onclick:safe(create)}),
+    ...Object.entries(mine).map(([id, name]) => el('button', {type:'button', className:'sr', onclick:() => chat(id, name)},
+      el('span', {className:'ring on', textContent:String(name)[0]}), el('b', {textContent:name}))));
+}
+async function create() {
+  const {list:people} = await window.nxApi.people();
+  const name = el('input', {placeholder:'Group name', maxLength:40});
+  const boxes = people.map(p => el('input', {type:'checkbox', value:p.id}));
+  const make = safe(async () => {
+    const title = name.value.trim(), ids = boxes.filter(b => b.checked).map(b => b.value);
+    if (!title || !ids.length) return toast('Enter a name and pick at least one contact');
+    const ref = D.push(R('groups')), all = [me, ...ids];
+    try {
+      await D.set(ref, {name:title, owner:me, members:Object.fromEntries(all.map(i => [i, true]))});
+      const done = await Promise.allSettled(all.map(i => D.set(R(`userGroups/${i}/${ref.key}`), title)));
+      if (done.some(r => r.status === 'rejected')) toast('Some contacts could not be added');
+      chat(ref.key, title);
+    } catch (e) { denied(e); }
+  });
+  dlg.replaceChildren(head('New group', safe(list)), name, ...people.map((p, n) => el('label', {className:'sr'}, boxes[n], el('span', {textContent:p.name}))),
+    el('button', {type:'button', className:'go', textContent:'Create group', onclick:make}));
+}
+function chat(id, name) {
+  stop();
+  const box = el('div', {className:'gm'}), input = el('input', {placeholder:'Type a message', maxLength:2000});
+  const send = safe(async () => {
+    const text = input.value.trim(); if (!text) return;
+    input.value = '';
+    try { await D.set(D.push(R(`groups/${id}/messages`)), {from:me, name:$('myName').textContent || 'Member', text, ts:Date.now()}); }
+    catch (e) { input.value = text; denied(e); }
+  });
+  input.onkeydown = e => { e.stopPropagation(); if (e.key === 'Enter') { e.preventDefault(); send(); } };
+  dlg.replaceChildren(head(name, safe(list)), box, el('div', {className:'gc'}, input, el('button', {type:'button', className:'go', textContent:'➤', onclick:send})));
+  off = D.onValue(R(`groups/${id}/messages`), s => {
+    box.replaceChildren(...Object.values(s.val() || {}).sort((a, b) => a.ts - b.ts).map(m => el('div', {className:'b' + (m.from === me ? ' me' : '')},
+      m.from !== me && el('b', {textContent:m.name}), el('span', {textContent:m.text}),
+      el('small', {textContent:new Date(m.ts).toLocaleTimeString([], {hour:'2-digit', minute:'2-digit'})}))));
+    box.scrollTop = box.scrollHeight;
+  }, denied);
+}
+const gtab = el('button', {type:'button', textContent:'Groups'});
+gtab.onclick = safe(async e => { e.stopPropagation(); if (!window.nxApi) return toast('Please wait, still signing in'); dlg.showModal(); await list(); });
+document.querySelector('.nx-tabs [data-tab=chats]').after(gtab);
 }
 
 /* WhatsApp-style settings */
@@ -1492,7 +1570,7 @@ lockBtn.onclick = safe(async () => {
 });
 hideBtn.onclick = safe(async () => {
   const id = peer, on = !!prefs[id]?.hidden;
-  if (!id || !(await askPin())) return;
+  if (!id || !((showHidden && on) || await askPin())) return;
   unlockedId = id; await setFlag(id, 'hidden', !on); toast(on ? 'Chat unhidden' : 'Chat hidden');
   if (!on) $('back').click();
 });
@@ -1561,6 +1639,7 @@ const patchLocal = async (m, patch) => { Object.assign(m, patch); await saveLoca
 // Reactions, pins and votes travel as small relay events, so both people see them
 const share = (m, ev) => { D.set(D.push(R(`chats/${cid}/messages`)), {from:me, relay:true, text:'', target:m.id, ts:now(), ...ev}).catch(e => toast(e.message)); };
 function openChat(id) {
+  if (showHidden && prefs[id]?.hidden) unlockedId = id; // PIN already entered to show hidden chats
   if ((prefs[id]?.locked || prefs[id]?.hidden) && unlockedId !== id) { safe(async () => { if (await askPin()) { unlockedId = id; openChat(id); } })(); return; }
   if (unlockedId !== id) unlockedId = null;
   if (cid) D.remove(R(`chats/${cid}/typing/${me}`));
@@ -4252,6 +4331,225 @@ dialog[open]{animation:nxUp .2s ease-out}
   }, 300);
 })();
 </script>
+<style id="nexora-live-fx">
+@property --fx-a{syntax:"<angle>";inherits:false;initial-value:0deg}
+#fxSky{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:9000}
+#gate .card{animation:fxRise .5s ease-out both}
+@keyframes fxRise{from{opacity:0;scale:.85;translate:0 40px}}
+#gate .logo svg path{stroke-dasharray:90;animation:fxDraw 1.6s ease both}
+@keyframes fxDraw{from{stroke-dashoffset:90}}
+#gate .logo svg{filter:drop-shadow(0 0 10px #22d3ee99);animation:fxFloat 3s ease-in-out infinite}
+@keyframes fxFloat{50%{translate:0 -6px}}
+#app button,#gate button{transition:scale .15s,box-shadow .25s}
+#app button:active,#gate button:active{scale:.93}
+#list .row{transition:translate .25s,background .25s,box-shadow .25s}
+#app .compose textarea:focus{box-shadow:0 0 0 2px #00a884,0 0 22px #0ea5e966}
+dialog[open]{animation:fxRise .35s cubic-bezier(.2,1.3,.4,1)}
+#chat:not([hidden]){animation:fxSlide .35s ease-out}
+@keyframes fxSlide{from{opacity:0;translate:30px 0}}
+@media(prefers-reduced-motion:reduce){#fxSky{display:none}#gate .card,#gate .logo svg,#gate .logo svg path,#gate .go,#app #send,dialog[open],#chat{animation:none!important}}
+</style>
+<canvas id="fxSky" aria-hidden="true"></canvas>
+<script>
+(()=>{
+const c=document.getElementById('fxSky'),x=c.getContext('2d'),root=document.documentElement;
+const still=()=>matchMedia('(prefers-reduced-motion: reduce)').matches||root.classList.contains('nx-reduce-motion');
+const col=['#00a884','#22d3ee','#8b5cf6','#f472b6','#fbbf24'];
+let W,H,stars=[],sparks=[],m={x:-999,y:-999};
+function size(){const d=Math.min(devicePixelRatio||1,2);W=innerWidth;H=innerHeight;c.width=W*d;c.height=H*d;x.setTransform(d,0,0,d,0,0);
+stars=Array.from({length:W<760?34:70},()=>({x:Math.random()*W,y:Math.random()*H,vx:(Math.random()-.5)*.45,vy:(Math.random()-.5)*.45,c:col[Math.random()*4|0]}))}
+function burst(px,py,n){if(still())return;for(let i=0;i<n&&sparks.length<200;i++){const a=Math.random()*6.28,s=1+Math.random()*4;sparks.push({x:px,y:py,vx:Math.cos(a)*s,vy:Math.sin(a)*s,l:1,c:col[i%5]})}}
+function area(){for(const id of ['gate','none']){const e=document.getElementById(id);if(e&&!e.hidden){const r=e.getBoundingClientRect();if(r.width)return r}}}
+function dot(px,py,r,color,a){x.globalAlpha=a;x.fillStyle=color;x.beginPath();x.arc(px,py,r,0,6.29);x.fill()}
+let lastT=0,dirty=false;
+function frame(t=0){requestAnimationFrame(frame);if(document.hidden||t-lastT<32)return;lastT=t;
+if(!sparks.length&&!area()){if(dirty){x.clearRect(0,0,W,H);dirty=false}return}
+dirty=true;x.clearRect(0,0,W,H);if(still())return;
+const r=document.querySelector('dialog[open]')?null:area();
+if(r){x.save();x.beginPath();x.rect(r.left,r.top,r.width,r.height);x.clip();
+stars.forEach((s,i)=>{s.x=(s.x+s.vx+W)%W;s.y=(s.y+s.vy+H)%H;dot(s.x,s.y,2,s.c,.7);
+for(const t of [m,...stars.slice(i+1)]){const d=Math.hypot(s.x-t.x,s.y-t.y),max=t===m?170:100;if(d<max){x.globalAlpha=(1-d/max)*.45;x.strokeStyle=s.c;x.beginPath();x.moveTo(s.x,s.y);x.lineTo(t.x,t.y);x.stroke()}}});x.restore()}
+sparks=sparks.filter(p=>p.l>0);sparks.forEach(p=>{p.x+=p.vx;p.y+=p.vy;p.vy+=.06;p.l-=.025;dot(p.x,p.y,3*Math.max(p.l,0),p.c,Math.max(p.l,0))});x.globalAlpha=1}
+addEventListener('resize',size);
+addEventListener('pointermove',e=>{m={x:e.clientX,y:e.clientY};const card=document.querySelector('#gate .card');
+},{passive:true});
+addEventListener('pointerdown',e=>{m={x:e.clientX,y:e.clientY};},{passive:true,capture:true});
+document.addEventListener('click',e=>{const b=e.target.closest('#send');if(b){const r=b.getBoundingClientRect();burst(r.left+r.width/2,r.top,10)}},true);
+const box=document.getElementById('msgs');
+if(box){let last=0;new MutationObserver(()=>{const all=box.querySelectorAll('.msg'),n=all.length;
+if(last&&n>last&&n-last<4&&!still())[...all].slice(last-n).forEach(el=>el.animate([{opacity:0,transform:'translateY(24px) scale(.7)'},{opacity:1,transform:'none'}],{duration:420,easing:'cubic-bezier(.2,1.4,.4,1)'}));last=n}).observe(box,{childList:true,subtree:true})}
+size();frame();
+})();
+</script>
+<style id="nexora-structure">
+#app#app#app{gap:0!important;padding:0!important}
+#app#app#app :is(aside,main){border:0!important;border-radius:0!important;box-shadow:none!important}
+#app#app#app aside{border-right:1px solid var(--line)!important;background:var(--side)!important}
+#app#app#app .bar.head{min-height:64px;padding:10px 16px;border-bottom:1px solid var(--line)}
+#app#app aside :is(.nx-welcome,.nx-list-label>span),#app#app aside>.nx-credit{display:none!important}
+#app#app .nx-list-label{display:flex;justify-content:flex-end;padding:0 14px}
+#app#app #find,#app#app aside>.bar:not(.head){padding:8px 14px;gap:8px;flex:none}
+#app#app :is(#findEmail,#filter,#search){height:42px;border-radius:12px!important;border:1px solid var(--line)!important;background:var(--panel)!important}
+#app#app .nx-filters{padding:6px 14px 10px;gap:8px;flex:none}
+#app#app .nx-filters button{border-radius:99px;padding:7px 14px;font-size:13px}
+#app#app #list{flex:1;min-height:0;overflow:auto;padding:0}
+#app#app #list .row{margin:0;padding:12px 16px;min-height:72px;border-radius:0!important;border:0;border-bottom:1px solid var(--line)}
+#app#app .nx-tabs{margin:auto 0 0!important;border:0!important;border-top:1px solid var(--line)!important;border-radius:0!important;box-shadow:none!important;background:var(--side)!important;padding:4px 4px calc(4px + env(safe-area-inset-bottom,0px))}
+#app#app .nx-tabs button{border-radius:12px!important;box-shadow:none!important;background:none!important;color:var(--mute)!important}
+#app#app .nx-tabs button[aria-current]:not([aria-current=false]){color:var(--a)!important;background:color-mix(in srgb,var(--a) 14%,transparent)!important}
+#app#app #msgs{padding:20px max(14px,calc((100% - 860px)/2))}
+#app#app .compose{border-top:1px solid var(--line);padding:10px 14px calc(10px + env(safe-area-inset-bottom,0px))}
+</style>
+<style id="nexora-live-themes">
+html[data-live]{--a:var(--la)!important;--b:var(--la)!important}
+html[data-live] #app#app#app :is(#msgs,#none){background:linear-gradient(130deg,var(--g1),var(--g2),var(--g3),var(--g1))!important;background-size:300% 300%!important;animation:nxDrift 18s ease infinite}
+html[data-live] #app#app#app #msgs .msg.me{background:linear-gradient(135deg,var(--la),var(--g3))!important;color:#fff!important}
+html[data-live] #app#app#app #msgs .msg:not(.me){background:#101722d9!important;color:#f4f7ff!important;backdrop-filter:blur(8px)}
+html[data-live] #app#app#app #none :is(h1,p){color:#fff!important}
+html[data-live] #app#app#app #send{background:var(--la)!important;color:#fff!important}
+@keyframes nxDrift{50%{background-position:100% 100%}}
+#nxLiveFx{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:5}
+#nxThemes{width:min(440px,92vw);max-height:85dvh;overflow:auto;border:1px solid var(--line);border-radius:22px;padding:18px;background:var(--solid);color:var(--text)}
+#nxThemes::backdrop{background:#0009;backdrop-filter:blur(6px)}
+#nxThemes .g{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:14px 0}
+#nxThemes .g button{height:86px;border:2px solid transparent;border-radius:16px;color:#fff;font-weight:700;text-shadow:0 1px 6px #000;background:linear-gradient(130deg,var(--g1),var(--g2),var(--g3),var(--g1));background-size:300% 300%;animation:nxDrift 7s ease infinite}
+#nxThemes .g button[aria-pressed=true]{border-color:#fff;box-shadow:0 0 0 3px var(--la)}
+@media(prefers-reduced-motion:reduce){html[data-live] #msgs,html[data-live] #none,#nxThemes .g button{animation:none!important}#nxLiveFx{display:none}}
+</style>
+<canvas id="nxLiveFx" aria-hidden="true"></canvas>
+<script>
+(()=>{
+const T={ // name: [accent, gradient 1-3, effect, particle colour]
+aurora:['#10b981','#041b2d','#0b5f53','#3b1f6b','glow','#6ee7b7','🌌 Aurora'],
+ocean:['#0891b2','#021526','#03486b','#046b73','bubble','#a5f3fc','🌊 Ocean'],
+galaxy:['#8b5cf6','#06030f','#1e1147','#3d0f45','star','#ffffff','✨ Galaxy'],
+sakura:['#db2777','#2b0f24','#6d2350','#3a2257','petal','#fbcfe8','🌸 Sakura'],
+snow:['#3b82f6','#0b1b33','#27466e','#14263f','snow','#ffffff','❄️ Snowfall'],
+fire:['#d97706','#07140d','#123524','#2b2a0c','fly','#fde047','🪲 Fireflies'],
+sunset:['#ea580c','#2a0a24','#8a2846','#a14a12','glow','#fdba74','🌅 Sunset'],
+royal:['#b7892f','#0d0b07','#2a210f','#171226','star','#f5d78e','👑 Royal gold']};
+const root=document.documentElement,c=document.getElementById('nxLiveFx'),x=c.getContext('2d');
+let key='',P=[],W,H;
+const rnd=(a,b)=>a+Math.random()*(b-a);
+function size(){W=c.width=innerWidth;H=c.height=innerHeight;P=Array.from({length:W<760?28:55},()=>({x:rnd(0,W),y:rnd(0,H),r:rnd(1,4),s:rnd(.2,1),p:rnd(0,6.3)}))}
+const vars=(el,t)=>['--la','--g1','--g2','--g3'].forEach((n,i)=>el.style.setProperty(n,t[i]));
+function set(k){key=T[k]?k:'';try{localStorage.setItem('nx-live',key)}catch(e){}
+if(key){vars(root,T[key]);root.dataset.live=key}else{delete root.dataset.live;['--la','--g1','--g2','--g3'].forEach(n=>root.style.removeProperty(n))}
+d.querySelectorAll('.g button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.k===key))}
+const d=document.createElement('dialog');d.id='nxThemes';
+d.innerHTML='<b>Live themes and wallpapers</b><div class="g"></div><button type="button" data-k="">Use my previous theme</button> <button type="button" data-x>Done</button>';
+for(const k in T){const b=document.createElement('button');b.type='button';b.dataset.k=k;b.textContent=T[k][6];vars(b,T[k]);d.querySelector('.g').append(b)}
+d.onclick=e=>{const b=e.target.closest('button');if(!b)return;if('x' in b.dataset)d.close();else set(b.dataset.k)};
+document.body.append(d);
+const open=document.createElement('button');open.type='button';open.className='ic';open.title='Live themes';open.setAttribute('aria-label','Live themes');open.textContent='🎨';open.onclick=()=>d.showModal();
+open.id='nxLiveBtn';open.style.marginLeft='auto';document.querySelector('#app aside .head')?.append(open);
+function area(){for(const id of ['msgs','none']){const e=document.getElementById(id),r=e&&e.getClientRects()[0];if(r&&r.width&&r.height)return r}}
+let lastT=0,dirty=false;
+function frame(t){requestAnimationFrame(frame);if(t-lastT<32)return;lastT=t;
+if(dirty){x.clearRect(0,0,W,H);dirty=false}
+if(!key||document.hidden||root.classList.contains('nx-reduce-motion')||document.querySelector('dialog[open],#nxLockShade.on'))return;
+if(document.getElementById('app').hidden)return;const r=area();if(!r)return;
+dirty=true;const fx=T[key][4],col=T[key][5];x.save();x.beginPath();x.rect(r.left,r.top,r.width,r.height);x.clip();x.fillStyle=x.strokeStyle=col;
+for(const p of P){const w=Math.sin(t/900+p.p);
+if(fx==='snow'||fx==='petal'){p.y+=p.s;p.x+=w*.5}else if(fx==='bubble'){p.y-=p.s;p.x+=w*.3}else if(fx==='fly'){p.x+=w*.8;p.y+=Math.cos(t/1100+p.p)*.6}else{p.y-=p.s*.12}
+p.x=(p.x+W)%W;p.y=(p.y+H)%H;x.globalAlpha=fx==='star'||fx==='fly'?.15+.45*Math.abs(w):.35;
+x.beginPath();
+if(fx==='petal')x.ellipse(p.x,p.y,p.r*2,p.r,w+p.p,0,6.3);else x.arc(p.x,p.y,fx==='bubble'?p.r*2.5:fx==='glow'?p.r*7:p.r,0,6.3);
+if(fx==='bubble')x.stroke();else{if(fx==='glow')x.globalAlpha=.08;x.fill()}}
+x.restore()}
+addEventListener('resize',size);size();
+let saved='';try{saved=localStorage.getItem('nx-live')||''}catch(e){}
+set(saved);requestAnimationFrame(frame);
+})();
+</script>
+<style id="nexora-smooth">
+#app button,#gate button,#app input,#app textarea{touch-action:manipulation}
+#app :is(#msgs,#list){overscroll-behavior:contain;-webkit-overflow-scrolling:touch}
+#app #list .row{content-visibility:auto;contain-intrinsic-size:auto 72px}
+html[data-live] #app#app#app #msgs .msg:not(.me){backdrop-filter:none}
+@media(max-width:760px),(pointer:coarse){
+#app *,#gate .card{backdrop-filter:none!important;-webkit-backdrop-filter:none!important}
+#app#app main::before,#app#app main::after,#gate::before{animation:none!important}
+html[data-live] #app#app#app :is(#msgs,#none){animation:none!important}
+#nxThemes .g button{animation:none}
+}
+</style>
+<style>#app#app aside .head #nxLiveBtn{display:inline-grid!important;place-items:center;flex:none;width:40px;height:40px;font-size:20px;order:5}
+#app#app aside .head>:last-child:not(#nxLiveBtn){order:6}</style>
+<canvas id="nxMagic" aria-hidden="true" style="position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:9500"></canvas>
+<script>
+(()=>{
+const c=document.getElementById('nxMagic'),x=c.getContext('2d'),box=document.getElementById('msgs');if(!box)return;
+const MAGIC=[[/happy\s*birthday|salgirah/i,['🎂','🎈','🎉','🎁'],-1],[/eid\s*mubarak|ramadan\s*mubarak/i,['🌙','⭐','✨','🏮'],1],
+[/congrat|mubarak\s*ho/i,['🎊','🎉','🏆','👏'],1],[/love\s*you|❤️|😍/i,['❤️','💖','💕','🌹'],-1],
+[/good\s*night|shab\s*bakhair/i,['🌙','⭐','💤','✨'],1],[/good\s*morning|subah\s*bakhair/i,['☀️','🌼','🌸','🦋'],-1]];
+let P=[],running=false;
+function play([,set,dir]){
+if(matchMedia('(prefers-reduced-motion: reduce)').matches||document.documentElement.classList.contains('nx-reduce-motion')||document.hidden)return;
+const W=c.width=innerWidth,H=c.height=innerHeight;
+P=Array.from({length:W<760?36:70},()=>({x:Math.random()*W,y:dir>0?-Math.random()*H*.7:H+Math.random()*H*.7,v:(3+Math.random()*4)*dir,s:18+Math.random()*24,p:Math.random()*6,e:set[Math.random()*set.length|0]}));
+if(!running){running=true;requestAnimationFrame(frame)}}
+function frame(){x.clearRect(0,0,c.width,c.height);
+P=P.filter(p=>p.v>0?p.y<c.height+50:p.y>-50);
+for(const p of P){p.y+=p.v;p.p+=.05;x.font=p.s+'px sans-serif';x.fillText(p.e,p.x+Math.sin(p.p)*18,p.y)}
+if(P.length)requestAnimationFrame(frame);else running=false}
+let last=0;
+new MutationObserver(()=>{const all=box.querySelectorAll('.msg'),n=all.length;
+if(last&&n>last&&n-last<4){const t=all[n-1].textContent,m=MAGIC.find(m=>m[0].test(t));if(m)play(m)}last=n}).observe(box,{childList:true,subtree:true});
+})();
+</script>
+<style id="nexora-green-look">
+html.nx-wa:not([data-live]){--bg:#0b141a!important;--side:#111b21!important;--solid:#202c33!important;--panel:#202c33!important;--line:#2a3942!important;--text:#e9edef!important;--mute:#8696a0!important;--a:#00a884!important;--b:#00a884!important}
+html.nx-wa.light:not([data-live]){--bg:#efeae2!important;--side:#fff!important;--solid:#fff!important;--panel:#f0f2f5!important;--line:#e9edef!important;--text:#111b21!important;--mute:#667781!important}
+html.nx-wa:not([data-live]) #app#app#app#app#app#app#app :is(aside,aside .head,aside .nx-tabs,#chat .head,.compose){background:var(--side)!important}
+html.nx-wa:not([data-live]) #app#app#app#app#app#app#app :is(main,#chat,#none,#msgs){background-color:var(--bg)!important;background-image:radial-gradient(#8696a022 1px,transparent 1.5px)!important;background-size:22px 22px!important;animation:none!important}
+html.nx-wa:not([data-live]) #app#app#app#app#app#app#app main::before,html.nx-wa:not([data-live]) #app#app#app#app#app#app#app main::after{display:none}
+html.nx-wa:not([data-live]) #app#app#app#app#app#app#app #msgs .msg{background:var(--solid)!important;color:var(--text)!important;border-radius:8px!important;box-shadow:0 1px 1px #0003!important}
+html.nx-wa:not([data-live]) #app#app#app#app#app#app#app #msgs .msg.me{background:#005c4b!important;color:#e9edef!important}
+html.nx-wa.light:not([data-live]) #app#app#app#app#app#app#app #msgs .msg.me{background:#d9fdd3!important;color:#111b21!important}
+html.nx-wa:not([data-live]) #app#app#app#app#app#app#app :is(#send,#nxFab,.nx-tabs [aria-current]){background:#00a884!important;color:#0b141a!important;box-shadow:none!important}
+html #app#app#app#app#app#app#app#app #msgs .msg.nx-big.nx-big{background:none!important;box-shadow:none!important}
+#msgs .msg.nx-big>span:not(.tick){font-size:52px;line-height:1.2}
+#nxStickers{display:grid;grid-template-columns:repeat(auto-fill,minmax(72px,1fr));gap:6px;padding:10px;max-height:190px;overflow:auto;background:var(--side);flex:none}
+#nxStickers[hidden]{display:none}
+#app#app #nxStickers button{font-size:30px;height:62px;border:0;background:var(--panel);border-radius:12px}
+</style>
+<script>
+(()=>{
+const root=document.documentElement,text=document.getElementById('text'),send=document.getElementById('send'),box=document.getElementById('msgs'),bar=document.querySelector('#chat .compose'),themes=document.getElementById('nxThemes');
+let on=true;try{on=localStorage.getItem('nx-wa')!=='0'}catch(e){}
+root.classList.toggle('nx-wa',on);
+if(themes){const t=document.createElement('button');t.type='button';const label=()=>t.textContent='Green messenger look: '+(on?'On':'Off');label();
+t.onclick=e=>{e.stopPropagation();on=!on;root.classList.toggle('nx-wa',on);try{localStorage.setItem('nx-wa',on?'1':'0')}catch(x){}if(on)themes.querySelector('[data-k=""]').click();label()};themes.append(t)}
+if(!text||!send||!bar||!box)return;
+const tray=document.createElement('div');tray.id='nxStickers';tray.hidden=true;
+for(const s of ['😂','😍','🥰','😭','😎','🤔','😡','🥳','👍','🙏','👏','💪','❤️','💔','🌹','🔥','🎂','🎉','☕','🤝']){const b=document.createElement('button');b.type='button';b.textContent=s;
+b.onclick=()=>{const c=document.getElementById('context');if(c&&!c.hidden)return;const draft=text.value;text.value=s;text.dispatchEvent(new Event('input',{bubbles:true}));send.click();tray.hidden=true;
+setTimeout(()=>{if(draft){text.value=draft;text.dispatchEvent(new Event('input',{bubbles:true}))}},300)};tray.append(b)}
+bar.before(tray);
+const open=document.createElement('button');open.type='button';open.className='ic';open.textContent='😀';open.title='Stickers';open.setAttribute('aria-label','Stickers');open.onclick=()=>tray.hidden=!tray.hidden;text.before(open);
+document.getElementById('back')?.addEventListener('click',()=>tray.hidden=true);
+const only=/^(?:\p{Extended_Pictographic}|\uFE0F|\u200D|\p{Emoji_Modifier}){1,8}$/u;
+new MutationObserver(()=>box.querySelectorAll('.msg').forEach(m=>{const s=m.querySelector(':scope>span');if(s&&only.test(s.textContent.trim()))m.classList.add('nx-big')})).observe(box,{childList:true,subtree:true});
+})();
+</script>
+<style id="nexora-groups-status">
+#nxStatus[open],#nxGroups[open]{display:flex;flex-direction:column;gap:10px}
+#nxGroups{width:min(460px,100%);height:min(90dvh,720px);padding:14px;border:1px solid var(--line);border-radius:16px;background:var(--solid);color:var(--text)}
+:is(#nxStatus,#nxGroups) .sr{display:flex;gap:12px;align-items:center;text-align:left;width:100%;border:0;border-bottom:1px solid var(--line);background:none;color:inherit;padding:10px 0;flex:none}
+:is(#nxStatus,#nxGroups) .sr small{display:block;opacity:.7}
+:is(#nxStatus,#nxGroups) .ring{width:48px;height:48px;flex:none;border-radius:50%;display:grid;place-items:center;border:3px solid var(--line);font-size:20px;font-weight:700}
+:is(#nxStatus,#nxGroups) .ring.on{border-color:#00a884}
+.sv[open]{display:flex;flex-direction:column;gap:10px;width:100%;max-width:520px;height:100dvh;max-height:100dvh;border:0;padding:14px;background:#000;color:#fff}
+.sv .bars{display:flex;gap:4px}.sv .bars i{flex:1;height:3px;background:#fff4}.sv .bars i.done{background:#fff}.sv .bars i.now{background:linear-gradient(#fff,#fff) no-repeat #fff4;animation:svBar 5s linear forwards}
+@keyframes svBar{from{background-size:0 100%}to{background-size:100% 100%}}
+.sv .body{flex:1;min-height:0;display:flex;flex-direction:column;justify-content:center;align-items:center;gap:10px;font-size:22px;text-align:center;overflow:auto}.sv img{max-width:100%;max-height:70%}
+#nxGroups .gm{flex:1;min-height:0;overflow:auto;display:flex;flex-direction:column;gap:6px}
+#nxGroups .b{align-self:flex-start;max-width:80%;background:var(--panel);border-radius:8px;padding:7px 10px;display:grid;overflow-wrap:anywhere}
+#nxGroups .b.me{align-self:flex-end;background:#005c4b;color:#fff}#nxGroups .b b{font-size:12px;color:#00a884}#nxGroups .b small{font-size:10px;opacity:.7;justify-self:end}
+#nxGroups .gc{display:flex;gap:8px}#nxGroups .gc input{flex:1;min-width:0}
+.nx-tabs{grid-template-columns:none!important;grid-auto-flow:column;grid-auto-columns:1fr}
+</style>
 </body>
 </html>
 <style id="nexora-chatlist-contrast-fix">
